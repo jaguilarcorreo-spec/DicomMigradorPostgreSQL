@@ -1,1 +1,1 @@
-powershell -ExecutionPolicy Bypass -File build-installer.ps1 -Version 1.9.9
+powershell -ExecutionPolicy Bypass -File build-installer.ps1 -Version 1.9.9.A

@@ -52,6 +52,13 @@ public class DiscoveryJobRepository(IDbContextFactory<AppDbContext> factory, Def
         return job;
     }
 
+    public async Task SetPacsResultLimitAsync(int id, int limit)
+    {
+        await using var db = factory.CreateDbContext();
+        await db.DiscoveryJobs.Where(j => j.Id == id)
+            .ExecuteUpdateAsync(u => u.SetProperty(j => j.PacsResultLimit, limit));
+    }
+
     public async Task<bool> UpdateStatusAsync(int id, string status)
     {
         await using var db = factory.CreateDbContext();

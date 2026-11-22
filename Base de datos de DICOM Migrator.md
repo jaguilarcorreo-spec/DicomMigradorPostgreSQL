@@ -555,11 +555,13 @@ stateDiagram-v2
   Running --> Pending : rescate de huérfana
   Running --> Pending : fallo pasajero de la base de datos
   Failed --> Pending : Reintentar particiones fallidas
+  Completed --> Pending : el PACS corta antes del límite (DISC-7)
 ```
 
 - **Reparto:** cada worker toma la siguiente partición `Pending` con un solo `UPDATE … WHERE Id = (SELECT … ORDER BY StartDate, Modality, Id LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *`: cada uno obtiene una distinta. Un worker sin partición espera mientras otro tenga una entre manos, porque puede crear hijas.
 - **Guardado del inventario:** un único `INSERT … ON CONFLICT (DiscoveryJobId, StudyInstanceUid) DO UPDATE`, tras fundir los repetidos del lote. Un estudio ya presente en el job solo rellena sus campos vacíos, pasa a la partición que lo ha redescubierto y anota `LastUpdatedDate`.
-- **Tipos:** `Day` → `DayTime` (4 franjas de 6 h, luego bisección hasta 5 min) → `DayTimeModality` (franja mínima aún truncada: una hija por modalidad, último nivel). Los tipos antiguos `DayModality` y `DayModalityTime` se siguen procesando en los jobs que ya los tenían.
+- **Tipos:** `Day` → `DayTime` (4 franjas de 6 h, luego bisección hasta 5 min) → `DayTimeModality` (franja mínima aún truncada: una hija por modalidad, último nivel). Un `Day` truncado crea además una `DayModalityCheck` por modalidad, sin filtro de hora, para encontrar los estudios sin `StudyTime`, que ninguna franja horaria ve; no se subdivide.
+- **Tope real del PACS (DISC-7):** al terminar, si varias particiones `Completed` tienen exactamente el mismo `StudiesFound`, que es el máximo del job y menor que `PacsResultLimit` (y más que las que quedan justo por debajo), el PACS corta ahí: `DiscoveryJobs.PacsResultLimit` baja a ese número, esas particiones vuelven a `Pending` (`AttemptCount` a 0) y se da otra ronda. Queda una fila `WARN` en `DiscoveryRequests` con el ajuste. Los tipos antiguos `DayModality` y `DayModalityTime` se siguen procesando en los jobs que ya los tenían.
 - **`PossiblyTruncated`:** la partición está truncada en el último nivel; o se subdividió, pero la subdivisión no garantiza cubrir todo (estudios sin hora, reparto por modalidad), y entonces las hijas se procesan igual; o la respuesta traía elementos que no se pudieron leer. El motivo queda en `LastError`.
 
 Una partición que se queda en `Running` tras una caída vuelve a `Pending` al iniciar o reanudar el job (tras esperar hasta 60 s a los workers anteriores) y al acabar cada ronda de workers, con un máximo de 3 rondas. No consume `AttemptCount`.

@@ -279,6 +279,11 @@ public class CMoveService(ILogger<CMoveService> logger)
                 config.RemoteHost, config.RemotePort, config.UseTls,
                 config.LocalAet, config.RemoteAet);
             client.ServiceOptions.RequestTimeout = TimeSpan.FromSeconds(config.ResponseTimeoutSeconds);
+            // Timeout de asociación del nodo, como en C-ECHO / C-FIND. Antes se quedaba el de
+            // fo-dicom (5 s, hasta 3 intentos): un PACS lento en aceptar fallaba el C-MOVE
+            // aunque la C-FIND al mismo nodo funcionara.
+            client.ClientOptions.AssociationRequestTimeoutInMs = (int)TimeSpan.FromSeconds(Math.Max(1, config.AssociationTimeoutSeconds)).TotalMilliseconds;
+            client.ClientOptions.MaximumNumberOfConsecutiveTimedOutAssociationRequests = 1;   // sin reintentos encadenados
 
             DicomCMoveRequest moveReq = request.Level.ToUpperInvariant() switch
             {
@@ -382,6 +387,15 @@ public class CMoveService(ILogger<CMoveService> logger)
             result.AssociationRejected = true;
             (result.RejectionTransient, result.ErrorMessage) = DimseTestService.DescribeRejection(ex, config);
             result.Logs.Add($"[ERROR] {result.ErrorMessage}");
+        }
+        catch (DicomAssociationRequestTimedOutException)
+        {
+            // El PACS no aceptó la asociación a tiempo. El texto lleva "timeout" para que
+            // DimseService lo trate como fallo de conexión (no gasta intento del estudio).
+            result.Success      = false;
+            result.ErrorMessage = $"No se pudo establecer la asociación con el PACS en " +
+                                  $"{Math.Max(1, config.AssociationTimeoutSeconds)} s (timeout de asociación del nodo).";
+            result.Logs.Add($"[WARN] {result.ErrorMessage}");
         }
         catch (Exception ex)
         {

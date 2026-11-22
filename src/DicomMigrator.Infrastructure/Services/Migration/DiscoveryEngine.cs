@@ -224,6 +224,7 @@ public class DiscoveryEngine(
 
         try
         {
+            var capChecked = false;
             for (var round = 1; ; round++)
             {
                 var busy = new BusyCounter();   // workers con una partición entre manos (DISC-3)
@@ -240,6 +241,14 @@ public class DiscoveryEngine(
                 using var rscope = scopeFactory.CreateScope();
                 var rescued = await rscope.ServiceProvider.GetRequiredService<IDiscoveryJobRepository>()
                     .ReleaseOrphanPartitionsAsync(jobId);
+                if (rescued == 0 && !capChecked)
+                {
+                    // Todo consultado: ¿el PACS corta antes del límite configurado (DISC-7)?
+                    // Si es así, se baja el límite y se vuelven a consultar esas particiones
+                    // en otra ronda. Una sola vez por ejecución.
+                    capChecked = true;
+                    if (await AdjustForPacsCapAsync(jobId)) continue;
+                }
                 if (rescued == 0 || round >= MaxOrphanRounds) break;
                 logger.LogWarning("Discovery Job {Id}: {N} partición(es) 'Running' huérfana(s) al terminar la ronda {R}; " +
                     "devueltas a 'Pending' y relanzando workers.", jobId, rescued, round);
@@ -629,6 +638,32 @@ public class DiscoveryEngine(
 
             partition.StudiesInserted = inserted;
             partition.StudiesUpdated  = updated;
+
+            if (partition.PartitionType == ModalityCheck)
+            {
+                // Lo que aporta esta consulta son los estudios SIN hora, que las franjas
+                // horarias no ven (se procesa a la vez que ellas, así que «nuevos» no sirve
+                // para medirlo: a veces inserta antes que ellas estudios que sí tienen hora).
+                // Si la consulta también llega al límite, los sin hora de esta modalidad más
+                // allá del corte siguen sin poder verse: solo se marca «Posible truncamiento»
+                // si la respuesta trae alguno sin hora (indicio de que existen); si no, se da
+                // por buena con una nota.
+                var noTimeInSample = studies.Count(s => string.IsNullOrWhiteSpace(s.StudyTime));
+                partition.Status = unreadable > 0 || (truncated && noTimeInSample > 0) ? "PossiblyTruncated" : "Completed";
+                partition.LastError = !truncated ? (noTimeInSample > 0 ? $"{noTimeInSample} estudio(s) sin hora (StudyTime): las franjas horarias no los ven y esta consulta sí." : null)
+                    : noTimeInSample > 0
+                        ? $"La comprobación por modalidad también llega al límite ({studies.Count}) y la muestra trae {noTimeInSample} " +
+                          $"estudio(s) {partition.Modality} sin hora: los que hubiera más allá del corte pueden faltar. Revisa ese día en el PACS."
+                        : $"La comprobación por modalidad llega al límite ({studies.Count}), pero ningún estudio de la muestra está sin hora.";
+                if (unreadable > 0) partition.LastError = (partition.LastError is null ? "" : partition.LastError + " ") + UnreadableNote(unreadable);
+                partition.FinishedAt     = DateTime.UtcNow;
+                partition.LockedByWorker = null;
+                await jobRepo.UpdatePartitionAsync(partition);
+                if (noTimeInSample > 0)
+                    logger.LogInformation("[{Worker}] {Date} {Mod}: {N} estudio(s) sin hora, que las franjas horarias no ven.",
+                        workerId, dateStr, partition.Modality, noTimeInSample);
+                return;
+            }
             // Estudios ilegibles en la respuesta: la partición no está completa aunque no
             // se haya truncado. Queda como "Posible truncamiento" con el motivo, en vez de
             // "Completed" con estudios de menos y sin rastro (DISC-2).
@@ -701,6 +736,59 @@ public class DiscoveryEngine(
         }
     }
 
+    /// <summary>Mínimo de particiones con exactamente el mismo número (el máximo del job) para
+    /// sospechar que el PACS corta ahí.</summary>
+    private const int CapMinPartitions = 3;
+
+    /// <summary>DISC-7. El truncamiento se detecta comparando con el límite configurado. Si el
+    /// PACS corta ANTES (tope real 500, límite 550), una respuesta recortada parece completa: en
+    /// producción, con límite 550 o 750, un trimestre dio 43.966 estudios en vez de 156.334,
+    /// sin ningún aviso. Al terminar se busca la huella de ese tope: varias particiones con
+    /// EXACTAMENTE el mismo número de estudios, que es el máximo del job y menor que el límite,
+    /// y más que las que se quedan justo por debajo (en un reparto natural, cerca del máximo
+    /// hay pocas). Si aparece, el límite del job baja a ese número y esas particiones vuelven a
+    /// 'Pending': al consultarlas otra vez se ven truncadas y se subdividen. Si fuera una
+    /// coincidencia, el coste es solo subdividir algo más. Devuelve true si hay que dar otra
+    /// ronda.</summary>
+    private async Task<bool> AdjustForPacsCapAsync(int jobId)
+    {
+        using var scope = scopeFactory.CreateScope();
+        var jobRepo = scope.ServiceProvider.GetRequiredService<IDiscoveryJobRepository>();
+        var job = await jobRepo.GetByIdAsync(jobId);
+        if (job is null || job.DiscoveryType == "CSV") return false;
+
+        var parts = await jobRepo.GetPartitionsAsync(jobId);
+        var done = parts.Where(p => p.Status == "Completed" && p.StudiesFound > 0).ToList();
+        if (done.Count == 0) return false;
+        var cap = done.Max(p => p.StudiesFound);
+        if (cap >= job.PacsResultLimit || cap < 10) return false;
+        var atCap   = done.Where(p => p.StudiesFound == cap).ToList();
+        var nearCap = done.Count(p => p.StudiesFound < cap && p.StudiesFound >= cap - 10);
+        if (atCap.Count < CapMinPartitions || atCap.Count <= nearCap) return false;
+
+        logger.LogWarning("Discovery Job {Id}: {N} partición(es) con exactamente {Cap} estudios, por debajo del límite {Limit}. " +
+            "El PACS parece cortar en {Cap}: se baja el límite a {Cap} y se vuelven a consultar.",
+            jobId, atCap.Count, cap, job.PacsResultLimit);
+        await jobRepo.SetPacsResultLimitAsync(jobId, cap);
+        await jobRepo.AddRequestLogAsync(new DiscoveryRequest
+        {
+            DiscoveryJobId = jobId, SourcePacsId = job.SourcePacsId, QueryType = job.QueryMethod,
+            Filters = $"Ajuste de límite {job.PacsResultLimit} → {cap}", Result = "WARN", StudiesReturned = atCap.Count,
+            Error = $"El PACS parece devolver como máximo {cap} resultados por consulta ({atCap.Count} particiones con exactamente " +
+                    $"{cap}, por debajo del límite {job.PacsResultLimit}). Límite ajustado a {cap}; esas particiones se vuelven a consultar.",
+        });
+        foreach (var p in atCap)
+        {
+            p.Status         = "Pending";
+            p.LockedByWorker = null;
+            p.LockDate       = null;
+            p.AttemptCount   = 0;
+            p.LastError      = $"El PACS parece cortar en {cap} resultados (límite configurado {job.PacsResultLimit}): se vuelve a consultar con límite {cap}.";
+            await jobRepo.UpdatePartitionAsync(p);
+        }
+        return true;
+    }
+
     private static string UnreadableNote(int n) =>
         $"{n} estudio(s) de la respuesta del PACS no se pudieron leer (sin StudyInstanceUID o con formato " +
         "inesperado) y no están en el inventario. Revisa el log de QIDO-RS y el servidor DICOMweb.";
@@ -715,9 +803,14 @@ public class DiscoveryEngine(
     // DayModality ─► DayModalityTime) y lo de modalidades fuera de la lista se perdía.
     // Los tipos antiguos (DayModality, DayModalityTime) se siguen procesando para los
     // jobs que ya los tenían creados.
+    /// <summary>Consulta de un día truncado por modalidad, sin filtro de hora, para encontrar
+    /// los estudios sin StudyTime que las franjas horarias no ven. No se subdivide.</summary>
+    private const string ModalityCheck = "DayModalityCheck";
+
     private static bool CanSubdivide(DiscoveryPartition p) => p.PartitionType switch
     {
         "Day"             => true,
+        ModalityCheck     => false,
         "DayTime"         => true,    // biseca o, en el suelo, reparte por modalidad
         "DayTimeModality" => false,   // último nivel: si sigue truncada, PossiblyTruncated
         "DayModality"     => true,    // (antiguo)
@@ -741,14 +834,21 @@ public class DiscoveryEngine(
                 foreach (var (from, to) in TimeRanges)
                     children.Add(TimeChild(parent, jobId, "DayTime", ParseHms(from), ParseHms(to)));
 
-                // Un estudio sin StudyTime no cae en ninguna franja horaria. Los de la
-                // muestra ya se han guardado; si la muestra trae alguno, es probable que
-                // haya más tras el corte, y esos no los puede encontrar la subdivisión.
-                var noTime = studies.Count(s => string.IsNullOrWhiteSpace(s.StudyTime));
-                if (noTime > 0)
-                    gap = $"{noTime} estudio(s) de la muestra no tienen hora (StudyTime). Los estudios sin hora que " +
-                          "hubiera más allá del corte no los encuentra ninguna franja horaria: revisa ese día en el PACS " +
-                          "o sube el límite de resultados.";
+                // Un estudio sin StudyTime no cae en ninguna franja horaria. Antes solo se
+                // avisaba si la muestra traía alguno, y los que quedaran tras el corte se
+                // perdían. Ahora, en TODOS los días truncados, se consulta además el día por
+                // modalidad (sin filtro de hora): esas consultas sí devuelven los estudios
+                // sin hora. Lo que ya trajeron las franjas solo se actualiza (upsert).
+                foreach (var mod in ModalitySet(studies))
+                    children.Add(new DiscoveryPartition
+                    {
+                        DiscoveryJobId = jobId,
+                        PartitionType  = ModalityCheck,
+                        StartDate      = parent.StartDate,
+                        EndDate        = parent.EndDate,
+                        Modality       = mod,
+                        Status         = "Pending",
+                    });
                 break;
             }
             case "DayTime" when TimeWindowSeconds(parent) > MinTimeWindowSeconds:

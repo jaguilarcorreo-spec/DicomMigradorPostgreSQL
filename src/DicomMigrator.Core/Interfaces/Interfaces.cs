@@ -357,6 +357,8 @@ public interface IDiscoveryJobRepository
     Task<DiscoveryJob> CreateAsync(DiscoveryJob job);
     Task<DiscoveryJob> UpdateAsync(DiscoveryJob job);
     Task<bool> UpdateStatusAsync(int id, string status);
+    /// <summary>Cambia solo el límite de resultados del job (DISC-7: el PACS corta antes).</summary>
+    Task SetPacsResultLimitAsync(int id, int limit);
     /// <summary>Update CaptureStatus (Idle|Running|Paused|Completed|Failed) for Nivel 2 UID capture.</summary>
     Task<bool> UpdateCaptureStatusAsync(int id, string captureStatus);
     /// <summary>Marca la enumeración como Running. Si resetTimer, reinicia el cronómetro

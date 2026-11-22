@@ -596,7 +596,7 @@ else if (_showForm)
                     <div class="form-group">
                         <label class="form-label">Límite resultados del PACS</label>
                         <input class="form-input mono" type="number" @bind="_fLimit" />
-                        <div class="form-hint">Si una partición devuelve ≥ este valor, se subdivide automáticamente.</div>
+                        <div class="form-hint">Si una partición devuelve ≥ este valor, se subdivide automáticamente. Debe ser igual o menor que el máximo de resultados que devuelve el PACS por consulta (GE: 500); si es mayor, el PACS corta antes y no se detecta. Si al terminar se ve que el PACS corta en un número menor, el límite se ajusta solo y se vuelve a consultar.</div>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Workers concurrentes</label>

@@ -86,14 +86,20 @@
 
     <HelpSection Title="Límite de resultados del PACS" Color="var(--yellow)">
         <p style="margin:0 0 12px 0;color:var(--text-dim);font-size:13px;line-height:1.6">
-            Es el umbral que dispara la subdivisión. Debes configurarlo <strong>por debajo</strong> del límite real del PACS para tener margen.
+            Es el umbral que dispara la subdivisión: no se envía al PACS. Debe ser <strong>igual o menor</strong> que el máximo de resultados
+            que el PACS devuelve por consulta (en GE, 500). Si es mayor, una respuesta recortada por el PACS parece completa: en una prueba real,
+            con límite 550 un trimestre dio 43.966 estudios en vez de 156.334. Por eso, al terminar el descubrimiento se busca la huella de ese
+            tope (varias particiones con exactamente el mismo número de estudios, el máximo del job y por debajo del límite): si aparece, el
+            límite del job <strong>se baja solo</strong> a ese número, esas particiones se vuelven a consultar y queda anotado en el registro de
+            peticiones. Bajar el límite por debajo del tope no pierde nada: solo hace más consultas.
         </p>
         <table class="data-table" style="width:100%;font-size:12px">
             <thead>
                 <tr><th>Valor</th><th>Efecto</th><th>Cuándo usarlo</th></tr>
             </thead>
             <tbody>
-                <tr><td class="mono">500-800</td><td>Estándar conservador</td><td>PACS típicos con tope 1000</td></tr>
+                <tr><td class="mono">500</td><td>Igual al tope del PACS</td><td>GE (devuelve como máximo 500). Una respuesta de exactamente 500 ya se trata como truncada</td></tr>
+                <tr><td class="mono">500-800</td><td>Estándar conservador</td><td>PACS con tope de 1000</td></tr>
                 <tr><td class="mono">100-300</td><td>Subdivisión más agresiva</td><td>PACS pequeños o tope desconocido</td></tr>
                 <tr><td class="mono">50</td><td>Mucha subdivisión</td><td>Diagnóstico o tests del particionado</td></tr>
                 <tr><td class="mono">10000+</td><td>Prácticamente desactiva la subdivisión</td><td><span style="color:var(--red)">Riesgo de inventario incompleto</span></td></tr>
@@ -811,7 +817,7 @@
         <table class="data-table" style="width:100%;font-size:12px">
             <thead><tr><th>Campo</th><th>Qué controla</th><th>Por defecto</th></tr></thead>
             <tbody>
-                <tr><td><strong>Timeout asociación</strong></td><td>Tiempo máximo para <strong>conectar</strong> con el PACS y que acepte la asociación. Si se agota: «No se pudo establecer la asociación con el PACS en N s».</td><td class="mono" style="color:var(--accent)">30 s</td></tr>
+                <tr><td><strong>Timeout asociación</strong></td><td>Tiempo máximo para <strong>conectar</strong> con el PACS y que acepte la asociación, en C-ECHO, C-FIND y C-MOVE. Si se agota: «No se pudo establecer la asociación con el PACS en N s».</td><td class="mono" style="color:var(--accent)">30 s</td></tr>
                 <tr><td><strong>Timeout operación</strong></td><td>Tiempo máximo <strong>sin ninguna respuesta</strong> del PACS durante una C-ECHO, C-FIND o C-MOVE. Cada resultado que llega reinicia la cuenta, así que una consulta larga que no para de recibir resultados (un día con miles de estudios, un estudio con miles de imágenes) termina bien; un PACS que se queda mudo se corta: «El PACS dejó de responder durante N s; X resultados recibidos». En el C-MOVE se añaden 60 s de margen.</td><td class="mono" style="color:var(--accent)">120 s</td></tr>
             </tbody>
         </table>
@@ -1066,6 +1072,7 @@
         new("3", "Detección de truncamiento",     "var(--yellow)", "Con C-FIND, si el PACS devuelve un número de resultados ≥ al límite configurado, se asume truncamiento y se subdivide. Con QIDO-RS no hace falta: se piden las páginas siguientes (offset) hasta leer el día entero; solo si el servidor no pagina bien se subdivide."),
         new("4", "Nivel 2 — DayTime",             "var(--purple)", "El día truncado se parte por hora (StudyTime) en 4 franjas de 6 h y, si alguna sigue truncada, se biseca (la mitad cada vez) hasta bajar del límite o llegar a un suelo de ~5 min. Partir por hora no depende de la modalidad, así que no se pierden estudios de modalidades poco habituales. Las franjas se solapan un segundo para no dejar huecos. Si la muestra del día trae estudios sin hora, el día queda como PossiblyTruncated: los sin hora más allá del corte no los encuentra ninguna franja."),
         new("5", "Nivel 3 — DayTimeModality",     "var(--green)",  "Último recurso: si una franja de ~5 min sigue truncada, se reparte por modalidad (lista amplia de códigos DICOM, incluidos SC, AU, DG o PLAN, más las vistas en la respuesta), conservando la hora. Esa franja queda marcada PossiblyTruncated, porque los estudios sin modalidad o de una modalidad no listada más allá del corte podrían faltar."),
+        new("5b", "Comprobación por modalidad",     "var(--accent)", "En todo día truncado se consulta además el día por modalidad, sin filtro de hora (particiones DayModalityCheck): los estudios sin hora (StudyTime) no caen en ninguna franja horaria y así se encuentran. Si una de esas consultas también llega al límite y trae estudios sin hora, queda «Posible truncamiento»."),
         new("6", "Estado terminal PossiblyTruncated", "var(--orange)", "Indica que la partición puede no estar completa: una franja por modalidad que aún roza el límite, o una subdivisión que no puede garantizar cubrirlo todo (ver niveles 2 y 3). La razón queda en el error de la partición. Señala una densidad extraordinaria o un límite de resultados demasiado bajo: conviene subirlo y repetir ese día."),
         new("7", "Upsert al inventario del job",  "var(--red)",    "Cada estudio descubierto se inserta o actualiza por (job + StudyInstanceUID). Dentro del mismo job nunca se duplica, aunque varias particiones lo devuelvan; en otro job distinto es una copia independiente (inventario por job)."),
     ];
