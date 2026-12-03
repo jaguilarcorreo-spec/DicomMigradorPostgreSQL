@@ -1,5 +1,5 @@
 @* MoveLogoRelief.razor — el logotipo «B3» en bajo relieve con dos variantes:
-     <MoveLogoRelief />               «Oscuro · monocromo» (la del Dashboard)
+     <MoveLogoRelief />               «Oscuro · monocromo»
      <MoveLogoRelief Mono="false" />  «Oscuro · barras en color»
 
    Grabado en la superficie de un panel: sombra en el borde superior y un filo de luz abajo.
@@ -14,6 +14,6 @@
     /// <summary>true: barras del mismo tono que la palabra; false: barras en celeste.</summary>
     [Parameter] public bool Mono { get; set; } = true;
 
-    private string Fill => Mono ? "#0D141D" : "#4FB3E8";
+    private string Fill => Mono ? "currentColor" : "#4FB3E8";
     private string Op(string color) => Mono ? "1" : color;
 }

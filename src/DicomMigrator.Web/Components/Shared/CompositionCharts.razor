@@ -33,7 +33,7 @@ else if (_error is not null)
 {
     <section class="cmp-card"><div class="cmp-body cmp-empty">
         @_error
-        <button type="button" class="cmp-link" @onclick="RecomputeAsync"><NavIcon Name="retry" Inline /> Reintentar</button>
+        <button type="button" class="btn btn-ghost" @onclick="RecomputeAsync"><NavIcon Name="retry" Inline /> Reintentar</button>
     </div></section>
 }
 else if (_model is null)
@@ -54,7 +54,7 @@ else
             <span class="cmp-title">Composición del lote</span>
             @* Descarga como el resumen de Migraciones: navegación completa al endpoint, que
                devuelve el fichero adjunto (la página no se recarga). *@
-            <button type="button" class="cmp-link cmp-export" @onclick="ExportExcel"
+            <button type="button" class="btn btn-ghost cmp-export" @onclick="ExportExcel"
                     title="Descargar en Excel la composición (por modalidad y por mes) con las dos tartas"><NavIcon Name="download" Inline /> Excel</button>
             <div class="cmp-seg" role="group" aria-label="Vista">
                 <button type="button" aria-pressed="@(_table ? "false" : "true")" @onclick="() => _table = false">Gráficas</button>
@@ -99,7 +99,7 @@ else
                 @if (m.ComputedAt is { } at)
                 {
                     <span class="cmp-computed">Calculada el @at.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ·
-                        <button type="button" class="cmp-link" @onclick="RecomputeAsync" disabled="@_busy"
+                        <button type="button" class="btn btn-ghost" @onclick="RecomputeAsync" disabled="@_busy"
                                 title="Volver a calcular desde los estudios del lote"><NavIcon Name="retry" Inline /> Recalcular</button></span>
                 }
             </p>

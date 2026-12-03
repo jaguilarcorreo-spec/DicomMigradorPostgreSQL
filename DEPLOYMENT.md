@@ -201,6 +201,11 @@ dotnet publish src/DicomMigrator.Web -c Release -r win-x64 --self-contained true
 La interfaz queda en la URL configurada en `Kestrel` dentro de `appsettings.json`
 (por defecto `http://localhost:5200`).
 
+**Logotipo del Dashboard** (opcional): la sección `Dashboard:Logo` lista las tres opciones, `Fondo`
+(por defecto, grabado en el fondo), `PanelMonocromo` y `PanelColor`; deja una sola en `true`. No requiere
+reiniciar: se aplica al volver a abrir el Dashboard. Si hay varias activas gana `PanelColor`, después
+`PanelMonocromo`; si no hay ninguna, `Fondo`.
+
 ## 5. Primer acceso y autenticación
 
 La aplicación **exige identificarse**: ninguna pantalla es accesible sin sesión, y las

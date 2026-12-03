@@ -22,7 +22,7 @@
 @if (_error is not null)
 {
     <section class="cmp-card"><div class="cmp-body cmp-empty">@_error
-        <button type="button" class="cmp-link" @onclick="LoadAsync"><NavIcon Name="retry" Inline /> Reintentar</button></div></section>
+        <button type="button" class="btn btn-ghost" @onclick="LoadAsync"><NavIcon Name="retry" Inline /> Reintentar</button></div></section>
 }
 else if (_m is null)
 {
@@ -31,7 +31,7 @@ else if (_m is null)
 else if (_m.D.Migrated == 0)
 {
     <section class="cmp-card"><div class="cmp-body cmp-empty">Todavía no hay estudios migrados.
-        <button type="button" class="cmp-link" @onclick="LoadAsync"><NavIcon Name="retry" Inline /> Recalcular</button></div></section>
+        <button type="button" class="btn btn-ghost" @onclick="LoadAsync"><NavIcon Name="retry" Inline /> Recalcular</button></div></section>
 }
 else
 {
@@ -41,7 +41,7 @@ else
 
     <div class="perf-top">
         <span class="cmp-muted">Horas en @(_tzName) · calculado a las @_at.ToString("HH:mm")</span>
-        <button type="button" class="cmp-link" @onclick="LoadAsync" disabled="@_busy"><NavIcon Name="retry" Inline /> Recalcular</button>
+        <button type="button" class="btn btn-ghost" @onclick="LoadAsync" disabled="@_busy"><NavIcon Name="retry" Inline /> Recalcular</button>
     </div>
 
     @* ── Resumen ── *@

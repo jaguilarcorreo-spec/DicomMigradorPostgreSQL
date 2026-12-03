@@ -33,13 +33,9 @@
             MOVE combina dos motores complementarios: el <strong>Discovery Engine</strong> descubre y cataloga el inventario del PACS origen,
             y el motor de <strong>Migración</strong> transfiere los estudios al destino con verificación y reintentos automáticos.
         </p>
-        @foreach (var (step, i) in _overviewSteps.Select((s,i) => (s,i)))
+        @foreach (var step in _overviewSteps)
         {
             <HelpStep N="@step.N" Title="@step.Title" Color="@step.Color">@step.Desc</HelpStep>
-            @if (i < _overviewSteps.Length - 1)
-            {
-                <div style="border-left:2px dashed var(--border);height:14px;margin-left:18px"></div>
-            }
         }
     </HelpSection>
 
@@ -74,13 +70,9 @@
             El motor empieza con una partición por día y baja de granularidad sólo cuando detecta posible truncamiento.
             Si el número de resultados devueltos es <strong>igual o mayor</strong> que el límite configurado, asume que el PACS truncó la respuesta y subdivide.
         </p>
-        @foreach (var (step, i) in _discoverySteps.Select((s,i) => (s,i)))
+        @foreach (var step in _discoverySteps)
         {
             <HelpStep N="@step.N" Title="@step.Title" Color="@step.Color">@step.Desc</HelpStep>
-            @if (i < _discoverySteps.Length - 1)
-            {
-                <div style="border-left:2px dashed var(--border);height:14px;margin-left:18px"></div>
-            }
         }
     </HelpSection>
 
@@ -258,13 +250,9 @@
 @if (_tab == "migration")
 {
     <HelpSection Title="Flujo del motor de migración" Color="var(--accent)">
-        @foreach (var (step, i) in _migrationSteps.Select((s,i) => (s,i)))
+        @foreach (var step in _migrationSteps)
         {
             <HelpStep N="@step.N" Title="@step.Title" Color="@step.Color">@step.Desc</HelpStep>
-            @if (i < _migrationSteps.Length - 1)
-            {
-                <div style="border-left:2px dashed var(--border);height:14px;margin-left:18px"></div>
-            }
         }
     </HelpSection>
 
@@ -998,6 +986,21 @@
                 <tr><td class="mono">…fileSizeLimitBytes</td><td>Tamaño máximo por fichero antes de rotar (junto a <code>rollOnFileSizeLimit</code>).</td><td class="mono" style="color:var(--accent)">52428800 (50 MB)</td></tr>
             </tbody>
         </table>
+    </HelpSection>
+
+    <HelpSection Title="Sección Dashboard — logotipo" Color="var(--proc1)">
+        <table class="data-table" style="width:100%;font-size:var(--fs-md)">
+            <thead><tr><th>Clave</th><th>Descripción</th><th>Por defecto</th></tr></thead>
+            <tbody>
+                <tr><td class="mono">Dashboard:Logo:Fondo</td><td>Logotipo en bajo relieve grabado en el fondo de la pantalla, sin panel.</td><td class="mono" style="color:var(--accent)">true</td></tr>
+                <tr><td class="mono">Dashboard:Logo:PanelMonocromo</td><td>Panel con el logotipo oscuro.</td><td class="mono" style="color:var(--accent)">false</td></tr>
+                <tr><td class="mono">Dashboard:Logo:PanelColor</td><td>Panel con las barras en color.</td><td class="mono" style="color:var(--accent)">false</td></tr>
+            </tbody>
+        </table>
+        <p style="margin:10px 0 0 0;color:var(--text-muted);font-size:var(--fs-sm)">
+            Deja en <code>true</code> solo una. Se aplica al volver a abrir el Dashboard, sin reiniciar. Si hay varias
+            activas gana <code>PanelColor</code>, después <code>PanelMonocromo</code>; si no hay ninguna, <code>Fondo</code>.
+        </p>
     </HelpSection>
 
     <HelpSection Title="Conexión a base de datos y servidor web" Color="var(--orange)">
