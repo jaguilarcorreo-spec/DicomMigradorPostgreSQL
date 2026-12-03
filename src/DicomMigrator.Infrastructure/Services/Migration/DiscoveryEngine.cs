@@ -767,7 +767,7 @@ public class DiscoveryEngine(
         if (atCap.Count < CapMinPartitions || atCap.Count <= nearCap) return false;
 
         logger.LogWarning("Discovery Job {Id}: {N} partición(es) con exactamente {Cap} estudios, por debajo del límite {Limit}. " +
-            "El PACS parece cortar en {Cap}: se baja el límite a {Cap} y se vuelven a consultar.",
+            "El PACS parece cortar en ese número: se baja el límite del job y se vuelven a consultar.",
             jobId, atCap.Count, cap, job.PacsResultLimit);
         await jobRepo.SetPacsResultLimitAsync(jobId, cap);
         await jobRepo.AddRequestLogAsync(new DiscoveryRequest

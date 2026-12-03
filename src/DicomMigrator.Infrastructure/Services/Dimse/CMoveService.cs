@@ -249,11 +249,18 @@ public class CMoveService(ILogger<CMoveService> logger)
         var received = new ConcurrentBag<string>();
 
         result.Logs.Add($"[INFO] C-MOVE {request.Level} → {config.RemoteAet} @ {config.RemoteHost}:{config.RemotePort}");
-        result.Logs.Add($"[INFO] AET destino: {request.DestinationAet} · SCP local :{config.LocalPort}");
+        // El receptor C-STORE local solo hace falta si el destino es el propio migrador. Con
+        // otro PACS como destino, el origen le envía las imágenes directamente: abrir aquí el
+        // puerto hacía fallar el C-MOVE si estaba ocupado (otra instancia, o el cierre anterior
+        // aún sin completar) y dejaba una carpeta temporal vacía por estudio.
+        var localDestination = string.Equals(request.DestinationAet.Trim(), config.LocalAet.Trim(),
+                                             StringComparison.OrdinalIgnoreCase);
+        result.Logs.Add($"[INFO] AET destino: {request.DestinationAet}" +
+                        (localDestination ? $" · SCP local :{config.LocalPort}" : ""));
         result.Logs.Add($"[INFO] StudyUID: {request.StudyInstanceUid}");
 
         // El SCP compartido se obtiene/arranca con el primer estudio activo.
-        var scp = StorageScpServer.GetOrCreate(config.LocalPort, logger);
+        var scp = localDestination ? StorageScpServer.GetOrCreate(config.LocalPort, logger) : null;
         string? registrationToken = null;
 
         try
@@ -261,7 +268,7 @@ public class CMoveService(ILogger<CMoveService> logger)
             // RegisterStudy puede fallar (CreateDirectory, EnsureStarted con puerto ocupado).
             // El token solo se asigna si efectivamente se hizo el Register — evita
             // Decrement spurios sobre _activeWorkers en el finally.
-            registrationToken = scp.RegisterStudy(request.StudyInstanceUid, config.LocalAet, downloadDir, path =>
+            registrationToken = scp?.RegisterStudy(request.StudyInstanceUid, config.LocalAet, downloadDir, path =>
             {
                 received.Add(path);
                 result.Logs.Add($"[INFO] Recibido: {Path.GetFileName(path)}");
@@ -406,19 +413,16 @@ public class CMoveService(ILogger<CMoveService> logger)
         }
         finally
         {
-            if (registrationToken is not null) scp.UnregisterStudy(registrationToken);
+            if (registrationToken is not null) scp?.UnregisterStudy(registrationToken);
             sw.Stop();
             result.DurationMs = sw.ElapsedMilliseconds;
             result.Logs.Add($"[INFO] Finalizado. Recibidos={received.Count} " +
                             $"Completados={result.Completed} Fallidos={result.Failed} " +
                             $"{result.DurationMs}ms");
 
-            // Clean up any files downloaded to the local SCP directory.
-            // In the normal PACS→PACS C-MOVE flow the origin sends directly to the
-            // destination AET (not the local SCP), so received.Count is 0 and
-            // nothing is downloaded. If files WERE received (local-destination mode),
-            // they are deleted here to prevent unbounded disk growth.
-            if (received.Count > 0 && Directory.Exists(downloadDir))
+            // Con destino local, la carpeta se borra siempre (también vacía) para que no crezca
+            // el directorio temporal. Con otro PACS como destino ni se crea.
+            if (localDestination && Directory.Exists(downloadDir))
             {
                 try { Directory.Delete(downloadDir, recursive: true); }
                 catch (Exception ex)

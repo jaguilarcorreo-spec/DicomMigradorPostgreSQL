@@ -86,7 +86,7 @@ try
            .MinimumLevel.Override("System.Net.Http.HttpClient",    LogLevelService.HttpSwitch)
            // Dos prefijos a propósito: fo-dicom nombra sus categorías
            // "FellowOakDicom.Network" en las versiones recientes y "Dicom.Network" en
-           // las antiguas de la rama 5.x, y no está garantizado cuál usa la 5.2.2.
+           // las antiguas de la rama 5.x, y no está garantizado cuál usa la 5.2.x.
            // Poner ambos no cuesta nada y evita que el interruptor no haga nada.
            // "Dicom" NO afecta a los logs propios: Serilog compara contra el prefijo
            // "Dicom." y "DicomMigrator.Infrastructure…" no empieza por ahí.

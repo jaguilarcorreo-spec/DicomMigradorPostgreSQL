@@ -303,8 +303,9 @@ C:\DicomMigrator\DicomMigrator.Web.exe --fingerprint
 Con la sesión iniciada y la licencia activa, configura el entorno DICOM. Estos ajustes se
 guardan en PostgreSQL y se aplican en caliente:
 
-- **SCU local**: AET y puerto de recepción del Storage SCP local (necesario para recibir
-  las instancias del C-MOVE). Estos datos hay que registrarlos también en el PACS de origen.
+- **SCU local**: AET con el que el migrador se identifica ante los PACS (hay que darlo de alta en ellos)
+  y puerto del Storage SCP local. El puerto solo se abre si el destino de la migración es el
+  propio migrador; entre dos PACS las imágenes van directas del origen al destino.
 - **Nodos DICOM**: dar de alta el PACS de origen y el de destino (AET, host, puerto y, si
   aplica, DICOMweb), y comprobarlos con un C-ECHO desde **Diagnóstico**.
 - **Ventanas de ejecución**: si la migración debe limitarse a ciertas franjas horarias.

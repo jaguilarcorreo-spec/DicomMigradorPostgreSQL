@@ -4,7 +4,7 @@ Aplicación **Blazor Server (.NET 9)** para migrar estudios DICOM entre sistemas
 con descubrimiento de inventario, migración multihilo gobernada (C-MOVE), verificación
 independiente y auditoría.
 
-Construida sobre **fo-dicom 5.2.2**, **EF Core 9** y **PostgreSQL**.
+Construida sobre **fo-dicom 5.2.6**, **EF Core 9** y **PostgreSQL**.
 
 ## Arquitectura
 

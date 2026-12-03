@@ -195,9 +195,10 @@
             <div style="margin-top:12px;padding:10px 14px;background:rgba(245,158,11,0.06);
                         border:1px solid rgba(245,158,11,0.2);border-radius:7px;font-size:11px;color:var(--text-dim)">
                 <strong style="color:var(--yellow)">Firewall:</strong>
-                El puerto <code class="tag mono">@_port/TCP</code> debe estar abierto en este servidor
-                y accesible desde la IP del PACS origen.
-                Verifica con: <code class="tag mono">telnet @EffectiveHost @_port</code>
+                Solo si el destino es este migrador, el puerto <code class="tag mono">@_port/TCP</code> debe estar
+                abierto en este servidor y accesible desde la IP del PACS origen. El migrador solo escucha
+                en él mientras hay un C-MOVE hacia su propio AE.
+                Verifica entonces con: <code class="tag mono">telnet @EffectiveHost @_port</code>
             </div>
         }
     </div>
@@ -398,7 +399,7 @@
                 string.IsNullOrWhiteSpace(_aet) ? CheckStatus.Error : CheckStatus.Ok),
 
             new("Puerto SCP configurado",
-                $"Puerto: {_port}. El PACS origen enviará las instancias a este puerto.",
+                $"Puerto: {_port}. Solo se usa si el destino es este migrador.",
                 _port is > 0 and < 65536 ? CheckStatus.Ok : CheckStatus.Error),
 
             new("Hostname / IP configurada",
@@ -414,8 +415,8 @@
                 CheckStatus.Unknown),
 
             new("Firewall — puerto de entrada abierto",
-                $"El puerto {_port}/TCP debe estar abierto en este servidor. " +
-                $"Verifica con: telnet {EffectiveHost} {_port}",
+                $"Solo si el destino es este migrador: el puerto {_port}/TCP debe estar abierto en este servidor. " +
+                $"Escucha solo durante esos C-MOVE; verifica entonces con: telnet {EffectiveHost} {_port}",
                 CheckStatus.Unknown),
 
             new("Nodos DICOM registrados",

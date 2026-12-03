@@ -795,7 +795,7 @@
 {
     <HelpSection Title="Datos del SCU local que debes registrar en el PACS origen" Color="var(--accent)">
         <p style="margin:0 0 12px 0;color:var(--text-dim);font-size:13px;line-height:1.6">
-            Para que el PACS origen pueda enviar estudios al migrador mediante C-MOVE, debes registrar el migrador como una "modalidad" o "destino conocido" en su configuración.
+            Da de alta este AE en el PACS origen para que acepte las consultas (C-FIND) y los C-MOVE del migrador. El host y el puerto solo se usan para enviar imágenes si el destino de la migración es este migrador; si es otro PACS, lo que el origen debe conocer es el AE, la IP y el puerto de ese destino.
         </p>
         <table class="data-table" style="width:100%;font-size:12px">
             <thead><tr><th>Parámetro</th><th>Valor actual</th></tr></thead>
@@ -1085,7 +1085,7 @@
         new("⇄", "Migraciones",     "var(--purple)", "Listado de migraciones con sus dos barras de progreso. Detalle con tabs (Dashboard, Gráficas, Rendimiento, Estudios, Descubrimiento, Ventana, Logs) y acciones (Editar, Eliminar)."),
         new("🔍", "Discovery Engine", "#3B82F6",       "Listado de jobs de descubrimiento. Detalle con métricas en tiempo real, tabla de particiones con paginación, inventario descubierto y exportación CSV/Excel."),
         new("⊞", "Nodos DICOM",      "var(--green)",  "CRUD de nodos: AET/host/puerto para DIMSE, Base URL + paths + auth para DICOMweb. Toggle independiente para DICOMweb."),
-        new("⚙", "Config. local SCU","var(--orange)", "AET, hostname y puerto del C-STORE SCP local. Estos datos los necesita el PACS origen para enviarte estudios."),
+        new("⚙", "Config. local SCU","var(--orange)", "AET, hostname y puerto del C-STORE SCP local. El puerto solo se usa si el destino de la migración es este migrador."),
         new("🩺", "Diagnóstico",      "var(--yellow)", "Comprobaciones antes de migrar: C-ECHO con cada nodo registrado, la configuración del SCU local, el generador de configuración para dar de alta los AE en el PACS origen y una lista de requisitos. No hace C-FIND ni QIDO: la conectividad DICOMweb se comprueba al usarla."),
         new("👤", "Usuarios",         "var(--purple)", "Alta, edición y desactivación de usuarios, asignación de rol, reseteo de contraseña y desbloqueo de cuentas. Solo visible para el rol Administrador."),
         new("📋", "Logs y auditoría", "var(--text)",   "Últimas 300 líneas del fichero de log del día y las 200 entradas de auditoría más recientes, en hora local; se actualizan con ↺ (no en vivo). El nivel de log se cambia en caliente (solo Administrador). Rolling file diario en disco."),
@@ -1113,7 +1113,7 @@
         new("2", "Carga de estudios",        "var(--accent)", "Poblar la tabla MigrationStudy vía C-FIND, QIDO-RS, importación CSV o desde el inventario de un Discovery Job. Cada estudio entra con estado Pending."),
         new("3", "Ventana de ejecución",     "var(--yellow)", "Dos tramos independientes por migración. Cada tramo se activa por separado y elige SUS PROPIOS días de la semana, su horario y si cubre las 24 h del día. Por defecto se proponen lunes-viernes y sábado-domingo, pero los días son libres: los tramos pueden solaparse (el resultado es la unión) o dejar días sin cubrir. El WindowScheduler evalúa cada minuto si hay ALGÚN tramo abierto; si no lo hay, pausa automáticamente los workers (migración y verificación) y los reanuda al abrirse. Un tramo que cruza medianoche pertenece al día en que ARRANCA: un tramo L-V de 22:00 a 06:00 son las cinco noches de lunes a viernes, cada una hasta las 06:00 del día siguiente (incluida la madrugada del sábado). Un tramo de 24 h cubre el día natural completo y no se prolonga al siguiente. Sin ningún tramo activo no hay restricción horaria."),
         new("4", "Ejecución multihilo",      "var(--green)",  "N workers (configurable) procesan estudios en paralelo con lock atómico en BD. Cada worker coge un estudio, lo migra y actualiza su estado."),
-        new("5", "Transferencia C-MOVE",     "var(--purple)", "El worker ordena al PACS origen un C-MOVE al AET local. El PACS origen envía las instancias vía C-STORE al SCP local."),
+        new("5", "Transferencia C-MOVE",     "var(--purple)", "El worker ordena al PACS origen un C-MOVE al AE del destino. El PACS origen envía las instancias directamente al destino vía C-STORE, sin pasar por el migrador."),
         new("6", "Verificación independiente","var(--orange)", "Multihilo. Lanza C-FIND o QIDO contra el destino para confirmar la presencia del estudio. Estado VerificationPending → Verified o VerificationFailed."),
         new("7", "Reintentos automáticos",   "var(--red)",    "Si el C-MOVE falla, el estudio pasa a RetryPending. Tras un delay configurable vuelve a la cola. Al agotar MaxRetries intentos pasa a Failed."),
     ];
