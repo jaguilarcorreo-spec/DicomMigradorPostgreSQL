@@ -14,11 +14,11 @@
 </div>
 
 @* ── Tab bar ── *@
-<div class="tab-bar" style="margin-bottom:20px">
+<div class="tab-bar help-tabs" style="margin-bottom:20px">
     @foreach (var t in _tabs)
     {
         <button class="@(_tab == t.Id ? "tab active" : "tab")" @onclick="@(() => _tab = t.Id)">
-            @t.Label
+            <NavIcon Name="@t.Icon" /> @t.Label
         </button>
     }
 </div>
@@ -1052,18 +1052,18 @@
             : cfg.LocalHostname;
     }
 
-    private record Tab(string Id, string Label);
+    private record Tab(string Id, string Icon, string Label);
     private readonly Tab[] _tabs =
     [
-        new("overview",   "Visión general"),
-        new("discovery",  "🔍 Discovery Engine"),
-        new("migration",  "⇄ Migración"),
-        new("states",     "Estados del estudio"),
-        new("retry",      "Reintentos y errores"),
-        new("logs",       "📋 Logs y diagnóstico"),
-        new("access",     "🔐 Usuarios y acceso"),
-        new("pacs",       "⚙ Config. PACS"),
-        new("files",      "📄 Config. por fichero"),
+        new("overview", "info", "Visión general"),
+        new("discovery", "search", "Discovery Engine"),
+        new("migration", "arrows", "Migración"),
+        new("states", "check", "Estados del estudio"),
+        new("retry", "retry", "Reintentos y errores"),
+        new("logs", "list", "Logs y diagnóstico"),
+        new("access", "users", "Usuarios y acceso"),
+        new("pacs", "server", "Config. PACS"),
+        new("files", "file", "Config. por fichero"),
     ];
 
     // ── Overview ────────────────────────────────────────────────────────────

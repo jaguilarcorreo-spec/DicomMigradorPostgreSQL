@@ -541,10 +541,10 @@
 
     @* ── Tab bar ── *@
     <div class="tab-bar mb2">
-        @foreach (var t in new[] { ("dashboard","📊 Dashboard"), ("graficas","📈 Gráficas"), ("rendimiento","⚡ Rendimiento"), ("estudios","🗂 Estudios"), ("ventana","🕐 Ventana"), ("logs","📋 Logs") })
+        @foreach (var t in new (string Id, string Icon, string Label)[] { ("dashboard", "dashboard", "Dashboard"), ("graficas", "pie", "Gráficas"), ("rendimiento", "zap", "Rendimiento"), ("estudios", "folder", "Estudios"), ("ventana", "clock", "Ventana"), ("logs", "list", "Logs") })
         {
-            <button class="@(_detailTab == t.Item1 ? "tab active" : "tab")" @onclick="@(() => SetDetailTab(t.Item1))">
-                @t.Item2
+            <button class="@(_detailTab == t.Id ? "tab active" : "tab")" @onclick="@(() => SetDetailTab(t.Id))">
+                <NavIcon Name="@t.Icon" /> @t.Label
             </button>
         }
     </div>

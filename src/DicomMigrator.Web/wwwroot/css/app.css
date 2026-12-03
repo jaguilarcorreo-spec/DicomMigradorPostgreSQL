@@ -299,10 +299,14 @@ select.form-input { cursor: pointer; }
 .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
 
 /* ── TABS ── */
-.tab-bar { display: flex; border-bottom: 1px solid var(--border); padding: 0 16px; }
-.tab { padding: 9px 16px; font-size: var(--fs-md); font-weight: 500; cursor: pointer; color: var(--text-dim); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.12s; background: none; border-top: none; border-left: none; border-right: none; }
-.tab:hover { color: var(--text); }
-.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+/* Pestañas con forma de ficha: la activa, más clara, con filo de color y unida a lo de debajo. */
+.tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border2); padding: 10px 16px 0; }
+.tab { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 16px; margin-bottom: -1px; font-family: var(--font-ui); font-size: var(--fs-md); font-weight: 500; cursor: pointer; color: var(--text-dim); background: var(--surface); border: 1px solid var(--border); border-top-width: 2px; border-bottom-color: var(--border2); border-radius: 8px 8px 0 0; transition: color 0.12s, background 0.12s; }
+.help-tabs { padding-inline: 0; }
+.help-tabs .tab { padding-inline: 9px; text-align: left; }   /* son nueve: más juntas para que quepan */
+@media (max-width: 1300px) { .help-tabs .nav-icon { display: none; } }
+.tab:hover { color: var(--text); background: var(--border); }
+.tab.active { color: var(--accent); font-weight: 600; background: #1a2638; border-color: var(--border2); border-top-color: var(--accent); border-bottom-color: #1a2638; }
 
 /* ── BADGES ── */
 .status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-xs); font-weight: 600; padding: 2px 8px; border-radius: 3px; font-family: var(--font-mono); }
