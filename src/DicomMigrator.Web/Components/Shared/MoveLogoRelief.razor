@@ -1,0 +1,19 @@
+@* MoveLogoRelief.razor — el logotipo «B3» en bajo relieve con dos variantes:
+     <MoveLogoRelief />               «Oscuro · monocromo» (la del Dashboard)
+     <MoveLogoRelief Mono="false" />  «Oscuro · barras en color»
+
+   Grabado en la superficie de un panel: sombra en el borde superior y un filo de luz abajo.
+   El tamaño lo fija .relief-word (app.css) según el ancho del panel que lo contiene. *@
+
+<span class="relief-logo" role="img" aria-label="move · dicom data migrator">
+    <span class="move-word relief-word" aria-hidden="true">mov<svg viewBox="0 0 34 29"><defs><filter id="moveRelief" x="-10%" y="-40%" width="120%" height="180%"><feComponentTransfer in="SourceAlpha" result="inv"><feFuncA type="table" tableValues="1 0" /></feComponentTransfer><feOffset in="inv" dy="1.1" result="off" /><feGaussianBlur in="off" stdDeviation="0.7" result="blur" /><feFlood flood-color="#000000" flood-opacity="0.85" /><feComposite in2="blur" operator="in" /><feComposite in2="SourceAlpha" operator="in" result="shadow" /><feMerge><feMergeNode in="SourceGraphic" /><feMergeNode in="shadow" /></feMerge></filter></defs><g filter="url(#moveRelief)"><rect x="0" y="0" width="22" height="7" rx="3.5" fill="@Fill" opacity="@Op("0.35")" /><rect x="5" y="11" width="22" height="7" rx="3.5" fill="@Fill" opacity="@Op("0.65")" /><rect x="10" y="22" width="24" height="7" rx="3.5" fill="@Fill" opacity="@Op("1")" /></g></svg></span>
+    <span class="move-tagline relief-tagline" aria-hidden="true">dicom data migrator</span>
+</span>
+
+@code {
+    /// <summary>true: barras del mismo tono que la palabra; false: barras en celeste.</summary>
+    [Parameter] public bool Mono { get; set; } = true;
+
+    private string Fill => Mono ? "#0D141D" : "#4FB3E8";
+    private string Op(string color) => Mono ? "1" : color;
+}

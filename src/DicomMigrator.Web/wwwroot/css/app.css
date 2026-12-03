@@ -717,6 +717,16 @@ select.form-input { cursor: pointer; }
 .move-word svg { height: .49em; width: .57em; margin-left: .05em; }
 .move-tagline { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500;
                 line-height: 1.2; white-space: nowrap; }
+/* Logotipo en bajo relieve (MoveLogoRelief.razor, panel del Dashboard) */
+.relief-card    { container-type: inline-size; display: flex; align-items: center; justify-content: center;
+                  min-height: 200px; padding: 24px; }
+.relief-logo    { display: inline-flex; flex-direction: column; gap: 14px; }
+.relief-word    { font-size: clamp(48px, 14cqi, 112px); color: #0D141D;
+                  text-shadow: 0 -.017em .017em rgba(0,0,0,.85), 0 .017em 0 rgba(255,255,255,.09); }
+.relief-word svg { overflow: visible; filter: drop-shadow(0 .017em 0 rgba(255,255,255,.09)); }
+.relief-tagline { font-size: clamp(9px, 2cqi, 16px); letter-spacing: .2em; color: #0D141D;
+                  text-shadow: 0 -1px 1px rgba(0,0,0,.85), 0 1px 0 rgba(255,255,255,.1); }
+@media (max-width: 900px) { .relief-card { display: none; } }
 
 /* ── SELECTOR DE FECHA (DatePicker.razor) ── */
 .sdp-root { position: relative; }
