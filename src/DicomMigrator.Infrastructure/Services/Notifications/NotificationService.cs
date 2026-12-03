@@ -6,7 +6,7 @@
 //  proceso (nombre de migración/job, conteos, estado).
 //
 //  Estilo (v230): cabecera con DEGRADADO por evento (con color sólido de reserva para
-//  Outlook de escritorio), ICONO real de la app (la nube MOVE) incrustado como imagen
+//  Outlook de escritorio), ICONO real de la app (las tres barras de MOVE) incrustado como imagen
 //  vía Content-ID (cid:movemark) — no SVG ni data-URI, porque Gmail los elimina/bloquea —,
 //  pastilla de estado y tarjetas de KPIs con los conteos del proceso.
 // ══════════════════════════════════════════════════════════════════════════════
@@ -26,9 +26,9 @@ public class NotificationService(
 {
     private const int MaxAttempts = 5;
 
-    // Icono de la app (nube MOVE, blanco) en PNG, incrustado por CID en cada correo.
+    // Icono de la app (tres barras de MOVE, blanco) en PNG, incrustado por CID en cada correo.
     // Generado desde el mismo trazado SVG de MoveLogo.razor. ~1 KB.
-    private const string MoveMarkPngB64 = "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";
+    private const string MoveMarkPngB64 = "iVBORw0KGgoAAAANSUhEUgAAAIQAAACECAYAAABRRIOnAAADcUlEQVR42u2dT0tUURiHLzamgZgMAwaCqEQokxAiYtSihQvRWgwM4qJAGAkXxiQVzMJF0CJaCbUMikhwEVLQokWCiz5AH6Bli5YuXLRwcXsPc4JxRpn7d3He8zzw7J37+znn3nPeq0EAAAAAAAAAAAAAAACgkDAMe8RBT+wh8bNLUBRviQ/ELfGJJ27Zz2w+e5EiNH9L7nlUgG6aazHoaxnK4iNK0KG5JmXfyjBD8F2d8aUM04Qd2WntZSiJdYKOrLlWJc2FWCHk2K5oLcMI4SZ2RGMhlgg2sUsaC7FJsInd1LgTSbDpLGoqxCiBpnZU264koaazrKkQEwSa2glNhRgm0NQOaypEwbNj7TyOyQvanjSqBJvYqtbjbsL1/YaybdnYINzYbqhbLlpKMUXAsZ3SfgS+TMiRXfZhQKZXXCXsrppr1OvL1JQpRYXQz7XiTRnainGDU9DTp5rmmgSB36P4feK8WPO4CDV7DfoC6DgmvybOiTeVO2c/Ky/oAAAAAAAAAAAAAAAAAABA0HmEftnObT4Td8RdcU+x78RXdrjGHKtfpAXNIoyLz8UD8dBjv4hr4oCvRbggPqQIHe6bIRzfynDJLgsU4HyrPn0zvCZwSvG/EHWCjuyB6mlu+9dwCTqeu2qfQLhvYOloLcNVgk3sB42FqBFsKsdZLrDVirZC7BNqKuvaCkGo6WxQCFRdCJYMlgxuKrmp5LGTx042ptiYYtlg65rDLQ63OP7m+JsBGZYKRugoA0O2DNkyhs8YPi/q8KIOAAAAAAAAAAAAAAAAAAAEDh+lF8RZcd3OWvhsw0xfiZO+/sfh9+JxCGfxS9wWh7QXYcgWAaJxZAZzNH8r/CbjRHxVNbJn7xNYHtLxQ0Up5ENcEf+QZybsaSjEZ3LMlPsul+EO+WWO+bbtd7UQ38gvF9ZcLENJPCG7XPjuYiFWyS03TpxbNuQHfkluuTLrWiHYkcyXuxQC3L2xpBC5s+BaIRpkliuTrhVigcxy48jFx85+e3wL2fPR1Z3KN2SXC7ddLcSY+Jf8MuXQ9dPOp2SYGeaX67qGQVoOubJhXcvE1EDYnPiB5DzWNlNpnjrekmtsjp087o5RjMWwOWYO3flkbsyDwI93Mxbt9jaT2OGpY+2f4gsvX9hpe19jDMNCAAAAAAAAAAAAAAAAoJB/qDatQVWsBNQAAAAASUVORK5CYII=";
     private const string LogoCid = "movemark";
 
     // ── Encolar ────────────────────────────────────────────────────────────────
@@ -245,12 +245,12 @@ public class NotificationService(
     <table width=""100%"" cellpadding=""0"" cellspacing=""0""><tr>
       <td width=""34"" valign=""middle"">
         <div style=""width:34px;height:34px;border-radius:8px;background:rgba(255,255,255,.16);text-align:center;line-height:34px"">
-          <img src=""cid:{LogoCid}"" width=""22"" height=""22"" alt=""MOVE"" style=""vertical-align:middle;display:inline-block"" />
+          <img src=""cid:{LogoCid}"" width=""22"" height=""22"" alt=""move"" style=""vertical-align:middle;display:inline-block"" />
         </div>
       </td>
       <td valign=""middle"" style=""padding-left:12px"">
-        <div style=""color:#fff;font-weight:700;font-size:15px;letter-spacing:.04em"">MOVE</div>
-        <div style=""color:#fff;opacity:.85;font-size:10px;font-family:{mono}"">DICOM data migrator</div>
+        <div style=""color:#fff;font-weight:700;font-size:15px;letter-spacing:-.02em"">move</div>
+        <div style=""color:#fff;opacity:.85;font-size:10px;font-family:{mono}"">dicom data migrator</div>
       </td>
       <td align=""right"" valign=""middle"">
         <span style=""display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(255,255,255,.2);color:#fff"">{Html(pill)}</span>

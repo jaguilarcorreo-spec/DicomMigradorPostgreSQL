@@ -1,10 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="MOVE">
-  
-  <mask id="move-cut">
-    <rect width="120" height="120" fill="#fff"></rect>
-    <path d="M62 14 L50 58 L70 66 L60 106" fill="none" stroke="#000" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
-    <circle cx="50" cy="58" r="8" fill="#000"></circle>
-    <circle cx="70" cy="66" r="8" fill="#000"></circle>
-  </mask>
-  <path d="M30 90 A12 12 0 0 1 20 70 A18 18 0 0 1 40 48 A26 26 0 0 1 82 44 A16 16 0 0 1 100 66 A12 12 0 0 1 90 90 Z" fill="#3f9bc7" mask="url(#move-cut)"></path>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="move">
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#0F1722" />
+  <rect x="8" y="12" width="30" height="11" rx="5.5" fill="#4FB3E8" opacity="0.5" />
+  <rect x="16" y="27" width="30" height="11" rx="5.5" fill="#4FB3E8" opacity="0.8" />
+  <rect x="24" y="42" width="32" height="11" rx="5.5" fill="#4FB3E8" />
 </svg>
