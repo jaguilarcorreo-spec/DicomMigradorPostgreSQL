@@ -488,7 +488,7 @@
                 }
                 <div style="display:flex;gap:8px">
                     <button class="btn btn-ghost btn-sm" @onclick="@(() => _editingMig = false)">Cancelar</button>
-                    <button class="btn btn-primary btn-sm" @onclick="SaveEditMigrationAsync" disabled="@_actionBusy">💾 Guardar cambios</button>
+                    <button class="btn btn-primary btn-sm" @onclick="SaveEditMigrationAsync" disabled="@_actionBusy"><NavIcon Name="save" /> Guardar cambios</button>
                 </div>
             </div>
             @if (!string.IsNullOrEmpty(_detail?.InventoryFilter))
@@ -908,7 +908,7 @@
                 <span class="card-title">Ventana de ejecución</span>
                 <div style="margin-left:auto">
                     <AuthorizeView Roles="Administrador,Operador" Context="cWin">
-                        <button class="btn btn-primary btn-sm" @onclick="SaveWindowAsync" disabled="@_actionBusy">💾 Guardar</button>
+                        <button class="btn btn-primary btn-sm" @onclick="SaveWindowAsync" disabled="@_actionBusy"><NavIcon Name="save" /> Guardar</button>
                     </AuthorizeView>
                 </div>
             </div>

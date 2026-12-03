@@ -313,7 +313,7 @@
             <div class="form-actions">
                 <button class="btn btn-ghost" @onclick="CancelForm">Cancelar</button>
                 <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_saving">
-                    @(_saving ? "Guardando..." : "💾 Guardar nodo")
+                    @if (!_saving) { <NavIcon Name="save" /> } @(_saving ? "Guardando..." : "Guardar nodo")
                 </button>
             </div>
         </div>
@@ -435,9 +435,9 @@ else
                         <div class="spacer"></div>
                         <button class="btn btn-ghost btn-sm" @onclick="@(() => RunEchoAsync(n))"
                                 disabled="@_echoRunning.Contains(n.Id)">
-                            📡 C-ECHO
+                            <NavIcon Name="signal" /> C-ECHO
                         </button>
-                        <button class="btn btn-ghost btn-sm" @onclick="@(() => OpenEdit(n))">✎ Editar</button>
+                        <button class="btn btn-ghost btn-sm" @onclick="@(() => OpenEdit(n))"><NavIcon Name="edit" /> Editar</button>
                     </div>
                 </div>
             }

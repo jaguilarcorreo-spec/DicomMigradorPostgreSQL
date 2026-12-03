@@ -53,7 +53,7 @@
 <div class="card mb2">
     <div class="card-header">
         <span class="card-title">Configuración local SCU (este servidor)</span>
-        <a href="/localconfig" class="btn btn-ghost btn-sm" style="margin-left:auto">✎ Editar</a>
+        <a href="/localconfig" class="btn btn-ghost btn-sm" style="margin-left:auto"><NavIcon Name="edit" /> Editar</a>
     </div>
     <div class="card-body">
         <div class="grid-4">
@@ -120,7 +120,7 @@
                 </div>
                 <button class="btn btn-ghost btn-sm" @onclick="CopyOrthancConfig"
                         style="position:absolute;top:8px;right:8px;font-size:var(--fs-xs)">
-                    @(_copied ? "✓ Copiado" : "📋 Copiar")
+                    <NavIcon Name="@(_copied ? "check" : "copy")" /> @(_copied ? "Copiado" : "Copiar")
                 </button>
             </div>
             <div style="margin-top:10px;font-size:var(--fs-md);color:var(--text-dim);line-height:1.8">
@@ -298,7 +298,7 @@
                                 <button class="btn btn-ghost btn-sm"
                                         @onclick="@(() => RunNodeCheckAsync(n))"
                                         disabled="@(check?.EchoRunning == true)">
-                                    📡 Test
+                                    <NavIcon Name="signal" /> Test
                                 </button>
                                 </AuthorizeView>
                             </td>

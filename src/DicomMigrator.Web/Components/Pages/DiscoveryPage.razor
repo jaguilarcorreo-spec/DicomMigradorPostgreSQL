@@ -315,7 +315,7 @@ else if (_detail is not null)
                 }
                 <div style="display:flex;gap:8px">
                     <button class="btn btn-ghost btn-sm" @onclick="@(() => _editing = false)">Cancelar</button>
-                    <button class="btn btn-primary btn-sm" @onclick="SaveEditAsync" disabled="@_busy">💾 Guardar cambios</button>
+                    <button class="btn btn-primary btn-sm" @onclick="SaveEditAsync" disabled="@_busy"><NavIcon Name="save" /> Guardar cambios</button>
                 </div>
             </div>
         </div>
@@ -652,7 +652,7 @@ else if (_showForm)
 
             <div style="display:flex;gap:8px">
                 <button class="btn btn-ghost" @onclick="@(() => _showForm = false)">Cancelar</button>
-                <button class="btn btn-primary" @onclick="CreateJobAsync" disabled="@_busy">💾 Crear Job</button>
+                <button class="btn btn-primary" @onclick="CreateJobAsync" disabled="@_busy"><NavIcon Name="save" /> Crear Job</button>
             </div>
         </div>
     </div>

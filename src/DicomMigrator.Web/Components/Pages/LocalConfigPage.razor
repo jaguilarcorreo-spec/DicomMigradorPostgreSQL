@@ -62,7 +62,7 @@ else
                 <div class="form-actions">
                     <button class="btn btn-ghost" @onclick="ResetAsync">↺ Restablecer</button>
                     <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_saving">
-                        @(_saving ? "Guardando..." : "💾 Guardar configuración")
+                        @if (!_saving) { <NavIcon Name="save" /> } @(_saving ? "Guardando..." : "Guardar configuración")
                     </button>
                 </div>
             </div>

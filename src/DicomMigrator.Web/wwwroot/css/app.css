@@ -276,6 +276,7 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border2); }
 .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
 .btn-danger { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+.btn .nav-icon { width: 16px; height: 16px; }
 .btn-sm { padding: 4px 10px; font-size: var(--fs-sm); }
 /* Botones desactivados: antes no tenían estilo y se veían igual que los activos
    (p. ej. "Iniciar" durante el poblado). Atenuados, sin efecto hover y con el cursor
