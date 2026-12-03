@@ -137,10 +137,10 @@
                             @if (IsLocked(u))
                             {
                                 <button class="btn btn-ghost btn-sm" @onclick="() => UnlockAsync(u)"
-                                        disabled="@_busy" title="Liberar el bloqueo por intentos fallidos">🔓 Desbloquear</button>
+                                        disabled="@_busy" title="Liberar el bloqueo por intentos fallidos"><NavIcon Name="unlock" Inline /> Desbloquear</button>
                             }
                             <button class="btn btn-ghost btn-sm" @onclick="() => BeginEdit(u)"
-                                    disabled="@_busy" title="Editar usuario">✎ Editar</button>
+                                    disabled="@_busy" title="Editar usuario"><NavIcon Name="edit" /> Editar</button>
                         </td>
                     </tr>
                 }

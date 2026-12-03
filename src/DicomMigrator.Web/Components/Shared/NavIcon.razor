@@ -1,11 +1,14 @@
 @* Iconos de línea del menú, las pestañas y los botones: SVG incrustado (sin fuentes ni internet) que hereda el color del
    texto, así cambian con la opción activa. Uso: <NavIcon Name="search" /> *@
 
-<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+<svg class="@(Inline ? "nav-icon inline" : "nav-icon")" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@((MarkupString)Shape)</svg>
 
 @code {
     [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Dentro de un texto: toma el tamaño de la letra y se alinea con ella.</summary>
+    [Parameter] public bool Inline { get; set; }
 
     private string Shape => Name switch
     {
@@ -33,6 +36,23 @@
         "edit"      => "<path d='M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5'/>",
         "copy"      => "<rect x='8.5' y='8.5' width='12' height='12' rx='2'/><path d='M15.5 5A1.5 1.5 0 0 0 14 3.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5'/>",
         "save"      => "<path d='M4.5 3.5h11l5 5v11a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1zM7.5 3.5v5h7v-5M7 20.5v-7h10v7'/>",
+        "hourglass" => "<path d='M6 3h12M6 21h12M7.5 3v3.5a5 5 0 0 0 2 4l2.5 1.5 2.5-1.5a5 5 0 0 0 2-4V3M7.5 21v-3.5a5 5 0 0 1 2-4L12 12l2.5 1.5a5 5 0 0 1 2 4V21'/>",
+        "lock"      => "<rect x='4.5' y='10.5' width='15' height='10.5' rx='2'/><path d='M8 10.5V7a4 4 0 0 1 8 0v3.5M12 15v2'/>",
+        "monitor"   => "<rect x='3' y='4' width='18' height='12.5' rx='2'/><path d='M8.5 20.5h7M12 16.5v4'/>",
+        "play"      => "<path d='M7 4.5v15l12-7.5z'/>",
+        "pause"     => "<rect x='6' y='4.5' width='4' height='15' rx='1'/><rect x='14' y='4.5' width='4' height='15' rx='1'/>",
+        "stop"      => "<rect x='5' y='5' width='14' height='14' rx='2'/>",
+        "undo"      => "<path d='M8.5 5 4 9.5 8.5 14M4 9.5h10a5 5 0 0 1 0 10H9'/>",
+        "clean"     => "<path d='M8 20 3.5 15.5a1.5 1.5 0 0 1 0-2.1l9.4-9.400a1.5 1.5 0 0 1 2.1 0l5.5 5.500a1.5 1.5 0 0 1 0 2.1L12 20zM8 20h13M8.5 8.5l7.5 7.5'/>",
+        "trash"     => "<path d='M4 6.5h16M9 6.5V4.500a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 6.5l1 13a1.2 1.2 0 0 0 1.2 1h7.600a1.2 1.2 0 0 0 1.2-1l1-13M10 10.500v6M14 10.500v6'/>",
+        "unlock"    => "<rect x='4.5' y='10.5' width='15' height='10.5' rx='2'/><path d='M8 10.5V7a4 4 0 0 1 7.7-1.500M12 15v2'/>",
+        "download"  => "<path d='M12 3.5v11M7.5 10.5 12 15l4.5-4.500M3.5 15.5v3a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-3'/>",
+        "up"        => "<path d='M12 20V4M6 10l6-6 6 6'/>",
+        "down"      => "<path d='M12 4v16M6 14l6 6 6-6'/>",
+        "first"     => "<path d='M18 5.5 11 12l7 6.500M6 5v14'/>",
+        "last"      => "<path d='m6 5.5 7 6.5-7 6.500M18 5v14'/>",
+        "timer"     => "<circle cx='12' cy='13.5' r='7.5'/><path d='M12 9.5v4M9.5 3h5'/>",
+        "x"         => "<path d='M6 6l12 12M18 6 6 18'/>",
         _           => "",
     };
 }

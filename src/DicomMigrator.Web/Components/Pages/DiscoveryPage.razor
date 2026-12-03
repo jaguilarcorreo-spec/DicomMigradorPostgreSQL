@@ -45,15 +45,15 @@ else if (_detail is not null)
             <p class="page-sub">@(_detail.Description ?? "Discovery Job")</p>
         </div>
         <StatusBadge Status="@_detail.Status" />
-        <button class="btn btn-ghost btn-sm" @onclick="RefreshDetailAsync" title="Actualizar">↺</button>
+        <button class="btn btn-ghost btn-sm" @onclick="RefreshDetailAsync" title="Actualizar"><NavIcon Name="retry" Inline /></button>
         <AuthorizeView Roles="Administrador,Operador" Context="cOp">
-            <button class="btn btn-ghost btn-sm" @onclick="OpenEditJob" title="Editar propiedades">✎ Editar</button>
+            <button class="btn btn-ghost btn-sm" @onclick="OpenEditJob" title="Editar propiedades"><NavIcon Name="edit" /> Editar</button>
         </AuthorizeView>
         <AuthorizeView Roles="Administrador" Context="cAdm">
             <button class="btn btn-sm" style="background:rgba(245,158,11,0.08);color:var(--yellow);border:1px solid rgba(245,158,11,0.25)"
-                    @onclick="RequestResetJob" title="Limpiar particiones y estudios descubiertos">🧹 Limpiar</button>
+                    @onclick="RequestResetJob" title="Limpiar particiones y estudios descubiertos"><NavIcon Name="clean" Inline /> Limpiar</button>
             <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);border:1px solid rgba(239,68,68,0.25)"
-                    @onclick="RequestDeleteJob" title="Eliminar job">🗑 Eliminar</button>
+                    @onclick="RequestDeleteJob" title="Eliminar job"><NavIcon Name="trash" Inline /> Eliminar</button>
         </AuthorizeView>
     </div>
 
@@ -82,23 +82,23 @@ else if (_detail is not null)
         }
         else if (_detail.Status is "Draft" or "Completed")
         {
-            <button class="btn btn-primary btn-sm" @onclick="StartJobAsync" disabled="@_busy">▶ Iniciar</button>
+            <button class="btn btn-primary btn-sm" @onclick="StartJobAsync" disabled="@_busy"><NavIcon Name="play" Inline /> Iniciar</button>
         }
         else if (_detail.Status == "Running")
         {
             <button class="btn btn-sm" style="background:rgba(245,158,11,0.12);color:var(--yellow);border:1px solid rgba(245,158,11,0.3)"
-                    @onclick="PauseJobAsync" disabled="@_busy">⏸ Pausar</button>
+                    @onclick="PauseJobAsync" disabled="@_busy"><NavIcon Name="pause" Inline /> Pausar</button>
         }
         else if (_detail.Status == "Paused")
         {
-            <button class="btn btn-primary btn-sm" @onclick="ResumeJobAsync" disabled="@_busy">▶ Reanudar</button>
+            <button class="btn btn-primary btn-sm" @onclick="ResumeJobAsync" disabled="@_busy"><NavIcon Name="play" Inline /> Reanudar</button>
         }
         @if (_stats.FailedPartitions > 0 && _detail.Status is not "Running")
         {
             <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);border:1px solid rgba(239,68,68,0.25)"
                     @onclick="RetryFailedAsync" disabled="@_busy"
                     title="Resetea las particiones fallidas a Pendiente para que los workers las reprocesen">
-                ↺ Reintentar fallidas (@_stats.FailedPartitions)
+                <NavIcon Name="retry" Inline /> Reintentar fallidas (@_stats.FailedPartitions)
             </button>
         }
         @if (_detail.Status == "Running")
@@ -132,22 +132,22 @@ else if (_detail is not null)
             else if (_detail.CaptureStatus is not ("Running" or "Paused"))
             {
                 <button class="btn btn-sm" style="background:rgba(167,139,250,0.12);color:#a78bfa;border:1px solid rgba(167,139,250,0.3)"
-                        @onclick="StartCaptureAsync" disabled="@_busy">▶ Iniciar</button>
+                        @onclick="StartCaptureAsync" disabled="@_busy"><NavIcon Name="play" Inline /> Iniciar</button>
             }
             @if (_detail.CaptureStatus == "Paused")
             {
                 <button class="btn btn-sm" style="background:rgba(167,139,250,0.12);color:#a78bfa;border:1px solid rgba(167,139,250,0.3)"
-                        @onclick="ResumeCaptureAsync" disabled="@_busy">▶ Reanudar</button>
+                        @onclick="ResumeCaptureAsync" disabled="@_busy"><NavIcon Name="play" Inline /> Reanudar</button>
             }
             @if (_detail.CaptureStatus == "Running")
             {
                 <button class="btn btn-sm" style="background:rgba(245,158,11,0.12);color:var(--yellow);border:1px solid rgba(245,158,11,0.3)"
-                        @onclick="PauseCaptureAsync" disabled="@_busy">⏸ Pausar</button>
+                        @onclick="PauseCaptureAsync" disabled="@_busy"><NavIcon Name="pause" Inline /> Pausar</button>
             }
             @if (_detail.CaptureStatus is "Running" or "Paused")
             {
                 <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);border:1px solid rgba(239,68,68,0.2)"
-                        @onclick="StopCaptureAsync" disabled="@_busy">⏹ Parar</button>
+                        @onclick="StopCaptureAsync" disabled="@_busy"><NavIcon Name="stop" Inline /> Parar</button>
             }
 
             @if (_detail.CaptureStatus == "Running")
@@ -211,14 +211,14 @@ else if (_detail is not null)
         <div class="card mb2" style="border-color:rgba(245,158,11,0.4)">
             <div class="card-body" style="padding:16px 18px">
                 <div style="font-size:var(--fs-base);color:var(--text);margin-bottom:12px">
-                    🧹 ¿Limpiar el job <strong>@_detail.Name</strong>? Se restablecerán todas las particiones al estado inicial
+                    <NavIcon Name="clean" Inline /> ¿Limpiar el job <strong>@_detail.Name</strong>? Se restablecerán todas las particiones al estado inicial
                     (Pendiente), se pondrán sus contadores a cero y se eliminarán los estudios descubiertos y el registro de peticiones.
                     <strong>La configuración se mantiene</strong> y el job quedará como si nunca se hubiera iniciado.
                 </div>
                 <div style="display:flex;gap:8px">
                     <button class="btn btn-ghost btn-sm" @onclick="@(() => _resetStep = 0)">Cancelar</button>
                     <button class="btn btn-sm" style="background:rgba(245,158,11,0.15);color:var(--yellow);border:1px solid rgba(245,158,11,0.4)"
-                            @onclick="ResetJobConfirmed" disabled="@_busy">🧹 Sí, limpiar</button>
+                            @onclick="ResetJobConfirmed" disabled="@_busy"><NavIcon Name="clean" Inline /> Sí, limpiar</button>
                 </div>
             </div>
         </div>
@@ -249,7 +249,7 @@ else if (_detail is not null)
                     <div style="display:flex;gap:8px">
                         <button class="btn btn-ghost btn-sm" @onclick="@(() => _deleteStep = 0)">Cancelar</button>
                         <button class="btn btn-sm" style="background:var(--red);color:#fff;border:1px solid var(--red)"
-                                @onclick="DeleteJobConfirmed" disabled="@_busy">🗑 Eliminar definitivamente</button>
+                                @onclick="DeleteJobConfirmed" disabled="@_busy"><NavIcon Name="trash" Inline /> Eliminar definitivamente</button>
                     </div>
                 }
             </div>
@@ -342,7 +342,7 @@ else if (_detail is not null)
                         <span style="font-size:var(--fs-sm);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Progreso</span>
                         @if (_stats.ElapsedSeconds > 0)
                         {
-                            <span style="font-size:var(--fs-xs);color:var(--text-dim)">⏱ @FormatElapsed(_stats.ElapsedSeconds)</span>
+                            <span style="font-size:var(--fs-xs);color:var(--text-dim)"><NavIcon Name="timer" Inline /> @FormatElapsed(_stats.ElapsedSeconds)</span>
                         }
                         @if (_stats.EstimatedRemainingSeconds.HasValue)
                         {
@@ -385,7 +385,7 @@ else if (_detail is not null)
                         <span style="font-size:var(--fs-sm);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Enumeración</span>
                         @if (CaptureElapsedSeconds() > 0)
                         {
-                            <span style="font-size:var(--fs-xs);color:var(--text-dim)">⏱ @FormatElapsed(CaptureElapsedSeconds())</span>
+                            <span style="font-size:var(--fs-xs);color:var(--text-dim)"><NavIcon Name="timer" Inline /> @FormatElapsed(CaptureElapsedSeconds())</span>
                         }
                         <span style="font-size:var(--fs-xs);color:var(--text-muted)">· @_capturedInstances instancias</span>
                     </div>
@@ -428,7 +428,7 @@ else if (_detail is not null)
                     Puedes exportarlos o crear una migración que los use como origen sin volver a consultar el PACS.
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button class="btn btn-ghost btn-sm" @onclick="ExportCsvAsync" disabled="@_busy">⭳ Exportar CSV</button>
+                    <button class="btn btn-ghost btn-sm" @onclick="ExportCsvAsync" disabled="@_busy"><NavIcon Name="download" Inline /> Exportar CSV</button>
                 </div>
 
                 @* Crear migración desde inventario *@
@@ -437,7 +437,7 @@ else if (_detail is not null)
                     <AuthorizeView Roles="Administrador,Operador" Context="cCrea">
                         <button class="btn btn-primary btn-sm" style="align-self:flex-start"
                                 @onclick="@(() => { _filterOn = false; _showCreateMigration = true; })" disabled="@_busy">
-                            ⇄ Crear migración desde este inventario
+                            <NavIcon Name="arrows" Inline /> Crear migración desde este inventario
                         </button>
                     </AuthorizeView>
                 }
@@ -530,7 +530,7 @@ else if (_detail is not null)
         @if (_partTotalPages > 1)
         {
             <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-top:1px solid var(--border)">
-                <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToPartPage(1))" disabled="@FirstPageDisabled()" title="Primera">⏮</button>
+                <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToPartPage(1))" disabled="@FirstPageDisabled()" title="Primera"><NavIcon Name="first" Inline /></button>
                 <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToPartPage(_partPage - 1))" disabled="@FirstPageDisabled()" title="Anterior">← Ant</button>
 
                 <span style="font-size:var(--fs-md);color:var(--text-dim);display:flex;align-items:center;gap:6px">
@@ -542,7 +542,7 @@ else if (_detail is not null)
                 </span>
 
                 <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToPartPage(_partPage + 1))" disabled="@LastPageDisabled()" title="Siguiente">Sig →</button>
-                <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToPartPage(_partTotalPages))" disabled="@LastPageDisabled()" title="Última">⏭</button>
+                <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToPartPage(_partTotalPages))" disabled="@LastPageDisabled()" title="Última"><NavIcon Name="last" Inline /></button>
             </div>
         }
     </div>
@@ -665,7 +665,7 @@ else
             <h1 class="page-title">Discovery Engine</h1>
             <p class="page-sub">@(_jobsLoaded ? $"{_jobs.Count} job(s) de descubrimiento" : "Cargando…")</p>
         </div>
-        <button class="btn btn-ghost btn-sm" @onclick="LoadJobsAsync" title="Actualizar" disabled="@_cardsLoading">@(_cardsLoading ? "⟳ Cargando…" : "↺ Actualizar")</button>
+        <button class="btn btn-ghost btn-sm" @onclick="LoadJobsAsync" title="Actualizar" disabled="@_cardsLoading"><NavIcon Name="retry" Inline /> @(_cardsLoading ? "Cargando…" : "Actualizar")</button>
         <AuthorizeView Roles="Administrador,Operador" Context="cNew">
             <button class="btn btn-primary" @onclick="OpenNew">+ Nuevo Job</button>
         </AuthorizeView>

@@ -32,13 +32,13 @@
             <p class="page-sub">@_detail.Description</p>
         </div>
         <StatusBadge Status="@_detail.Status" />
-        <button class="btn btn-ghost btn-sm" @onclick="RefreshDetailClickAsync" title="Actualizar">↺</button>
+        <button class="btn btn-ghost btn-sm" @onclick="RefreshDetailClickAsync" title="Actualizar"><NavIcon Name="retry" Inline /></button>
         <AuthorizeView Roles="Administrador,Operador" Context="cOp">
-            <button class="btn btn-ghost btn-sm" @onclick="OpenEditMigration" title="Editar propiedades">✎ Editar</button>
+            <button class="btn btn-ghost btn-sm" @onclick="OpenEditMigration" title="Editar propiedades"><NavIcon Name="edit" /> Editar</button>
         </AuthorizeView>
         <AuthorizeView Roles="Administrador" Context="cAdm">
             <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);border:1px solid rgba(239,68,68,0.25)"
-                    @onclick="RequestDeleteMigration" title="Eliminar migración">🗑 Eliminar</button>
+                    @onclick="RequestDeleteMigration" title="Eliminar migración"><NavIcon Name="trash" Inline /> Eliminar</button>
         </AuthorizeView>
     </div>
 
@@ -94,7 +94,7 @@
             <button class="btn btn-primary btn-sm" @onclick="StartMigrationAsync"
                     disabled="@(_actionBusy || _detail.PopulateStatus == "Running")"
                     title="@(_detail.PopulateStatus == "Running" ? "Espera a que termine el poblado desde el inventario" : null)">
-                ▶ Iniciar
+                <NavIcon Name="play" Inline /> Iniciar
             </button>
         }
 
@@ -102,7 +102,7 @@
         @if (_detail.Status == "Paused")
         {
             <button class="btn btn-primary btn-sm" @onclick="ResumeMigrationAsync" disabled="@_actionBusy">
-                ▶ Reanudar
+                <NavIcon Name="play" Inline /> Reanudar
             </button>
         }
 
@@ -112,7 +112,7 @@
             <button class="btn btn-sm" style="background:rgba(245,158,11,0.12);color:var(--yellow);
                           border:1px solid rgba(245,158,11,0.3)"
                     @onclick="PauseMigrationAsync" disabled="@_actionBusy">
-                ⏸ Pausar
+                <NavIcon Name="pause" Inline /> Pausar
             </button>
         }
 
@@ -122,7 +122,7 @@
             <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);
                           border:1px solid rgba(239,68,68,0.2)"
                     @onclick="StopMigrationAsync" disabled="@_actionBusy">
-                ⏹ Parar
+                <NavIcon Name="stop" Inline /> Parar
             </button>
         }
 
@@ -139,21 +139,21 @@
         {
             <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--yellow)"
                   title="Pausada automáticamente por errores de conexión con el origen. Se reanudará sola cuando vuelva a estar accesible.">
-                ⏸ Auto-pausada · reintentando conexión…
+                <NavIcon Name="pause" Inline /> Auto-pausada · reintentando conexión…
             </span>
         }
         else if (_detail.Status == "Paused" && _detail.PausedByLicense)
         {
             <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--yellow)"
                   title="En pausa porque la licencia no es válida. Se reanudará sola en cuanto se instale una licencia válida (menú Licencia).">
-                🔒 Pausada por licencia · se reanudará al instalar una válida
+                <NavIcon Name="lock" Inline /> Pausada por licencia · se reanudará al instalar una válida
             </span>
         }
         else if (_detail.Status == "Paused" && _detail.PausedByWindow)
         {
             <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--text-muted)"
                   title="La pausó el planificador al cerrarse su ventana horaria. Se reanudará sola al abrirse. Si la pausas a mano, ya no se reanudará sola.">
-                🕒 Pausada por ventana · se reanudará al abrirse
+                <NavIcon Name="clock" Inline /> Pausada por ventana · se reanudará al abrirse
             </span>
         }
         else
@@ -178,7 +178,7 @@
             <button class="btn btn-sm" style="background:rgba(167,139,250,0.12);color:#a78bfa;
                           border:1px solid rgba(167,139,250,0.3)"
                     @onclick="StartVerificationAsync" disabled="@_actionBusy">
-                ▶ Iniciar
+                <NavIcon Name="play" Inline /> Iniciar
             </button>
         }
 
@@ -188,7 +188,7 @@
             <button class="btn btn-sm" style="background:rgba(167,139,250,0.12);color:#a78bfa;
                           border:1px solid rgba(167,139,250,0.3)"
                     @onclick="ResumeVerificationAsync" disabled="@_actionBusy">
-                ▶ Reanudar
+                <NavIcon Name="play" Inline /> Reanudar
             </button>
         }
 
@@ -198,7 +198,7 @@
             <button class="btn btn-sm" style="background:rgba(245,158,11,0.12);color:var(--yellow);
                           border:1px solid rgba(245,158,11,0.3)"
                     @onclick="PauseVerificationAsync" disabled="@_actionBusy">
-                ⏸ Pausar
+                <NavIcon Name="pause" Inline /> Pausar
             </button>
         }
 
@@ -208,7 +208,7 @@
             <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);
                           border:1px solid rgba(239,68,68,0.2)"
                     @onclick="StopVerificationAsync" disabled="@_actionBusy">
-                ⏹ Parar
+                <NavIcon Name="stop" Inline /> Parar
             </button>
         }
 
@@ -222,7 +222,7 @@
                migración complete más estudios (CONC-4). *@
             <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--text-muted)"
                   title="La verificación está en marcha y al día. Verificará los estudios a medida que la migración los complete.">
-                ⏳ En espera · verificará lo que se vaya migrando
+                <NavIcon Name="hourglass" Inline /> En espera · verificará lo que se vaya migrando
             </span>
         }
         else if (_detail.VerificationStatus == "Running")
@@ -237,7 +237,7 @@
         {
             <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--yellow)"
                   title="Pausada automáticamente por errores de conexión con el destino. Se reanudará sola cuando vuelva a estar accesible.">
-                ⏸ Auto-pausada · reintentando conexión…
+                <NavIcon Name="pause" Inline /> Auto-pausada · reintentando conexión…
             </span>
         }
         else if (_detail.VerificationStatus == "Completed"
@@ -252,7 +252,7 @@
                (CONC-4); "Completed" aquí confundiría. *@
             <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--text-muted)"
                   title="La verificación está al día. Se relanzará sola al iniciar, reanudar o terminar la migración.">
-                ⏳ En espera · pendiente de migración
+                <NavIcon Name="hourglass" Inline /> En espera · pendiente de migración
             </span>
         }
         else
@@ -273,7 +273,7 @@
 
         <button class="btn btn-sm btn-ghost" @onclick="ProbeHealthAsync" disabled="@_probing"
                 style="margin-left:auto;font-size:var(--fs-sm)">
-            @(_probing ? "Comprobando…" : "↻ Comprobar")
+            <NavIcon Name="retry" Inline /> @(_probing ? "Comprobando…" : "Comprobar")
         </button>
         @if (_health is not null)
         {
@@ -389,7 +389,7 @@
                                     box-shadow:0 1px 3px rgba(0,0,0,0.3)"></div>
                     </div>
                     <span style="font-size:var(--fs-md);color:var(--text-dim)">
-                        @(_detail.OldestFirst ? "⬆ Más antiguos primero" : "⬇ Más recientes primero")
+                        <NavIcon Name="@(_detail.OldestFirst ? "up" : "down")" Inline /> @(_detail.OldestFirst ? "Más antiguos primero" : "Más recientes primero")
                     </span>
                 </div>
             </div>
@@ -421,7 +421,7 @@
                     <div style="display:flex;gap:8px">
                         <button class="btn btn-ghost btn-sm" @onclick="@(() => _delStep = 0)">Cancelar</button>
                         <button class="btn btn-sm" style="background:var(--red);color:#fff;border:1px solid var(--red)"
-                                @onclick="DeleteMigrationConfirmed" disabled="@_deleting">🗑 Eliminar definitivamente</button>
+                                @onclick="DeleteMigrationConfirmed" disabled="@_deleting"><NavIcon Name="trash" Inline /> Eliminar definitivamente</button>
                     </div>
                     @if (_deleting && !string.IsNullOrEmpty(_delProgress))
                     {
@@ -480,7 +480,7 @@
                                             transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.3)"></div>
                             </div>
                             <span style="font-size:var(--fs-base);color:var(--text)">
-                                @(_emOldestFirst ? "⬆ Más antiguos primero" : "⬇ Más recientes primero")
+                                <NavIcon Name="@(_emOldestFirst ? "up" : "down")" Inline /> @(_emOldestFirst ? "Más antiguos primero" : "Más recientes primero")
                             </span>
                         </div>
                         <div class="form-hint">Independiente de la prioridad de modalidad.</div>
@@ -516,7 +516,7 @@
                         {
                             <div>
                                 <button class="btn btn-ghost btn-sm" disabled="@(_emInventory is null or 0)"
-                                        @onclick="@(() => Nav.NavigateTo($"/discovery/{srcJob}/excluidos.csv?k={ExcludedCsvTokens.Create(srcJob, inv)}", forceLoad: true))">⬇ CSV de excluidos</button>
+                                        @onclick="@(() => Nav.NavigateTo($"/discovery/{srcJob}/excluidos.csv?k={ExcludedCsvTokens.Create(srcJob, inv)}", forceLoad: true))"><NavIcon Name="download" Inline /> CSV de excluidos</button>
                             </div>
                             <div class="form-hint">
                                 @(_emInventory switch
@@ -587,7 +587,7 @@
                                 @if (_stats.WallMigrationSeconds > 0)
                                 {
                                     <span style="font-size:var(--fs-xs);color:var(--text-dim)" title="Tiempo real de pared (inicio primero estudio → fin último estudio)">
-                                        ⏱ @FormatElapsed(_stats.WallMigrationSeconds)
+                                        <NavIcon Name="timer" Inline /> @FormatElapsed(_stats.WallMigrationSeconds)
                                     </span>
                                     @if (_stats.TotalMigrationSeconds > _stats.WallMigrationSeconds * 1.1)
                                     {
@@ -622,7 +622,7 @@
                                 @if (_stats.WallVerificationSeconds > 0)
                                 {
                                     <span style="font-size:var(--fs-xs);color:var(--text-dim)" title="Tiempo real de pared (inicio primera verificación → fin última)">
-                                        ⏱ @FormatElapsed(_stats.WallVerificationSeconds)
+                                        <NavIcon Name="timer" Inline /> @FormatElapsed(_stats.WallVerificationSeconds)
                                     </span>
                                     @if (_stats.TotalVerificationSeconds > _stats.WallVerificationSeconds * 1.1)
                                     {
@@ -656,10 +656,10 @@
             <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
                 <AuthorizeView Roles="Administrador,Operador" Context="cRetry">
                 <button class="btn btn-ghost" @onclick="RetryFailedAsync" disabled="@(_stats.Failed == 0 || _actionBusy)">
-                    ↺ Reintentar fallidos de migración (@_stats.Failed)
+                    <NavIcon Name="retry" Inline /> Reintentar fallidos de migración (@_stats.Failed)
                 </button>
                 <button class="btn btn-ghost" @onclick="RetryVerifyFailedAsync" disabled="@(_stats.VerifyFailed == 0 || _actionBusy)">
-                    ↺ Reintentar fallidos de verificación (@_stats.VerifyFailed)
+                    <NavIcon Name="retry" Inline /> Reintentar fallidos de verificación (@_stats.VerifyFailed)
                 </button>
                 </AuthorizeView>
             </div>
@@ -708,8 +708,8 @@
                     <option value="@m">@m</option>
                 }
             </select>
-            <button type="submit" class="btn btn-ghost btn-sm">🔍 Buscar</button>
-            <button type="button" class="btn btn-ghost btn-sm" @onclick="ExportCsvAsync">⬇ CSV</button>
+            <button type="submit" class="btn btn-ghost btn-sm"><NavIcon Name="search" Inline /> Buscar</button>
+            <button type="button" class="btn btn-ghost btn-sm" @onclick="ExportCsvAsync"><NavIcon Name="download" Inline /> CSV</button>
         </form>
 
         @if (_studiesLoading)
@@ -847,21 +847,21 @@
                                                 <button class="btn btn-ghost btn-sm"
                                                         style="color:var(--accent);border-color:rgba(0,180,216,0.3)"
                                                         title="Reiniciar estudio a Pending"
-                                                        @onclick="@(() => ResetStudyAsync(s))">▷</button>
+                                                        @onclick="@(() => ResetStudyAsync(s))"><NavIcon Name="undo" Inline /></button>
                                             }
                                             @* Retry: Failed (un RetryPending ya se reintenta solo) *@
                                             @if (s.MigrationStatus is "Failed")
                                             {
                                                 <button class="btn btn-ghost btn-sm"
                                                         title="@s.LastError"
-                                                        @onclick="@(() => RetryStudyAsync(s))">↺</button>
+                                                        @onclick="@(() => RetryStudyAsync(s))"><NavIcon Name="retry" Inline /></button>
                                             }
                                             @* Cancel: lo que aún no ha tomado ningún worker *@
                                             @if (s.MigrationStatus is "Pending" or "RetryPending")
                                             {
                                                 <button class="btn btn-ghost btn-sm"
                                                         title="Cancelar este estudio"
-                                                        @onclick="@(() => CancelStudyAsync(s))">✕</button>
+                                                        @onclick="@(() => CancelStudyAsync(s))"><NavIcon Name="x" Inline /></button>
                                             }
                                             </AuthorizeView>
                                         </div>
@@ -882,7 +882,7 @@
                     @if (_studyTotalPages > 1)
                     {
                         <div style="display:flex;align-items:center;gap:8px">
-                            <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToStudyPage(1))" disabled="@(_studyFilter.PageNumber <= 1)" title="Primera">⏮</button>
+                            <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToStudyPage(1))" disabled="@(_studyFilter.PageNumber <= 1)" title="Primera"><NavIcon Name="first" Inline /></button>
                             <button class="btn btn-ghost btn-sm" @onclick="PrevPage" disabled="@(_studyFilter.PageNumber <= 1)">← Ant</button>
                             <span style="font-size:var(--fs-md);color:var(--text-dim);display:flex;align-items:center;gap:6px">
                                 Página
@@ -892,7 +892,7 @@
                                 de @_studyTotalPages.ToString("N0")
                             </span>
                             <button class="btn btn-ghost btn-sm" @onclick="NextPage" disabled="@(_studyFilter.PageNumber >= _studyTotalPages)">Sig →</button>
-                            <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToStudyPage(_studyTotalPages))" disabled="@(_studyFilter.PageNumber >= _studyTotalPages)" title="Última">⏭</button>
+                            <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToStudyPage(_studyTotalPages))" disabled="@(_studyFilter.PageNumber >= _studyTotalPages)" title="Última"><NavIcon Name="last" Inline /></button>
                         </div>
                     }
                 </div>
@@ -1024,7 +1024,7 @@
                 <span class="card-sub" style="margin-left:8px;font-size:var(--fs-xs);color:var(--text-muted)">
                     @Math.Min(_auditLogs.Count, 200) de @_auditLogs.Count entradas · más reciente primero
                 </span>
-                <button class="btn btn-ghost btn-sm" style="margin-left:auto" @onclick="LoadAuditAsync">↺</button>
+                <button class="btn btn-ghost btn-sm" style="margin-left:auto" @onclick="LoadAuditAsync"><NavIcon Name="retry" Inline /></button>
             </div>
             <div class="log-viewer" style="max-height:500px;margin:12px">
                 @if (_auditLogs.Count == 0)
@@ -1062,9 +1062,9 @@ else
         <div style="display:flex;gap:8px;align-items:center">
             @if (_migrations.Count > 0)
             {
-                <button class="btn btn-ghost btn-sm" @onclick="ExportSummaryExcel" title="Descargar resumen en Excel">⬇ Excel</button>
+                <button class="btn btn-ghost btn-sm" @onclick="ExportSummaryExcel" title="Descargar resumen en Excel"><NavIcon Name="download" Inline /> Excel</button>
             }
-            <button class="btn btn-ghost btn-sm" @onclick="OnInitializedAsync" title="Actualizar">↺ Actualizar</button>
+            <button class="btn btn-ghost btn-sm" @onclick="OnInitializedAsync" title="Actualizar"><NavIcon Name="retry" Inline /> Actualizar</button>
         </div>
     </div>
 
@@ -1078,7 +1078,7 @@ else
     @if (_migrations.Count == 0)
     {
         <div class="empty-state">
-            <div class="empty-icon">⇄</div>
+            <div class="empty-icon"><NavIcon Name="arrows" Inline /></div>
             <div class="empty-title">Sin migraciones</div>
             <div class="empty-sub">Crea la primera migración para empezar.</div>
         </div>
@@ -1127,18 +1127,18 @@ else
                             <AuthorizeView Roles="Administrador,Operador" Context="cCardOps">
                             @if (m.Status == "Running")
                             {
-                                <button class="btn btn-ghost btn-sm" @onclick="@(async () => { await PauseAsync(m); })">⏸ Pausar</button>
+                                <button class="btn btn-ghost btn-sm" @onclick="@(async () => { await PauseAsync(m); })"><NavIcon Name="pause" Inline /> Pausar</button>
                             }
                             @if (m.Status == "Paused")
                             {
-                                <button class="btn btn-primary btn-sm" @onclick="@(async () => { await ResumeAsync(m); })">▶ Reanudar</button>
+                                <button class="btn btn-primary btn-sm" @onclick="@(async () => { await ResumeAsync(m); })"><NavIcon Name="play" Inline /> Reanudar</button>
                             }
                             @if (m.Status is "Draft" or "Ready")
                             {
                                 @* Mismo criterio que el botón del detalle: no iniciar mientras se puebla (CONC-5). *@
                                 <button class="btn btn-primary btn-sm" @onclick="@(async () => { await StartAsync(m); })"
                                         disabled="@(_actionBusy || m.PopulateStatus == "Running")"
-                                        title="@(m.PopulateStatus == "Running" ? "Espera a que termine el poblado desde el inventario" : null)">▶ Iniciar</button>
+                                        title="@(m.PopulateStatus == "Running" ? "Espera a que termine el poblado desde el inventario" : null)"><NavIcon Name="play" Inline /> Iniciar</button>
                             }
                             </AuthorizeView>
                         </div>
@@ -1205,7 +1205,7 @@ else
                     <div style="font-size:var(--fs-base);color:var(--text)">Motivo del último fallo de migración</div>
                     <div class="mono small text-dim" style="margin-top:2px">@_errorReport.StudyInstanceUid</div>
                 </div>
-                <button class="btn btn-ghost btn-sm" @onclick="() => _errorReport = null">✕</button>
+                <button class="btn btn-ghost btn-sm" @onclick="() => _errorReport = null"><NavIcon Name="x" Inline /></button>
             </div>
             <div class="card-body" style="overflow:auto">
                 <div style="font-size:var(--fs-md);color:var(--text-muted);margin-bottom:8px">
@@ -1229,7 +1229,7 @@ else
                     <div style="font-size:var(--fs-base);color:var(--text)">UIDs faltantes en destino</div>
                     <div class="mono small text-dim" style="margin-top:2px">@_missingReport.StudyInstanceUid</div>
                 </div>
-                <button class="btn btn-ghost btn-sm" @onclick="() => _missingReport = null">✕</button>
+                <button class="btn btn-ghost btn-sm" @onclick="() => _missingReport = null"><NavIcon Name="x" Inline /></button>
             </div>
             <div class="card-body" style="overflow:auto">
                 <div style="font-size:var(--fs-md);color:var(--text-muted);margin-bottom:8px">

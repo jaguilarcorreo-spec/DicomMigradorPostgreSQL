@@ -15,7 +15,7 @@
         <h1 class="page-title">Dashboard</h1>
         <p class="page-sub">Estado global de las migraciones</p>
     </div>
-    <button class="btn btn-ghost btn-sm" @onclick="RefreshAsync">↺ Actualizar</button>
+    <button class="btn btn-ghost btn-sm" @onclick="RefreshAsync"><NavIcon Name="retry" Inline /> Actualizar</button>
 </div>
 
 @if (_loading)
@@ -56,7 +56,7 @@ else
             @if (_nodes.Count == 0)
             {
                 <div class="empty-state" style="padding:30px 20px">
-                    <div class="empty-icon">⊞</div>
+                    <div class="empty-icon"><NavIcon Name="server" Inline /></div>
                     <div class="empty-title">Sin nodos registrados</div>
                     <div class="empty-sub"><a href="/nodos" style="color:var(--accent)">Añadir nodo</a></div>
                 </div>

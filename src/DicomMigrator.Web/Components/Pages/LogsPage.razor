@@ -99,7 +99,7 @@
         <span class="card-title">Fichero de log actual</span>
         <span class="card-sub" style="margin-left:8px;font-size:var(--fs-xs);color:var(--text-muted)">@_logFile</span>
         <div style="margin-left:auto;display:flex;gap:6px">
-            <button class="btn btn-ghost btn-sm" @onclick="RefreshFileLog">↺ Actualizar</button>
+            <button class="btn btn-ghost btn-sm" @onclick="RefreshFileLog"><NavIcon Name="retry" Inline /> Actualizar</button>
             @foreach (var f in new[] { "ALL", "INF", "WRN", "ERR" })
             {
                 <button class="btn btn-ghost btn-sm @(_fileFilter == f ? "btn-primary" : "")"
@@ -147,14 +147,14 @@
                 <button class="btn btn-ghost btn-sm @(_levelFilter == l.Item1 ? "btn-primary" : "")"
                         @onclick="@(() => _levelFilter = l.Item1)">@l.Item2</button>
             }
-            <button class="btn btn-ghost btn-sm" @onclick="LoadAuditAsync" title="Recargar">↺</button>
+            <button class="btn btn-ghost btn-sm" @onclick="LoadAuditAsync" title="Recargar"><NavIcon Name="retry" Inline /></button>
         </div>
     </div>
     <div style="overflow:auto;max-height:466px">
         @if (_auditLogs.Count == 0)
         {
             <div class="empty-state" style="padding:30px 20px">
-                <div class="empty-icon">📋</div>
+                <div class="empty-icon"><NavIcon Name="list" Inline /></div>
                 <div class="empty-title">Sin entradas de auditoría</div>
             </div>
         }

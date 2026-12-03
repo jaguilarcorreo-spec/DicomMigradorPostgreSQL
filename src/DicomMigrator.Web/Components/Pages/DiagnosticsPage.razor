@@ -16,7 +16,7 @@
     </div>
     <AuthorizeView Roles="Administrador,Operador" Context="cDiag">
     <button class="btn btn-primary" @onclick="RunAllChecksAsync" disabled="@_running">
-        @(_running ? "⟳ Ejecutando..." : "▶ Ejecutar diagnóstico completo")
+        <NavIcon Name="@(_running ? "retry" : "play")" Inline /> @(_running ? "Ejecutando..." : "Ejecutar diagnóstico completo")
     </button>
     </AuthorizeView>
 </div>
@@ -29,7 +29,7 @@
    conocer es el AE del DESTINO (DCM-4): es lo que pasó con VNAPRE en producción. *@
 <div style="display:flex;gap:12px;padding:14px 18px;background:rgba(245,158,11,0.07);
             border:1px solid rgba(245,158,11,0.3);border-radius:10px;margin-bottom:20px">
-    <div style="font-size:var(--fs-4xl);flex-shrink:0">ℹ️</div>
+    <div style="font-size:var(--fs-4xl);flex-shrink:0;color:var(--yellow)"><NavIcon Name="info" Inline /></div>
     <div>
         <div style="font-weight:700;color:var(--yellow);font-size:var(--fs-base);margin-bottom:5px">
             Requisito del C-MOVE: el PACS origen debe conocer el AE destino
@@ -92,7 +92,7 @@
    ══════════════════════════════════════════════════════════ *@
 <div class="card mb2">
     <div class="card-header">
-        <span class="card-title">⚙ Generador de configuración para el PACS origen</span>
+        <span class="card-title"><NavIcon Name="sliders" Inline /> Generador de configuración para el PACS origen</span>
     </div>
     <div class="card-body">
         <div class="form-group" style="max-width:200px;margin-bottom:16px">
@@ -215,7 +215,7 @@
     @if (_nodes.Count == 0)
     {
         <div class="empty-state" style="padding:30px">
-            <div class="empty-icon">⊞</div>
+            <div class="empty-icon"><NavIcon Name="server" Inline /></div>
             <div class="empty-title">Sin nodos registrados</div>
             <div class="empty-sub"><a href="/nodos" style="color:var(--accent)">Añadir nodo</a></div>
         </div>

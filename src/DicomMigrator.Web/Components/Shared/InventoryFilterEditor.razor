@@ -53,7 +53,7 @@
                 <span class="mono small" style="text-align:right;color:var(--text-dim)" title="Estudios que coinciden con esta regla por sí sola">
                     @(Preview is not null && n < Preview.RuleMatches.Count ? Preview.RuleMatches[n].ToString("N0") : "—")
                 </span>
-                <button type="button" class="btn btn-ghost btn-sm" title="Quitar regla" aria-label="Quitar regla" @onclick="@(() => { _f.Rules.Remove(r); Touch(); })">🗑</button>
+                <button type="button" class="btn btn-ghost btn-sm" title="Quitar regla" aria-label="Quitar regla" @onclick="@(() => { _f.Rules.Remove(r); Touch(); })"><NavIcon Name="trash" Inline /></button>
             </div>
         }
 
@@ -80,7 +80,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="button" class="btn btn-sm @(_showOut ? "btn-ghost" : "btn-primary")" @onclick="@(() => _showOut = false)">Entran</button>
                 <button type="button" class="btn btn-sm @(_showOut ? "btn-primary" : "btn-ghost")" @onclick="@(() => _showOut = true)">Quedan fuera</button>
-                <button type="button" class="btn btn-ghost btn-sm" style="margin-left:auto" disabled="@(p.Excluded == 0)" @onclick="DownloadExcluded">⬇ CSV de excluidos</button>
+                <button type="button" class="btn btn-ghost btn-sm" style="margin-left:auto" disabled="@(p.Excluded == 0)" @onclick="DownloadExcluded"><NavIcon Name="download" Inline /> CSV de excluidos</button>
             </div>
             <div style="overflow-x:auto">
                 <table class="data-table" style="width:100%">

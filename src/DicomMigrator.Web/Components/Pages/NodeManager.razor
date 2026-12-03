@@ -64,7 +64,7 @@
                                     style="background:rgba(245,158,11,0.12);color:var(--yellow);border:1px solid rgba(245,158,11,0.3)"
                                     @onclick="@(async () => await PauseMigrationAsync(m))"
                                     disabled="@_pausingIds.Contains(m.Id)">
-                                @(_pausingIds.Contains(m.Id) ? "⟳ Pausando..." : "⏸ Pausar ahora")
+                                <NavIcon Name="@(_pausingIds.Contains(m.Id) ? "retry" : "pause")" Inline /> @(_pausingIds.Contains(m.Id) ? "Pausando..." : "Pausar ahora")
                             </button>
                         }
                         else
@@ -210,7 +210,7 @@
                 @if (!_hasDicomWeb && !string.IsNullOrWhiteSpace(_webBaseUrl))
                 {
                     <div style="margin-bottom:10px;padding:8px 12px;background:rgba(100,116,139,0.08);border:1px solid rgba(100,116,139,0.2);border-radius:7px;font-size:var(--fs-sm);color:var(--text-muted)">
-                        ℹ DICOMweb deshabilitado. La configuración se conserva y se usará cuando se vuelva a habilitar.
+                        <NavIcon Name="info" Inline /> DICOMweb deshabilitado. La configuración se conserva y se usará cuando se vuelva a habilitar.
                     </div>
                 }
                     <div class="form-section">Endpoints</div>
@@ -327,14 +327,14 @@ else
             <h1 class="page-title">Nodos DICOM</h1>
             <p class="page-sub">@_nodes.Count nodo(s) registrado(s)</p>
         </div>
-        <button class="btn btn-ghost btn-sm" @onclick="RefreshAsync" title="Actualizar">↺ Actualizar</button>
+        <button class="btn btn-ghost btn-sm" @onclick="RefreshAsync" title="Actualizar"><NavIcon Name="retry" Inline /> Actualizar</button>
         <button class="btn btn-primary" @onclick="OpenNew">+ Nuevo Nodo</button>
     </div>
 
     @if (_nodes.Count == 0)
     {
         <div class="empty-state">
-            <div class="empty-icon">⊞</div>
+            <div class="empty-icon"><NavIcon Name="server" Inline /></div>
             <div class="empty-title">Sin nodos registrados</div>
             <div class="empty-sub">Pulsa «+ Nuevo Nodo» para añadir un PACS origen o destino.</div>
         </div>
@@ -363,7 +363,7 @@ else
                                 AE: <span style="color:var(--text)">@n.RemoteAet</span>
                             </div>
                             <div class="pacs-info-val">@n.RemoteHost:@n.RemotePort</div>
-                            @if (n.UseTls) { <span class="tag">🔒 TLS</span> }
+                            @if (n.UseTls) { <span class="tag"><NavIcon Name="lock" Inline /> TLS</span> }
                         </div>
                         <div>
                             <div class="pacs-info-label">DICOMweb</div>

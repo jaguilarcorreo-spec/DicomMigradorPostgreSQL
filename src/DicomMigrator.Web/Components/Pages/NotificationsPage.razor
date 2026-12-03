@@ -104,7 +104,7 @@ else
 
     <div style="display:flex;gap:8px;align-items:center;max-width:820px">
         <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_busy"><NavIcon Name="save" /> Guardar</button>
-        <button class="btn btn-ghost" @onclick="SaveAndTestAsync" disabled="@_busy">✉ Guardar y enviar prueba</button>
+        <button class="btn btn-ghost" @onclick="SaveAndTestAsync" disabled="@_busy"><NavIcon Name="mail" Inline /> Guardar y enviar prueba</button>
         @if (_busy) { <span style="font-size:var(--fs-sm);color:var(--text-dim)">Trabajando…</span> }
     </div>
     <p class="form-hint" style="margin-top:10px;max-width:820px">

@@ -234,6 +234,8 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 
 /* ── PAGE HEADER ── */
 .page-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+/* El bloque del título ocupa el hueco: los botones quedan al final, a la derecha. */
+.page-header > div:first-child, .page-header > .btn:first-child + div { flex: 1; min-width: 0; }
 .page-title  { font-size: var(--fs-title); font-weight: 600; color: var(--text); }
 .page-sub    { font-size: var(--fs-sm); color: var(--text-dim); margin-top: 2px; }
 .spacer { flex: 1; }
@@ -276,6 +278,7 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border2); }
 .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
 .btn-danger { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.2); }
+.nav-icon.inline { width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
 .btn .nav-icon { width: 16px; height: 16px; }
 .btn-sm { padding: 4px 10px; font-size: var(--fs-sm); }
 /* Botones desactivados: antes no tenían estilo y se veían igual que los activos
@@ -697,8 +700,8 @@ select.form-input { cursor: pointer; }
 .perf-types .perf-barcell .pct { min-width: 50px; }
 
 /* ── NODOS DICOM, LICENCIA y NUEVO DISCOVERY JOB: paneles al 70% del ancho ── */
-.nodes-page .pacs-card, .lic-card, .disc-form { width: 70%; }
-@media (max-width: 1100px) { .nodes-page .pacs-card, .lic-card, .disc-form { width: 100%; } }
+.nodes-page .page-header, .nodes-page .pacs-card, .lic-card, .disc-form { width: 70%; }
+@media (max-width: 1100px) { .nodes-page .page-header, .nodes-page .pacs-card, .lic-card, .disc-form { width: 100%; } }
 
 /* ── LOGOTIPO (MoveLogo.razor) ── */
 .move-logo    { display: inline-flex; flex-direction: column; }

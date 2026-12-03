@@ -48,7 +48,7 @@
             @foreach (var s in _screens)
             {
                 <div style="padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px">
-                    <div style="font-weight:600;font-size:var(--fs-base);color:@s.Color;margin-bottom:6px">@s.Icon @s.Name</div>
+                    <div style="font-weight:600;font-size:var(--fs-base);color:@s.Color;margin-bottom:6px"><NavIcon Name="@s.Icon" Inline /> @s.Name</div>
                     <div style="font-size:var(--fs-sm);color:var(--text-dim);line-height:1.5">@s.Desc</div>
                 </div>
             }
@@ -242,11 +242,11 @@
         <table class="data-table" style="width:100%;font-size:var(--fs-md)">
             <thead><tr><th>Acción</th><th>Descripción</th></tr></thead>
             <tbody>
-                <tr><td><strong>▶ Iniciar / Reanudar</strong></td><td>Lanza los workers para procesar particiones pendientes. Un job que estaba en marcha se reanuda solo al reiniciar el servicio. Si un error inesperado detiene los workers, el job pasa a <strong>Paused</strong> (con correo de «descubrimiento fallido») y basta con reanudarlo: continúa donde lo dejó.</td></tr>
-                <tr><td><strong>⏸ Pausar</strong></td><td>Detiene los workers al momento: las consultas en curso se cortan y sus particiones vuelven a Pendiente sin gastar intento; se repiten al reanudar.</td></tr>
-                <tr><td><strong>✎ Editar</strong></td><td>Modifica nombre, descripción, rango de fechas, método, límite y workers. Si cambias el rango deberás reiniciar el descubrimiento.</td></tr>
-                <tr><td><strong>🧹 Limpiar</strong></td><td>Resetea todas las particiones a Pendiente y borra los estudios descubiertos. <strong>Mantiene la configuración.</strong> Bloqueado si el job está Running.</td></tr>
-                <tr><td><strong>🗑 Eliminar</strong></td><td>Borra el job y toda su información (particiones, estudios, peticiones). Doble confirmación. Bloqueado si el job está Running. Con un inventario grande tarda unos minutos y muestra cuántos estudios lleva borrados; si se interrumpe, volver a eliminarlo continúa donde se quedó.</td></tr>
+                <tr><td><strong><NavIcon Name="play" Inline /> Iniciar / Reanudar</strong></td><td>Lanza los workers para procesar particiones pendientes. Un job que estaba en marcha se reanuda solo al reiniciar el servicio. Si un error inesperado detiene los workers, el job pasa a <strong>Paused</strong> (con correo de «descubrimiento fallido») y basta con reanudarlo: continúa donde lo dejó.</td></tr>
+                <tr><td><strong><NavIcon Name="pause" Inline /> Pausar</strong></td><td>Detiene los workers al momento: las consultas en curso se cortan y sus particiones vuelven a Pendiente sin gastar intento; se repiten al reanudar.</td></tr>
+                <tr><td><strong><NavIcon Name="edit" Inline /> Editar</strong></td><td>Modifica nombre, descripción, rango de fechas, método, límite y workers. Si cambias el rango deberás reiniciar el descubrimiento.</td></tr>
+                <tr><td><strong><NavIcon Name="clean" Inline /> Limpiar</strong></td><td>Resetea todas las particiones a Pendiente y borra los estudios descubiertos. <strong>Mantiene la configuración.</strong> Bloqueado si el job está Running.</td></tr>
+                <tr><td><strong><NavIcon Name="trash" Inline /> Eliminar</strong></td><td>Borra el job y toda su información (particiones, estudios, peticiones). Doble confirmación. Bloqueado si el job está Running. Con un inventario grande tarda unos minutos y muestra cuántos estudios lleva borrados; si se interrumpe, volver a eliminarlo continúa donde se quedó.</td></tr>
             </tbody>
         </table>
     </HelpSection>
@@ -294,8 +294,8 @@
         <p style="margin:10px 0 0 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             La verificación puede correr a la vez que la migración o lanzarse después. Si se queda sin estudios
             <em>Migrados</em> que verificar mientras la migración sigue en marcha, <strong>espera</strong> a que lleguen
-            más (el panel muestra <strong>«⏳ En espera · verificará lo que se vaya migrando»</strong>). Si se queda al día
-            con la migración en pausa, o se lanzó antes que ella, queda <strong>«⏳ En espera · pendiente de migración»</strong>
+            más (el panel muestra <strong>«<NavIcon Name="hourglass" Inline /> En espera · verificará lo que se vaya migrando»</strong>). Si se queda al día
+            con la migración en pausa, o se lanzó antes que ella, queda <strong>«<NavIcon Name="hourglass" Inline /> En espera · pendiente de migración»</strong>
             y se relanza sola al iniciar, reanudar o terminar la migración. En esos casos no se envía el correo de
             «verificación completada»: solo llega cuando de verdad no queda nada por migrar ni por verificar, y entonces la
             migración pasa de <code>Migrated</code> a <code>Completed</code> (si terminó con estudios fallidos queda en
@@ -364,7 +364,7 @@
         </p>
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             Tras <strong>5 errores de conexión consecutivos</strong>, el proceso afectado se <strong>auto-pausa</strong> y lo señala
-            con un indicador amarillo («⏸ Auto-pausada · reintentando conexión…»). El aviso (log, auditoría y correo) dice qué
+            con un indicador amarillo («<NavIcon Name="pause" Inline /> Auto-pausada · reintentando conexión…»). El aviso (log, auditoría y correo) dice qué
             falló y en qué nodo: origen caído, origen saturado (0xA7xx), origen que responde pero no envía imágenes o destino que no responde. El servicio
             <strong>AutoResume</strong> sondea periódicamente y, en cuanto responde lo necesario, <strong>reanuda solo</strong> el
             proceso sin intervención manual:
@@ -405,7 +405,7 @@
             configuración.
         </p>
         <p style="margin:0;color:var(--text-muted);font-size:var(--fs-sm)">
-            El umbral (5) y el intervalo de sondeo se documentan en la pestaña <strong>📄 Config. por fichero</strong>
+            El umbral (5) y el intervalo de sondeo se documentan en la pestaña <strong><NavIcon Name="file" Inline /> Config. por fichero</strong>
             (el intervalo es ajustable; el umbral está fijado en código).
         </p>
     </HelpSection>
@@ -433,7 +433,7 @@
             algún tramo abierto. Con la ventana cerrada, una migración en marcha se <strong>pausa</strong> de forma ordenada:
             no toma estudios nuevos y los C-MOVE en curso terminan, así que puede seguir trabajando unos minutos tras el cierre
             (evento <code>WINDOW_CLOSE</code> en el log de auditoría) y la ficha muestra
-            <strong>«🕒 Pausada por ventana · se reanudará al abrirse»</strong>; al abrirse, se <strong>reanuda</strong>
+            <strong>«<NavIcon Name="clock" Inline /> Pausada por ventana · se reanudará al abrirse»</strong>; al abrirse, se <strong>reanuda</strong>
             (evento <code>WINDOW_OPEN</code>). La verificación no cambia de estado: sus hilos esperan a que se abra.
             <strong>Sin ningún tramo activo no hay restricción horaria.</strong>
         </p>
@@ -448,7 +448,7 @@
             <li>Si la iniciaste fuera de su ventana, se pausa en menos de un minuto y arrancará al abrirse.</li>
         </ul>
         <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--yellow);border-radius:8px;margin-bottom:6px">
-            <div style="font-weight:600;font-size:var(--fs-md);color:var(--yellow);margin-bottom:4px">⏱ Cómo funciona el cruce de medianoche</div>
+            <div style="font-weight:600;font-size:var(--fs-md);color:var(--yellow);margin-bottom:4px"><NavIcon Name="timer" Inline /> Cómo funciona el cruce de medianoche</div>
             <p style="margin:0;color:var(--text-dim);font-size:var(--fs-md);line-height:1.6">
                 Un tramo cuyo horario cruza medianoche (p. ej. <code>22:00 → 06:00</code>) pertenece al día en que
                 <strong>arranca</strong>. Un tramo de lunes a viernes de 22:00 a 06:00 son <strong>las cinco noches de
@@ -472,17 +472,17 @@
         <table class="data-table" style="width:100%;font-size:var(--fs-md)">
             <thead><tr><th>Acción</th><th>Descripción</th></tr></thead>
             <tbody>
-                <tr><td><strong>▶ Iniciar / Reanudar</strong></td><td>Lanza (o relanza) los N workers del proceso correspondiente. Al iniciar manualmente se limpia el indicador de auto-pausa.</td></tr>
-                <tr><td><strong>⏸ Pausar</strong></td><td>Detiene los workers al momento: el C-MOVE o la verificación en curso se corta y el estudio vuelve a la cola sin gastar intento (se repite entero al reanudar). El proceso queda en Paused y puede reanudarse. A diferencia de la auto-pausa y del cierre de ventana, que dejan terminar lo que está en curso, la pausa manual es inmediata: la imagen que el origen estuviera enviando puede quedar rechazada en el destino y se reenvía al reanudar.</td></tr>
-                <tr><td><strong>⏹ Parar</strong></td><td>Detiene el proceso igual que Pausar (corta lo que esté en curso y lo devuelve a la cola) y lo deja detenido; se relanza con Iniciar.</td></tr>
-                <tr><td><strong>↺ Reintentar fallidos de migración</strong></td><td>Marca los estudios en Failed como RetryPending para que vuelvan a la cola de migración, con sus intentos a cero.</td></tr>
-                <tr><td><strong>↺ Reintentar fallidos de verificación</strong></td><td>Devuelve los estudios en VerifyFailed a la cola de verificación.</td></tr>
-                <tr><td><strong>✎ Editar</strong></td><td>Modifica nombre, descripción, hilos, max. reintentos, delay de reintento, prioridad de modalidad y, si está en Draft o Paused, el orden por fecha. Un cambio de prioridad hecho con la migración en marcha se aplica al pausarla y reanudarla.</td></tr>
-                <tr><td><strong>📈 Gráficas</strong> (pestaña)</td><td>Qué contiene el lote: estudios e imágenes por modalidad principal (dos tartas, o vista Tabla) y estudios por fecha del estudio, apilados por modalidad, por mes, trimestre o año. Al pulsar un año o un trimestre se ven sus meses; si los meses no caben, la gráfica se desplaza en horizontal y se abre en lo más reciente. Las fechas imposibles (por ejemplo 1900), futuras o vacías van en barras aparte «Fuera de rango». Se calcula al terminar de rellenar el lote y no cambia con el avance de la migración; <strong>↺ Recalcular</strong> lo rehace a mano. <strong>⬇ Excel</strong> descarga la composición: la tabla por modalidad con las dos tartas (gráficos de Excel, editables), los estudios y las imágenes por mes y modalidad, y todas las modalidades, también las agrupadas en «Otras».</td></tr>
-                <tr><td><strong>⚡ Rendimiento</strong> (pestaña)</td><td>Fuerza y capacidad de la migración: tiempo trabajado (sin pausas ni auto-pausas) frente al de calendario, estudios, imágenes, ritmo medio efectivo (imágenes/s y estudios/h, incluidas las auto-pausas cortas; si las hubo, también el ritmo sin ellas) e hilos trabajando. Ritmo de cada jornada en tramos de 15 min, en la hora de la ventana de la migración; con más de 10 jornadas, barras por día, mapa de calor día × hora y detalle del día pulsado. Fuerza por franja horaria, duración de cada estudio, tabla por tipo de estudio (estudios e imágenes migrados / total del lote, media, mediana y P95), capacidad estimada (calculadora de jornadas por estudios o por imágenes) e incidencias (pausas, auto-pausas, reintentos, fallidos). Se calcula al abrir la pestaña y con <strong>↺ Recalcular</strong> (unos segundos con un millón de estudios). Las pausas e incidencias salen de la auditoría; la línea de tiempo (arranques, pausas, ventanas) se guarda aparte al terminar la migración y antes de cada purga de auditoría, así que no se pierde. Solo en migraciones cuya auditoría se purgó antes de esta versión pueden salir incompletas.</td></tr>
-                <tr><td><strong>Acciones de un estudio</strong> (pestaña Estudios)</td><td><strong>▷ Reiniciar</strong> (desde Failed, Cancelled, Migrated o Verified): vuelve a Pending como nuevo, sin intentos gastados ni resultado de verificación. <strong>↺ Reintentar</strong> (desde Failed): pasa a RetryPending. <strong>✕ Cancelar</strong> (desde Pending o RetryPending): pasa a Cancelled. Se comprueba el estado en el momento de pulsar: si un proceso ya ha tomado el estudio (por ejemplo, lo está migrando), no se hace nada y se avisa.</td></tr>
-                <tr><td><strong>🗑 Eliminar todos los estudios</strong></td><td>Vacía la lista de estudios manteniendo la configuración. Doble confirmación.</td></tr>
-                <tr><td><strong>🗑 Eliminar migración</strong></td><td>Borra la migración y todos sus datos. Doble confirmación. Bloqueado si Running. Con muchos estudios tarda unos minutos y muestra el avance; si se interrumpe, volver a eliminarla continúa donde se quedó.</td></tr>
+                <tr><td><strong><NavIcon Name="play" Inline /> Iniciar / Reanudar</strong></td><td>Lanza (o relanza) los N workers del proceso correspondiente. Al iniciar manualmente se limpia el indicador de auto-pausa.</td></tr>
+                <tr><td><strong><NavIcon Name="pause" Inline /> Pausar</strong></td><td>Detiene los workers al momento: el C-MOVE o la verificación en curso se corta y el estudio vuelve a la cola sin gastar intento (se repite entero al reanudar). El proceso queda en Paused y puede reanudarse. A diferencia de la auto-pausa y del cierre de ventana, que dejan terminar lo que está en curso, la pausa manual es inmediata: la imagen que el origen estuviera enviando puede quedar rechazada en el destino y se reenvía al reanudar.</td></tr>
+                <tr><td><strong><NavIcon Name="stop" Inline /> Parar</strong></td><td>Detiene el proceso igual que Pausar (corta lo que esté en curso y lo devuelve a la cola) y lo deja detenido; se relanza con Iniciar.</td></tr>
+                <tr><td><strong><NavIcon Name="retry" Inline /> Reintentar fallidos de migración</strong></td><td>Marca los estudios en Failed como RetryPending para que vuelvan a la cola de migración, con sus intentos a cero.</td></tr>
+                <tr><td><strong><NavIcon Name="retry" Inline /> Reintentar fallidos de verificación</strong></td><td>Devuelve los estudios en VerifyFailed a la cola de verificación.</td></tr>
+                <tr><td><strong><NavIcon Name="edit" Inline /> Editar</strong></td><td>Modifica nombre, descripción, hilos, max. reintentos, delay de reintento, prioridad de modalidad y, si está en Draft o Paused, el orden por fecha. Un cambio de prioridad hecho con la migración en marcha se aplica al pausarla y reanudarla.</td></tr>
+                <tr><td><strong><NavIcon Name="pie" Inline /> Gráficas</strong> (pestaña)</td><td>Qué contiene el lote: estudios e imágenes por modalidad principal (dos tartas, o vista Tabla) y estudios por fecha del estudio, apilados por modalidad, por mes, trimestre o año. Al pulsar un año o un trimestre se ven sus meses; si los meses no caben, la gráfica se desplaza en horizontal y se abre en lo más reciente. Las fechas imposibles (por ejemplo 1900), futuras o vacías van en barras aparte «Fuera de rango». Se calcula al terminar de rellenar el lote y no cambia con el avance de la migración; <strong><NavIcon Name="retry" Inline /> Recalcular</strong> lo rehace a mano. <strong><NavIcon Name="download" Inline /> Excel</strong> descarga la composición: la tabla por modalidad con las dos tartas (gráficos de Excel, editables), los estudios y las imágenes por mes y modalidad, y todas las modalidades, también las agrupadas en «Otras».</td></tr>
+                <tr><td><strong><NavIcon Name="zap" Inline /> Rendimiento</strong> (pestaña)</td><td>Fuerza y capacidad de la migración: tiempo trabajado (sin pausas ni auto-pausas) frente al de calendario, estudios, imágenes, ritmo medio efectivo (imágenes/s y estudios/h, incluidas las auto-pausas cortas; si las hubo, también el ritmo sin ellas) e hilos trabajando. Ritmo de cada jornada en tramos de 15 min, en la hora de la ventana de la migración; con más de 10 jornadas, barras por día, mapa de calor día × hora y detalle del día pulsado. Fuerza por franja horaria, duración de cada estudio, tabla por tipo de estudio (estudios e imágenes migrados / total del lote, media, mediana y P95), capacidad estimada (calculadora de jornadas por estudios o por imágenes) e incidencias (pausas, auto-pausas, reintentos, fallidos). Se calcula al abrir la pestaña y con <strong><NavIcon Name="retry" Inline /> Recalcular</strong> (unos segundos con un millón de estudios). Las pausas e incidencias salen de la auditoría; la línea de tiempo (arranques, pausas, ventanas) se guarda aparte al terminar la migración y antes de cada purga de auditoría, así que no se pierde. Solo en migraciones cuya auditoría se purgó antes de esta versión pueden salir incompletas.</td></tr>
+                <tr><td><strong>Acciones de un estudio</strong> (pestaña Estudios)</td><td><strong><NavIcon Name="undo" Inline /> Reiniciar</strong> (desde Failed, Cancelled, Migrated o Verified): vuelve a Pending como nuevo, sin intentos gastados ni resultado de verificación. <strong><NavIcon Name="retry" Inline /> Reintentar</strong> (desde Failed): pasa a RetryPending. <strong><NavIcon Name="x" Inline /> Cancelar</strong> (desde Pending o RetryPending): pasa a Cancelled. Se comprueba el estado en el momento de pulsar: si un proceso ya ha tomado el estudio (por ejemplo, lo está migrando), no se hace nada y se avisa.</td></tr>
+                <tr><td><strong><NavIcon Name="trash" Inline /> Eliminar todos los estudios</strong></td><td>Vacía la lista de estudios manteniendo la configuración. Doble confirmación.</td></tr>
+                <tr><td><strong><NavIcon Name="trash" Inline /> Eliminar migración</strong></td><td>Borra la migración y todos sus datos. Doble confirmación. Bloqueado si Running. Con muchos estudios tarda unos minutos y muestra el avance; si se interrumpe, volver a eliminarla continúa donde se quedó.</td></tr>
             </tbody>
         </table>
     </HelpSection>
@@ -496,7 +496,7 @@
             <code>DUMMY001</code> + modalidad <code>CT</code> devuelve solo los CT de ese paciente.
         </p>
         <p style="margin:0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
-            El botón <strong>⬇ CSV</strong> exporta exactamente los estudios que coinciden con los filtros
+            El botón <strong><NavIcon Name="download" Inline /> CSV</strong> exporta exactamente los estudios que coinciden con los filtros
             activos en ese momento. La descarga usa streaming por bloques, así que funciona igual con
             10 estudios que con cientos de miles sin agotar memoria.
         </p>
@@ -880,21 +880,21 @@
         </p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
             <div style="padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px">
-                <div style="font-weight:600;font-size:var(--fs-base);color:var(--accent);margin-bottom:6px">📄 Fichero <code>appsettings.json</code></div>
+                <div style="font-weight:600;font-size:var(--fs-base);color:var(--accent);margin-bottom:6px"><NavIcon Name="file" Inline /> Fichero <code>appsettings.json</code></div>
                 <div style="font-size:var(--fs-sm);color:var(--text-dim);line-height:1.5">
                     Infraestructura: base de datos, puerto web, logs, mantenimiento de la BD y auto-reanudación.
                     <strong>Requiere reiniciar</strong> la aplicación para aplicar cambios.
                 </div>
             </div>
             <div style="padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px">
-                <div style="font-weight:600;font-size:var(--fs-base);color:var(--green);margin-bottom:6px">🖥 Interfaz / base de datos</div>
+                <div style="font-weight:600;font-size:var(--fs-base);color:var(--green);margin-bottom:6px"><NavIcon Name="monitor" Inline /> Interfaz / base de datos</div>
                 <div style="font-size:var(--fs-sm);color:var(--text-dim);line-height:1.5">
                     Nodos DICOM, SCU local y los parámetros de cada migración o job de descubrimiento. Se guardan en la
                     base de datos PostgreSQL y se aplican <strong>en caliente</strong>, sin reiniciar.
                 </div>
             </div>
             <div style="padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px">
-                <div style="font-weight:600;font-size:var(--fs-base);color:var(--orange);margin-bottom:6px">🔒 Fijado en código</div>
+                <div style="font-weight:600;font-size:var(--fs-base);color:var(--orange);margin-bottom:6px"><NavIcon Name="lock" Inline /> Fijado en código</div>
                 <div style="font-size:var(--fs-sm);color:var(--text-dim);line-height:1.5">
                     Umbrales de auto-pausa por conexión, backoff de reintentos y límites del importador CSV. No son
                     configurables sin recompilar; se listan abajo como referencia.
@@ -907,11 +907,11 @@
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             El fichero está en la raíz del ejecutable publicado, junto a <code>DicomMigrator.Web.exe</code>:
         </p>
-        <pre style="background:var(--bg);padding:12px;border-radius:6px;font-size:var(--fs-sm);line-height:1.5;overflow-x:auto;color:var(--text-dim)">📁 (carpeta de publicación)
+        <pre style="background:var(--bg);padding:12px;border-radius:6px;font-size:var(--fs-sm);line-height:1.5;overflow-x:auto;color:var(--text-dim)"><NavIcon Name="folder" Inline /> (carpeta de publicación)
 ├── DicomMigrator.Web.exe
 ├── <strong style="color:var(--accent)">appsettings.json</strong>          ← edita este
 ├── appsettings.Development.json   (solo en entorno de desarrollo)
-└── 📁 logs/
+└── <NavIcon Name="folder" Inline /> logs/
     └── dicommigrator-AAAAMMDD.log</pre>
         <p style="margin:10px 0 0 0;color:var(--text-muted);font-size:var(--fs-sm)">
             Tras editar <code>appsettings.json</code> hay que <strong>reiniciar la aplicación</strong>. Si existe
@@ -950,7 +950,7 @@
             <thead><tr><th>Clave</th><th>Descripción</th><th>Por defecto</th></tr></thead>
             <tbody>
                 <tr><td class="mono">License:Path</td><td>Fichero <code>.dmlic</code> que se importa al arrancar si aún no hay licencia instalada. Lo escribe el instalador.</td><td class="mono">—</td></tr>
-                <tr><td class="mono">License:CheckIntervalHours</td><td>Cada cuántas horas se reevalúa la licencia (además de al arrancar y al instalarla). Si deja de ser válida, las migraciones en marcha se pausan de forma ordenada («🔒 Pausada por licencia», con aviso); al volver a ser válida, o al instalar una nueva, se reanudan solas. Entre 1 y 168.</td><td class="mono" style="color:var(--accent)">12</td></tr>
+                <tr><td class="mono">License:CheckIntervalHours</td><td>Cada cuántas horas se reevalúa la licencia (además de al arrancar y al instalarla). Si deja de ser válida, las migraciones en marcha se pausan de forma ordenada («<NavIcon Name="lock" Inline /> Pausada por licencia», con aviso); al volver a ser válida, o al instalar una nueva, se reanudan solas. Entre 1 y 168.</td><td class="mono" style="color:var(--accent)">12</td></tr>
             </tbody>
         </table>
     </HelpSection>
@@ -1081,14 +1081,14 @@
     private record Screen(string Icon, string Name, string Color, string Desc);
     private readonly Screen[] _screens =
     [
-        new("📊", "Dashboard",       "var(--accent)", "Vista global: métricas agregadas, nodos registrados y desglose de estados con barras de progreso de migración y verificación por cada migración."),
-        new("⇄", "Migraciones",     "var(--purple)", "Listado de migraciones con sus dos barras de progreso. Detalle con tabs (Dashboard, Gráficas, Rendimiento, Estudios, Descubrimiento, Ventana, Logs) y acciones (Editar, Eliminar)."),
-        new("🔍", "Discovery Engine", "#3B82F6",       "Listado de jobs de descubrimiento. Detalle con métricas en tiempo real, tabla de particiones con paginación, inventario descubierto y exportación CSV/Excel."),
-        new("⊞", "Nodos DICOM",      "var(--green)",  "CRUD de nodos: AET/host/puerto para DIMSE, Base URL + paths + auth para DICOMweb. Toggle independiente para DICOMweb."),
-        new("⚙", "Config. local SCU","var(--orange)", "AET, hostname y puerto del C-STORE SCP local. El puerto solo se usa si el destino de la migración es este migrador."),
-        new("🩺", "Diagnóstico",      "var(--yellow)", "Comprobaciones antes de migrar: C-ECHO con cada nodo registrado, la configuración del SCU local, el generador de configuración para dar de alta los AE en el PACS origen y una lista de requisitos. No hace C-FIND ni QIDO: la conectividad DICOMweb se comprueba al usarla."),
-        new("👤", "Usuarios",         "var(--purple)", "Alta, edición y desactivación de usuarios, asignación de rol, reseteo de contraseña y desbloqueo de cuentas. Solo visible para el rol Administrador."),
-        new("📋", "Logs y auditoría", "var(--text)",   "Últimas 300 líneas del fichero de log del día y las 200 entradas de auditoría más recientes, en hora local; se actualizan con ↺ (no en vivo). El nivel de log se cambia en caliente (solo Administrador). Rolling file diario en disco."),
+        new("dashboard", "Dashboard",       "var(--accent)", "Vista global: métricas agregadas, nodos registrados y desglose de estados con barras de progreso de migración y verificación por cada migración."),
+        new("arrows", "Migraciones",     "var(--purple)", "Listado de migraciones con sus dos barras de progreso. Detalle con tabs (Dashboard, Gráficas, Rendimiento, Estudios, Ventana, Logs) y acciones (Editar, Eliminar)."),
+        new("search", "Discovery Engine", "#3B82F6",       "Listado de jobs de descubrimiento. Detalle con métricas en tiempo real, tabla de particiones con paginación, inventario descubierto y exportación CSV/Excel."),
+        new("server", "Nodos DICOM",      "var(--green)",  "CRUD de nodos: AET/host/puerto para DIMSE, Base URL + paths + auth para DICOMweb. Toggle independiente para DICOMweb."),
+        new("sliders", "Config. local SCU","var(--orange)", "AET, hostname y puerto del C-STORE SCP local. El puerto solo se usa si el destino de la migración es este migrador."),
+        new("activity", "Diagnóstico",      "var(--yellow)", "Comprobaciones antes de migrar: C-ECHO con cada nodo registrado, la configuración del SCU local, el generador de configuración para dar de alta los AE en el PACS origen y una lista de requisitos. No hace C-FIND ni QIDO: la conectividad DICOMweb se comprueba al usarla."),
+        new("users", "Usuarios",         "var(--purple)", "Alta, edición y desactivación de usuarios, asignación de rol, reseteo de contraseña y desbloqueo de cuentas. Solo visible para el rol Administrador."),
+        new("list", "Logs y auditoría", "var(--text)",   "Últimas 300 líneas del fichero de log del día y las 200 entradas de auditoría más recientes, en hora local; se actualizan con el botón Actualizar (no en vivo). El nivel de log se cambia en caliente (solo Administrador). Rolling file diario en disco."),
     ];
 
     // ── Discovery steps ─────────────────────────────────────────────────────
