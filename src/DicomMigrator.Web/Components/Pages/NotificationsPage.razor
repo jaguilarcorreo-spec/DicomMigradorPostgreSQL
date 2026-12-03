@@ -28,7 +28,8 @@ else
         <div class="@(_msgOk ? "alert-success" : "alert-error") mb2">@_msg</div>
     }
 
-    <div class="card mb2" style="max-width:820px">
+    <div class="notif-grid mb2">
+    <div class="card">
         <div class="card-header">
             <span class="card-title">General</span>
             <label style="margin-left:auto;display:flex;align-items:center;gap:8px;cursor:pointer">
@@ -86,7 +87,7 @@ else
         </div>
     </div>
 
-    <div class="card mb2" style="max-width:820px">
+    <div class="card">
         <div class="card-header"><span class="card-title">Eventos que disparan aviso</span></div>
         <div class="card-body">
             @foreach (var ev in _events)
@@ -101,8 +102,9 @@ else
             }
         </div>
     </div>
+    </div>
 
-    <div style="display:flex;gap:8px;align-items:center;max-width:820px">
+    <div style="display:flex;gap:8px;align-items:center">
         <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_busy"><NavIcon Name="save" /> Guardar</button>
         <button class="btn btn-ghost" @onclick="SaveAndTestAsync" disabled="@_busy"><NavIcon Name="mail" Inline /> Guardar y enviar prueba</button>
         @if (_busy) { <span style="font-size:var(--fs-sm);color:var(--text-dim)">Trabajando…</span> }

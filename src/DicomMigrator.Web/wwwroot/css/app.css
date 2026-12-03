@@ -230,7 +230,7 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 .nav-item:hover { color: var(--text); background: rgba(0,180,216,0.05); }
 .nav-item.active { color: var(--accent); background: rgba(0,180,216,0.08); border-right-color: var(--accent); }
 .nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
-.sidebar-footer { margin-top: auto; padding: 12px 16px; border-top: 1px solid var(--border); font-size: var(--fs-nav-foot); color: var(--text); font-family: var(--font-mono); line-height: 1.8; }
+.sidebar-footer { margin-top: auto; text-align: center; padding: 12px 16px; border-top: 1px solid var(--border); font-size: var(--fs-nav-foot); color: var(--text); font-family: var(--font-mono); line-height: 1.8; }
 /* El usuario va pegado al pie: él absorbe el hueco, no el pie */
 .sidebar-user { margin-top: auto; flex-shrink: 0; }
 .sidebar-user + .sidebar-footer { margin-top: 0; }
@@ -711,6 +711,9 @@ select.form-input { cursor: pointer; }
 
 /* ── NODOS DICOM, LICENCIA y NUEVO DISCOVERY JOB: paneles al 70% del ancho ── */
 .nodes-page .page-header, .nodes-page .pacs-card, .lic-card, .disc-form { width: 70%; }
+/* Notificaciones: General y Eventos en paralelo; uno bajo otro si no caben */
+.notif-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; max-width: 1500px; }
+@media (max-width: 1100px) { .notif-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1100px) { .nodes-page .page-header, .nodes-page .pacs-card, .lic-card, .disc-form { width: 100%; } }
 
 /* ── LOGOTIPO (MoveLogo.razor) ── */
