@@ -8,58 +8,58 @@
 <div class="app-shell">
     <nav class="sidebar">
         <div class="sidebar-logo">
-            <MoveLogo Size="30" Color="var(--text)" />
+            <MoveLogo Size="43" Color="var(--text)" />
         </div>
 
         <div class="nav-group">
             <div class="nav-group-label">Principal</div>
             <NavLink class="nav-item" href="/" Match="NavLinkMatch.All">
-                <span class="nav-icon">◈</span> Dashboard
+                <NavIcon Name="dashboard" /> Dashboard
             </NavLink>
         </div>
 
         <div class="nav-group">
             <div class="nav-group-label">Migración</div>
-            <NavLink class="nav-item" href="/migraciones">
-                <span class="nav-icon">⇄</span> Migraciones
-            </NavLink>
             <NavLink class="nav-item" href="/discovery">
-                <span class="nav-icon">🔍</span> Discovery Engine
+                <NavIcon Name="search" /> Discovery Engine
+            </NavLink>
+            <NavLink class="nav-item" href="/migraciones">
+                <NavIcon Name="arrows" /> Migraciones
             </NavLink>
             <AuthorizeView Roles="@AppRoles.Administrador" Context="adm">
                 <NavLink class="nav-item" href="/nodos">
-                <span class="nav-icon">⊞</span> Nodos DICOM
+                <NavIcon Name="server" /> Nodos DICOM
             </NavLink>
             </AuthorizeView>
-            <NavLink class="nav-item" href="/diagnostico">
-                <span class="nav-icon">🔬</span> Diagnóstico
-            </NavLink>
         </div>
 
         <div class="nav-group">
             <div class="nav-group-label">Sistema</div>
+            <NavLink class="nav-item" href="/diagnostico">
+                <NavIcon Name="activity" /> Diagnóstico
+            </NavLink>
             <NavLink class="nav-item" href="/logs">
-                <span class="nav-icon">⌨</span> Logs y auditoría
+                <NavIcon Name="list" /> Logs y auditoría
             </NavLink>
             <AuthorizeView Roles="@AppRoles.Administrador" Context="adm2">
                 <NavLink class="nav-item" href="/localconfig">
-                    <span class="nav-icon">⚙</span> Config. local SCU
+                    <NavIcon Name="sliders" /> Config. local SCU
                 </NavLink>
                 <NavLink class="nav-item" href="/usuarios">
-                    <span class="nav-icon">👤</span> Usuarios
+                    <NavIcon Name="users" /> Usuarios
                 </NavLink>
                 <NavLink class="nav-item" href="/licencia">
-                    <span class="nav-icon">🔑</span> Licencia
+                    <NavIcon Name="key" /> Licencia
                 </NavLink>
                 <NavLink class="nav-item" href="/notificaciones">
-                    <span class="nav-icon">✉</span> Notificaciones
+                    <NavIcon Name="mail" /> Notificaciones
                 </NavLink>
             </AuthorizeView>
             <NavLink class="nav-item" href="/ayuda">
-                <span class="nav-icon">?</span> Ayuda
+                <NavIcon Name="help" /> Ayuda
             </NavLink>
             <NavLink class="nav-item" href="/about">
-                <span class="nav-icon">ℹ</span> Acerca de
+                <NavIcon Name="info" /> Acerca de
             </NavLink>
         </div>
 
@@ -74,11 +74,11 @@
                         @(Initials(context.User))
                     </span>
                     <span style="min-width:0;line-height:1.25">
-                        <span style="display:block;font-size:11.5px;color:var(--text);
+                        <span style="display:block;font-size:14.5px;color:var(--text);
                                      overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
                             @DisplayName(context.User)
                         </span>
-                        <span style="display:block;font-size:9.5px;color:var(--text-muted)">
+                        <span style="display:block;font-size:12.5px;color:var(--text-muted)">
                             @RoleOf(context.User)
                         </span>
                     </span>
@@ -88,8 +88,8 @@
                         <AntiforgeryToken />
                         <button type="submit" title="Cerrar sesión"
                                 style="background:none;border:1px solid var(--border);color:var(--text-dim);
-                                       border-radius:5px;width:26px;height:26px;cursor:pointer;font-size:12px">
-                            ⏻
+                                       border-radius:5px;width:28px;height:28px;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center">
+                            <NavIcon Name="power" />
                         </button>
                     </form>
                 </div>
@@ -97,7 +97,6 @@
         </AuthorizeView>
 
         <div class="sidebar-footer">
-            fo-dicom v@(LibraryVersions.FoDicom) · .NET 10<br />
             <span class="mono" style="color:var(--accent)">@_aet</span> · :@_port
         </div>
     </nav>

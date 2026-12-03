@@ -25,7 +25,7 @@
     @if (Tagline)
     {
         <span class="move-tagline" aria-hidden="true"
-              style="font-size:@Px(Math.Max(9, Size * 0.158));letter-spacing:@(Size < 45 ? "0" : ".18em");color:@TaglineColor">dicom data migrator</span>
+              style="font-size:@Px(Math.Max(9, Size * (Size < 45 ? 0.3 : 0.158)));letter-spacing:@(Size < 45 ? "0" : ".18em");color:@TaglineColor">dicom data migrator</span>
     }
 </span>
 
