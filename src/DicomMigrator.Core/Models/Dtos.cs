@@ -412,6 +412,8 @@ public class DiscoveredStudyFilter
     public string? StudyDateFrom  { get; set; }
     public string? StudyDateTo    { get; set; }
     public string? Modality       { get; set; }
+    /// <summary>Reglas de la creación de migración. Solo las aplica el poblado.</summary>
+    public InventoryFilter? Rules { get; set; }
     public int     PageSize       { get; set; } = 50;
     public int     PageNumber     { get; set; } = 1;
 }

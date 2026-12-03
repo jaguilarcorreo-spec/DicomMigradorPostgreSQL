@@ -64,7 +64,15 @@ public class MigrationPopulateService(
             var migRepo   = scope.ServiceProvider.GetRequiredService<IMigrationRepository>();
             var studyRepo = scope.ServiceProvider.GetRequiredService<IStudyRepository>();
 
-            var filter = new DiscoveredStudyFilter { DiscoveryJobId = sourceJobId };
+            // Las reglas viajan guardadas en la migración: así la reanudación tras un reinicio
+            // aplica las mismas. Si no se pueden leer, el poblado falla (nunca mete todo).
+            var migration = await migRepo.GetByIdAsync(migrationId)
+                ?? throw new InvalidOperationException($"La migración {migrationId} no existe.");
+            var filter = new DiscoveredStudyFilter
+            {
+                DiscoveryJobId = sourceJobId,
+                Rules          = InventoryFilter.Parse(migration.InventoryFilter),
+            };
 
             // Total inicial = estudios pendientes de importar. El propio import lo vuelve
             // a reportar en su primer onProgress(0,total), pero fijarlo aquí deja la barra

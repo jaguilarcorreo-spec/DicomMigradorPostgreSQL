@@ -152,6 +152,34 @@
         </p>
     </HelpSection>
 
+    <HelpSection Title="Filtrar estudios al crear la migración" Color="#3B82F6">
+        <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:13px;line-height:1.6">
+            Al crear una migración desde el inventario, marca <strong>Filtrar estudios</strong> para que no entren todos. Cada regla
+            es una acción (Excluir o Incluir), un campo (AN, paciente, fechas, modalidades, descripción, institución, número de
+            imágenes…), una condición y un valor. Sin marcar, entra todo el inventario.
+        </p>
+        <ul style="margin:0 0 10px 0;padding-left:18px;color:var(--text-dim);font-size:13px;line-height:1.7">
+            <li><strong>Excluir</strong> manda siempre: basta con coincidir con una de estas reglas para quedar fuera.</li>
+            <li><strong>Incluir</strong>: si hay alguna, solo entran los estudios que cumplen <strong>todas</strong> o <strong>alguna</strong>, según elijas.</li>
+            <li>Varios valores se separan con comas. No se distinguen mayúsculas. En «expresión regular» se usa la sintaxis de PostgreSQL y la coma es literal.</li>
+            <li>Un campo vacío solo coincide con «está vacío». Con «Incluir AN empieza por…», los estudios sin AN quedan fuera.</li>
+            <li>En Modalidades se compara cada una: <code>CT\SR</code> coincide con «es igual a SR».</li>
+        </ul>
+        <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:13px;line-height:1.6">
+            <strong>Ejemplo: excluir los AN de más de 16 caracteres</strong> (el máximo que admite DICOM):
+            <code>Excluir · AN · expresión regular · ^.{17,}$</code>. Coincide con 17 caracteres o más, sin contar los espacios
+            del principio y del final; los estudios sin AN no coinciden. La condición debe ser <strong>expresión regular</strong>:
+            con «empieza por» u otra, el texto se busca tal cual y la regla no excluye lo que esperas.
+        </p>
+        <p style="margin:0;color:var(--text-dim);font-size:13px;line-height:1.6">
+            <strong>Calcular</strong> muestra cuántos estudios entran y cuántos no, con una muestra, y es obligatorio antes de crear.
+            <strong>CSV de excluidos</strong> descarga los que quedan fuera con el motivo (contiene datos de pacientes). Las reglas se guardan con la migración,
+            la ficha indica si hay filtro (el detalle y el CSV están en <strong>Editar</strong>) y no se pueden cambiar después; el poblado las aplica también si se reanuda tras un reinicio. Los estudios
+            excluidos siguen en el inventario: puedes crear otra migración con ellos. Si borras o limpias el descubrimiento, el CSV de excluidos deja de estar disponible:
+            descárgalo antes si lo vas a necesitar.
+        </p>
+    </HelpSection>
+
     <HelpSection Title="Enumeración de UIDs para verificación Nivel 2" Color="#a78bfa">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:13px;line-height:1.6">
             Además de <strong>DESCUBRIR</strong> (catalogar los estudios), cada job ofrece un segundo proceso gobernado:

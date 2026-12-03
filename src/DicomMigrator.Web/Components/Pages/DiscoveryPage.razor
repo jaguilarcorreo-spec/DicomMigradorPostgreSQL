@@ -12,6 +12,7 @@
 @inject IInstanceCaptureService CaptureSvc
 @inject IDiscoveredInstanceRepository DiscInstanceRepo
 @inject IMigrationPopulateService PopulateSvc
+@inject IAuditLogRepository AuditRepo
 @inject AuthenticationStateProvider AuthState
 @inject ILogger<DiscoveryPage> Logger
 @inject IJSRuntime JS
@@ -435,7 +436,7 @@ else if (_detail is not null)
                 {
                     <AuthorizeView Roles="Administrador,Operador" Context="cCrea">
                         <button class="btn btn-primary btn-sm" style="align-self:flex-start"
-                                @onclick="@(() => _showCreateMigration = true)" disabled="@_busy">
+                                @onclick="@(() => { _filterOn = false; _showCreateMigration = true; })" disabled="@_busy">
                             ⇄ Crear migración desde este inventario
                         </button>
                     </AuthorizeView>
@@ -457,10 +458,19 @@ else if (_detail is not null)
                                 }
                             </select>
                         </div>
+                        <InventoryFilterEditor @ref="_filterEditor" @key="_detail.Id" JobId="_detail.Id" Disabled="_busy"
+                                               EnabledChanged="@(v => { _filterOn = v; _migError = ""; })" Changed="@(() => _migError = "")" />
                         @if (_capturedInstances > 0)
                         {
                             <div style="font-size:11px;color:#a78bfa">
-                                ✓ Verificación Nivel 2 automática: se copiarán @_capturedInstances UIDs de origen ya enumerados.
+                                @if (_filterOn)
+                                {
+                                    <text>✓ Verificación Nivel 2 automática: se copiarán los UIDs de origen ya enumerados de los estudios que entren.</text>
+                                }
+                                else
+                                {
+                                    <text>✓ Verificación Nivel 2 automática: se copiarán @_capturedInstances UIDs de origen ya enumerados.</text>
+                                }
                             </div>
                         }
                         @if (!string.IsNullOrEmpty(_migError)) { <div style="color:var(--red);font-size:11px">@_migError</div> }
@@ -823,7 +833,8 @@ else
     }
     private System.Threading.Timer? _timer;
 
-    private bool _showCreateMigration;
+    private bool _showCreateMigration, _filterOn;
+    private InventoryFilterEditor? _filterEditor;
     private string _migName = "", _migError = "";
     private int _migDestId;
 
@@ -1159,11 +1170,24 @@ else
     {
         if (_detail is null) return;
         if (_migDestId == 0) { _migError = "Selecciona un PACS destino."; return; }
+        if (_filterEditor?.Problem is string problem) { _migError = problem; return; }
         _busy = true; _migError = "";
         try
         {
-            // Calculate study date range from the inventory
-            var (dateFrom, dateTo) = await StudyRepo.GetStudyDateRangeAsync(_detail.Id);
+            // Con filtro, el rango de fechas y los recuentos son los de los estudios que entran,
+            // recalculados ahora por si el inventario ha cambiado desde «Calcular».
+            InventoryFilter? rules = null;
+            string? dateFrom, dateTo;
+            if (_filterEditor?.Enabled == true)
+            {
+                rules = _filterEditor.Rules;
+                var preview = await StudyRepo.PreviewFilterAsync(_detail.Id, rules);
+                if (preview.Included == 0) { _migError = "Ningún estudio cumple las reglas: no se crea la migración."; return; }
+                rules.Total = preview.Total; rules.Included = preview.Included;
+                (dateFrom, dateTo) = (preview.DateFrom, preview.DateTo);
+            }
+            else
+                (dateFrom, dateTo) = await StudyRepo.GetStudyDateRangeAsync(_detail.Id);
 
             var name = string.IsNullOrWhiteSpace(_migName)
                 ? $"Migracion desde {_detail.Name}" : _migName.Trim();
@@ -1190,7 +1214,23 @@ else
                 ModalityPriority  = "CT,MR,CR,DX,US,MG,NM,PT,XA,RF,OT,SC,PR,SR,KO",
                 InventoryDateFrom = dateFrom,
                 InventoryDateTo   = dateTo,
+                InventoryFilter   = rules?.ToJson(),
             });
+            if (rules is not null)
+            {
+                try
+                {
+                    await AuditRepo.AddAsync(new MigrationAuditLog
+                    {
+                        MigrationId = migration.Id, Action = "INVENTORY_FILTER", Level = "INFO", Result = "OK",
+                        UserOrProcess = migration.CreatedBy,
+                        TechnicalMessage = $"Entran {rules.Included} de {rules.Total} estudios del inventario " +
+                            $"(reglas Incluir: {(rules.MatchAll ? "todas" : "alguna")}): " +
+                            string.Join(" | ", rules.Rules.Select(InventoryFilter.Describe)),
+                    });
+                }
+                catch (Exception aex) { Logger.LogWarning(aex, "Auditoría del filtro de inventario (migración {Id}) falló (no crítico).", migration.Id); }
+            }
             // El poblado (insertar estudios + copiar UIDs Nivel 2) puede mover millones
             // de filas, así que ya NO se hace aquí de forma síncrona: se lanza en segundo
             // plano y su avance se ve en la pantalla de migraciones (barra "Poblando").

@@ -2,7 +2,7 @@ MOVE · DICOM Migrator 1.9.9 · PostgreSQL 16+ · EF Core 9
 
 # Base de datos de DICOM Migrator
 
-Esquema físico, índices, ciclo de vida de los estados y flujo de datos entre tablas. El esquema sale del snapshot de migraciones EF (27 migraciones, la última `ContadoresUidsJob`) y lo he contrastado con la base local. Los estados y flujos salen del código de los servicios y repositorios.
+Esquema físico, índices, ciclo de vida de los estados y flujo de datos entre tablas. El esquema sale del snapshot de migraciones EF (28 migraciones, la última `FiltroInventario`) y lo he contrastado con la base local. Los estados y flujos salen del código de los servicios y repositorios.
 
 **18** tablas **11** claves foráneas **9** relaciones sin clave foránea **24** índices · 5 únicos · 3 parciales **5** tablas de una sola fila
 
@@ -270,6 +270,7 @@ Migrations {
   timestamptz FinishedAt "null"
   text InventoryDateFrom "null"
   text InventoryDateTo "null"
+  text InventoryFilter "null · JSON"
   int MaxRetries
   bool MigrationAutoPaused
   text ModalityPriority
@@ -591,6 +592,8 @@ stateDiagram-v2
 ```
 
 `PopulateSourceJobId` permite reanudarlo si el servicio se reinicia a mitad.
+
+`InventoryFilter` guarda, en JSON, las reglas que eligieron los estudios del inventario y los recuentos al crear la migración (`Total`, `Included`). `NULL` = sin filtro, entró todo. El poblado las lee de aquí, también al reanudarse; si no se pueden leer, termina en `Failed` sin insertar nada más. La creación con filtro deja un registro `INVENTORY_FILTER` en `AuditLogs`.
 
 ### NotificationOutbox.Status
 

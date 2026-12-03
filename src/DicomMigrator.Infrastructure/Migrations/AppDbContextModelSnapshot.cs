@@ -667,6 +667,9 @@ namespace DicomMigrator.Infrastructure.Migrations
                     b.Property<string>("InventoryDateTo")
                         .HasColumnType("text");
 
+                    b.Property<string>("InventoryFilter")
+                        .HasColumnType("text");
+
                     b.Property<int>("MaxRetries")
                         .HasColumnType("integer");
 

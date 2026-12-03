@@ -855,6 +855,37 @@ try
             $"composicion_{safeName}_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
     }).RequireAuthorization(PendingPasswordChange.PasswordChangedPolicy);
 
+    // Estudios que el filtro deja fuera, con el motivo. Las reglas no van en la URL.
+    app.MapGet("/discovery/{jobId:int}/excluidos.csv",
+        async (int jobId, string? k, IDiscoveredStudyRepository studyRepo, HttpContext ctx, CancellationToken ct) =>
+    {
+        var rules = DicomMigrator.Web.Services.ExcludedCsvTokens.Find(k, jobId);
+        if (rules is null) return Results.NotFound("La descarga ha caducado. Vuelve a pulsar «CSV de excluidos».");
+
+        ctx.Response.ContentType = "text/csv; charset=utf-8";
+        ctx.Response.Headers.ContentDisposition = $"attachment; filename=\"excluidos_{jobId}_{DateTime.Now:yyyyMMdd_HHmmss}.csv\"";
+        await using var writer = new StreamWriter(ctx.Response.Body, new System.Text.UTF8Encoding(true));
+        await writer.WriteLineAsync("StudyInstanceUID,PatientID,IssuerOfPatientID,PatientName,PatientBirthDate,PatientSex," +
+            "AccessionNumber,StudyDate,StudyTime,Modalities,Series,Instances,StudyDescription,InstitutionName,RetrieveAETitle,Motivo");
+        var n = 0;
+        await foreach (var (s, reason) in studyRepo.StreamExcludedAsync(jobId, rules, ct))
+        {
+            await writer.WriteLineAsync(string.Join(',', new[]
+            {
+                CsvText.Field(s.StudyInstanceUid), CsvText.Field(s.PatientId), CsvText.Field(s.IssuerOfPatientId),
+                CsvText.Field(s.PatientName), CsvText.Field(s.PatientBirthDate), CsvText.Field(s.PatientSex),
+                CsvText.Field(s.AccessionNumber), CsvText.Field(s.StudyDate), CsvText.Field(s.StudyTime),
+                CsvText.Field(s.ModalitiesInStudy),
+                s.NumberOfStudyRelatedSeries?.ToString() ?? "", s.NumberOfStudyRelatedInstances?.ToString() ?? "",
+                CsvText.Field(s.StudyDescription), CsvText.Field(s.InstitutionName), CsvText.Field(s.RetrieveAETitle),
+                CsvText.Field(reason),
+            }));
+            if (++n % 500 == 0) await writer.FlushAsync(ct);
+        }
+        await writer.FlushAsync(ct);
+        return Results.Empty;
+    }).RequireAuthorization(PendingPasswordChange.PasswordChangedPolicy);
+
     app.MapGet("/discovery/{jobId:int}/export.csv",
         async (int jobId,
                IDiscoveryJobRepository jobRepo,

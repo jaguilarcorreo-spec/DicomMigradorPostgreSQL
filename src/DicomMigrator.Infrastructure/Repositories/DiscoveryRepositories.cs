@@ -754,6 +754,68 @@ RETURNING (xmax = 0) AS ""Value""",
         return (inserted, results.Count - inserted);
     }
 
+    public async Task<InventoryPreview> PreviewFilterAsync(int jobId, InventoryFilter rules, CancellationToken ct = default)
+    {
+        const int SampleSize = 8;
+        await using var db = factory.CreateDbContext();
+        db.Database.SetCommandTimeout(TimeSpan.FromMinutes(2));   // corta una expresión regular desmedida
+        var all      = db.DiscoveredStudies.AsNoTracking().Where(s => s.DiscoveryJobId == jobId);
+        var admitted = all.Where(InventoryFilterQuery.Admits(rules));
+
+        var p = new InventoryPreview { Total = await all.CountAsync(ct) };
+        var agg = await admitted.GroupBy(_ => 1).Select(g => new
+        {
+            N    = g.Count(),
+            Inst = g.Sum(s => (long?)s.NumberOfStudyRelatedInstances) ?? 0,
+            Min  = g.Min(s => s.StudyDate != "" ? s.StudyDate : null),
+            Max  = g.Max(s => s.StudyDate),
+        }).FirstOrDefaultAsync(ct);
+        if (agg is not null)
+        {
+            p.Included = agg.N; p.IncludedInstances = agg.Inst;
+            p.DateFrom = agg.Min; p.DateTo = string.IsNullOrEmpty(agg.Max) ? null : agg.Max;
+        }
+        foreach (var r in rules.Rules)
+            p.RuleMatches.Add(await all.CountAsync(InventoryFilterQuery.Matches(r), ct));
+
+        p.SampleIn = await admitted.OrderBy(s => s.Id).Take(SampleSize).ToListAsync(ct);
+        p.SampleOut = (await ExcludedPageAsync(db, jobId, rules, 0, SampleSize, ct))
+            .Select(x => (x.Study, rules.DescribeReason(x.Reason))).ToList();
+        return p;
+    }
+
+    public async IAsyncEnumerable<(DiscoveredStudy Study, string Reason)> StreamExcludedAsync(int jobId, InventoryFilter rules,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct = default)
+    {
+        const int PageSize = 1000;
+        long lastId = 0;
+        while (true)
+        {
+            List<(DiscoveredStudy Study, int Reason)> page;
+            await using (var db = factory.CreateDbContext())
+            {
+                db.Database.SetCommandTimeout(TimeSpan.FromMinutes(2));
+                page = await ExcludedPageAsync(db, jobId, rules, lastId, PageSize, ct);
+            }
+            foreach (var (study, reason) in page) yield return (study, rules.DescribeReason(reason));
+            if (page.Count < PageSize) yield break;
+            lastId = page[^1].Study.Id;
+        }
+    }
+
+    private static async Task<List<(DiscoveredStudy Study, int Reason)>> ExcludedPageAsync(AppDbContext db, int jobId,
+        InventoryFilter rules, long afterId, int take, CancellationToken ct)
+    {
+        // Estudio y motivo salen de la misma consulta que decide quién queda fuera.
+        var rows = await db.DiscoveredStudies.AsNoTracking()
+            .Where(x => x.DiscoveryJobId == jobId && x.Id > afterId)
+            .Where(InventoryFilterQuery.Rejects(rules))
+            .OrderBy(x => x.Id).Take(take)
+            .Select(InventoryFilterQuery.WithReason(rules))
+            .ToListAsync(ct);
+        return rows.Select(r => (r.Study, r.Reason)).ToList();
+    }
+
     private static IQueryable<DiscoveredStudy> Filtered(AppDbContext db, DiscoveredStudyFilter f)
     {
         var q = db.DiscoveredStudies.AsQueryable();

@@ -418,6 +418,10 @@ public interface IDiscoveredStudyRepository
     IAsyncEnumerable<(long Id, string Uid)> StreamCaptureCandidatesAsync(int jobId, bool includeCaptured, CancellationToken ct = default);
     /// <summary>Return (minStudyDate, maxStudyDate) for a discovery job's inventory. Nulls if no studies or no dates.</summary>
     Task<(string? min, string? max)> GetStudyDateRangeAsync(int discoveryJobId);
+    /// <summary>Qué estudios del inventario entrarían con estas reglas y cuáles no.</summary>
+    Task<InventoryPreview> PreviewFilterAsync(int jobId, InventoryFilter rules, CancellationToken ct = default);
+    /// <summary>Estudios que las reglas dejan fuera, con el motivo, por tramos.</summary>
+    IAsyncEnumerable<(DiscoveredStudy Study, string Reason)> StreamExcludedAsync(int jobId, InventoryFilter rules, CancellationToken ct = default);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

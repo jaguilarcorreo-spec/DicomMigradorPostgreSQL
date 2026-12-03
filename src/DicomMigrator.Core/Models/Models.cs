@@ -141,6 +141,10 @@ public class Migration
     /// <summary>Discovery Job de origen del poblado. Permite reanudarlo (idempotente)
     /// si el servicio se reinicia a mitad.</summary>
     public int?     PopulateSourceJobId { get; set; }
+    /// <summary>Reglas con las que se eligieron los estudios del inventario (JSON de
+    /// <c>InventoryFilter</c>). NULL = sin filtro: entró todo el inventario.
+    /// El poblado las lee de aquí, también al reanudarse.</summary>
+    public string?  InventoryFilter    { get; set; }
 
     public string   CreatedBy  { get; set; } = string.Empty;
     public DateTime CreatedAt  { get; set; } = DateTime.UtcNow;
@@ -330,7 +334,7 @@ public class MigrationAuditLog
     /// <summary>
     /// C-ECHO | C-FIND | QIDO-RS | C-MOVE | C-GET | WADO-RS | STOW-RS |
     /// VERIFY | START | PAUSE | RESUME | CANCEL | WINDOW_OPEN | WINDOW_CLOSE |
-    /// DISCOVERY | IMPORT_CSV | RETRY | STATUS_CHANGE
+    /// DISCOVERY | IMPORT_CSV | INVENTORY_FILTER | RETRY | STATUS_CHANGE
     /// </summary>
     public string   Action        { get; set; } = string.Empty;
 

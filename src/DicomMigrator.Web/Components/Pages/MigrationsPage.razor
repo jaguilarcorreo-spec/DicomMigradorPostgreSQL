@@ -4,6 +4,7 @@
 @inject IMigrationRepository MigrationRepo
 @inject INodeRepository NodeRepo
 @inject IStudyRepository StudyRepo
+@inject IDiscoveredStudyRepository DiscoveredRepo
 @inject IAuditLogRepository AuditRepo
 @inject IDiscoveryService DiscoverySvc
 @inject IVerificationService VerificationSvc
@@ -362,6 +363,22 @@
                     </div>
                 </div>
             }
+            @if (_detail.PopulateSourceJobId is not null || !string.IsNullOrEmpty(_detail.InventoryFilter))
+            {
+                var filterOn = !string.IsNullOrEmpty(_detail.InventoryFilter);
+                <div title="@(filterOn ? "No entró todo el inventario. El detalle está en Editar." : "Entró todo el inventario del descubrimiento.")">
+                    <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Filtro del inventario</div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+                        <div style="position:relative;width:36px;height:20px;border-radius:10px;
+                                    background:@(filterOn ? "var(--accent)" : "rgba(100,116,139,0.4)")">
+                            <div style="position:absolute;top:2px;left:@(filterOn ? "18px" : "2px");
+                                        width:16px;height:16px;border-radius:50%;background:white;
+                                        box-shadow:0 1px 3px rgba(0,0,0,0.3)"></div>
+                        </div>
+                        <span style="font-size:12px;color:var(--text-dim)">@(filterOn ? "Activo" : "Sin filtro")</span>
+                    </div>
+                </div>
+            }
             <div>
                 <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Orden por fecha</div>
                 <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
@@ -420,7 +437,8 @@
     {
         <div class="card mb2" style="border-color:rgba(0,180,216,0.3)">
             <div class="card-header"><span class="card-title">Editar propiedades de la migración</span></div>
-            <div class="card-body" style="display:flex;flex-direction:column;gap:12px;max-width:760px">
+            <div class="card-body" style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+            <div style="display:flex;flex-direction:column;gap:12px;flex:1 1 420px;min-width:0;max-width:760px">
                 @if (!string.IsNullOrEmpty(_editMigError)) { <div class="alert-error">⚠ @_editMigError</div> }
                 <div class="form-group">
                     <label class="form-label">Nombre *</label>
@@ -472,6 +490,51 @@
                     <button class="btn btn-ghost btn-sm" @onclick="@(() => _editingMig = false)">Cancelar</button>
                     <button class="btn btn-primary btn-sm" @onclick="SaveEditMigrationAsync" disabled="@_actionBusy">💾 Guardar cambios</button>
                 </div>
+            </div>
+            @if (!string.IsNullOrEmpty(_detail?.InventoryFilter))
+            {
+                <div style="flex:1 1 360px;min-width:0;border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
+                    <div style="font-size:13px;font-weight:600;color:var(--text)">Filtro del inventario</div>
+                    @if (InventoryRules(_detail) is { } inv)
+                    {
+                        <div style="font-size:13px;color:var(--text)">
+                            Entraron <strong style="color:var(--green)">@inv.Included.ToString("N0")</strong> de @inv.Total.ToString("N0") estudios;
+                            quedaron fuera <strong style="color:var(--red)">@((inv.Total - inv.Included).ToString("N0"))</strong>.
+                        </div>
+                        @if (inv.Rules.Count(r => r.Action == InventoryFilter.Include) > 1)
+                        {
+                            <div style="font-size:12px;color:var(--text-dim)">Reglas «Incluir»: cumplir @(inv.MatchAll ? "todas" : "alguna").</div>
+                        }
+                        <div style="display:flex;flex-direction:column;gap:6px">
+                            @foreach (var r in inv.Rules)
+                            {
+                                <div class="mono" style="font-size:12px;color:var(--text);overflow-wrap:anywhere;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:6px">@InventoryFilter.Describe(r)</div>
+                            }
+                        </div>
+                        <div class="form-hint">Las reglas se fijaron al crear la migración y no se pueden cambiar.</div>
+                        @if (_detail.PopulateSourceJobId is int srcJob)
+                        {
+                            <div>
+                                <button class="btn btn-ghost btn-sm" disabled="@(_emInventory is null or 0)"
+                                        @onclick="@(() => Nav.NavigateTo($"/discovery/{srcJob}/excluidos.csv?k={ExcludedCsvTokens.Create(srcJob, inv)}", forceLoad: true))">⬇ CSV de excluidos</button>
+                            </div>
+                            <div class="form-hint">
+                                @(_emInventory switch
+                                {
+                                    null => _emInventoryError ? "No se pudo comprobar el inventario del descubrimiento." : "Comprobando el inventario del descubrimiento…",
+                                    0    => "No disponible: el descubrimiento de origen se ha borrado o está vacío.",
+                                    int n when n != inv.Total => $"El inventario del descubrimiento ha cambiado desde que se creó la migración (ahora tiene {n:N0} estudios): el CSV sale del inventario actual.",
+                                    _    => "Se genera con el inventario actual del descubrimiento. Contiene datos de pacientes.",
+                                })
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div style="font-size:12px;color:var(--red)">El filtro guardado no se puede leer.</div>
+                    }
+                </div>
+            }
             </div>
         </div>
     }
@@ -1640,6 +1703,12 @@ else
         Nav.NavigateTo("/migrations/export.xlsx", forceLoad: true);
     }
 
+    /// <summary>Filtro con el que se creó la migración; null si no tiene o no se puede leer.</summary>
+    static InventoryFilter? InventoryRules(Migration m)
+    {
+        try { return InventoryFilter.Parse(m.InventoryFilter); } catch { return null; }
+    }
+
     void ExportCsvAsync()
     {
         if (_detail is null) return;
@@ -1897,7 +1966,11 @@ else
     }
 
     // ── Edit migration properties ────────────────────────────────────────────
-    void OpenEditMigration()
+    // Estudios que tiene hoy el inventario de origen: null = sin comprobar.
+    private int?   _emInventory;
+    private bool   _emInventoryError;
+
+    async Task OpenEditMigration()
     {
         if (_detail is null) return;
         _delStep = 0; _delMsg = ""; _editMigError = "";
@@ -1909,6 +1982,17 @@ else
         _emPriority   = _detail.ModalityPriority ?? "";
         _emOldestFirst = _detail.OldestFirst;
         _editingMig   = true;
+
+        // El CSV de excluidos sale del inventario del descubrimiento, que puede haberse borrado.
+        _emInventory = null; _emInventoryError = false;
+        var mig = _detail;
+        if (!string.IsNullOrEmpty(mig.InventoryFilter) && mig.PopulateSourceJobId is int jobId)
+        {
+            int? n = null;
+            try { n = await DiscoveredRepo.CountAsync(new DiscoveredStudyFilter { DiscoveryJobId = jobId }); }
+            catch (Exception ex) { Logger.LogWarning(ex, "No se pudo contar el inventario del job {Job}", jobId); }
+            if (_detail?.Id == mig.Id) { _emInventory = n; _emInventoryError = n is null; }
+        }
     }
 
     async Task SaveEditMigrationAsync()

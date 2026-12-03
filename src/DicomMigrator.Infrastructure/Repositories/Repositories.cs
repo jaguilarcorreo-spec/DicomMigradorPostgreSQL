@@ -827,6 +827,7 @@ FROM ""AuditLogs"" a WHERE a.""MigrationId"" = @mig", M()).SingleAsync(ct);
             if (!string.IsNullOrWhiteSpace(filter.StudyDateFrom))   q = q.Where(s => string.Compare(s.StudyDate, filter.StudyDateFrom) >= 0);
             if (!string.IsNullOrWhiteSpace(filter.StudyDateTo))     q = q.Where(s => string.Compare(s.StudyDate, filter.StudyDateTo) <= 0);
             if (!string.IsNullOrWhiteSpace(filter.Modality))        q = q.Where(s => s.ModalitiesInStudy!.Contains(filter.Modality));
+            if (filter.Rules is not null)                           q = q.Where(InventoryFilterQuery.Admits(filter.Rules));
             return q;
         }
 
