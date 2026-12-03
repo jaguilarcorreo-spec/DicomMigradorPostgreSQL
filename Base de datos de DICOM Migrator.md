@@ -4,7 +4,7 @@ MOVE · DICOM Migrator 1.9.9 · PostgreSQL 16+ · EF Core 9
 
 Esquema físico, índices, ciclo de vida de los estados y flujo de datos entre tablas. El esquema sale del snapshot de migraciones EF (28 migraciones, la última `FiltroInventario`) y lo he contrastado con la base local. Los estados y flujos salen del código de los servicios y repositorios.
 
-**18** tablas **11** claves foráneas **9** relaciones sin clave foránea **24** índices · 5 únicos · 3 parciales **5** tablas de una sola fila
+**18** tablas **11** claves foráneas **9** relaciones sin clave foránea **22** índices · 6 únicos · 3 parciales **5** tablas de una sola fila
 
 [1 · Esquema físico](#er) [2 · Índices](#indices) [3 · Estados](#estados) [4 · Flujo de datos](#flujo)
 
@@ -12,7 +12,7 @@ Esquema físico, índices, ciclo de vida de los estados y flujo de datos entre t
 
 AppDbContextModelSnapshot
 
-Las 16 tablas con todas sus columnas y tipos de PostgreSQL, en tres bloques. Las tablas de otro bloque aparecen reducidas a las columnas que intervienen en la relación.
+Las 18 tablas con todas sus columnas y tipos de PostgreSQL, en tres bloques. Las tablas de otro bloque aparecen reducidas a las columnas que intervienen en la relación.
 
 ── clave foránea real, con su acción al borrar ┄┄ relación solo en el código, sin clave foránea PK · FK · UK clave primaria, foránea, o parte de un índice único null admite nulos
 
@@ -460,7 +460,7 @@ stateDiagram-v2
 
 - **Adquisición atómica:** un solo `UPDATE … WHERE Id = (SELECT … ORDER BY … LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *` pasa el estudio a `Queued` (o a `VerificationPending` en la verificación) y lo bloquea. Cada worker obtiene uno distinto sin esperar a los demás. Orden de la cola de migración: `ModalityRank`, `RetryCount`, `StudyDate` (según «más antiguos primero») e `Id`.
 - **Rescate tras una caída:** `MarkMigratingAsync` conserva `LockedByWorker` y `LockDate`, y un latido renueva `LockDate` cada minuto mientras dura el C-MOVE. Un estudio en `Migrating` sin latido durante 15 minutos vuelve a `Pending`. Además, al iniciar o reanudar la migración, `ReleaseOrphanMigrationLocksAsync` devuelve a `Pending` todos los `Queued` y `Migrating`, tras esperar hasta 60 s a que terminen los workers de la ejecución anterior. Ninguno de los dos rescates consume reintentos.
-- **Workers con el mismo nombre:** los nombres (`WORKER-1`…) se repiten entre migraciones, así que la liberación de bloqueos al terminar un worker filtra también por migración.
+- **Nombres de los workers:** llevan el número de ejecución (`WORKER-3.12`), así que un worker de una ejecución anterior no libera ni pisa los estudios de la nueva. La liberación de bloqueos al terminar un worker filtra además por migración.
 - **Acciones manuales:** «Cancelar» lleva `Pending` o `RetryPending` sin bloqueo a `Cancelled`; «Reiniciar» devuelve `Failed`, `Cancelled`, `Verified` o `Migrated` a `Pending`, con `RetryCount`, `VerifyRetryCount`, error y resultado de verificación a cero; «Reintentar» lleva `Failed` a `RetryPending`. Cada una comprueba el estado en el mismo `UPDATE`: si un worker acaba de tomar el estudio, no hace nada.
 - **Transiciones condicionadas:** `Queued → Migrating` solo si el estudio sigue bloqueado por ese worker; el cierre del C-MOVE (`Migrated`, `RetryPending` o `Failed`) solo si sigue en `Migrating` con su bloqueo; y el resultado de una verificación solo si sigue en `VerificationPending`. Así ningún proceso pisa un estado que ha cambiado entretanto.
 - **Contadores:** `RetryCount` y `VerifyRetryCount` cuentan los intentos fallidos, incluido el último. `MaxRetries` es el número de intentos en total, igual en la migración y en la verificación: con 3, el tercer fallo deja el estudio en `Failed` o `VerifyFailed` con el contador a 3 (antes la verificación hacía un cuarto intento y `Failed` se quedaba en 2). `RetryCount` sube al pasar a `RetryPending` o a `Failed`; un rechazo del destino idéntico al del intento anterior (mismo estado, contadores e instancias rechazadas) pasa directamente a `Failed`, sin agotar los intentos; «Reintentar fallidos» y «Reintentar» de un estudio lo ponen a 0, así que el estudio vuelve a tener todos sus intentos. Un C-MOVE «sin instancias» durante un episodio del origen (6 estudios distintos sin ninguna instancia en los últimos 10 C-MOVE) no lo sube: el estudio pasa a `RetryPending` con el mismo `RetryCount`, así que se vuelve a tomar al final de la cola y no en bucle. `VerifyRetryCount` sube en cada verificación fallida y «Reintentar verificación» lo pone a 0.
@@ -623,7 +623,7 @@ flowchart LR
   tDI -. lee .-> pPop
   pPop --> tMS[(MigrationStudies)]
   pPop --> tMI[(MigrationInstances)]
-  pDsv([Descubrimiento directoC-FIND · QIDO · CSV]) --> tMS
+  pDsv([Descubrimiento directo<br/>C-FIND · QIDO · CSV]) --> tMS
   pWrk([MigrationWorker]) --> tMS
   pVer([VerificationService]) --> tMS
   tMI -. lee .-> pVer
@@ -655,4 +655,4 @@ La auditoría no se escribe en el momento: va a un búfer en memoria que se vuel
 
 El mantenimiento actúa sobre las siete tablas de más movimiento (`MigrationStudies`, `MigrationInstances`, `DiscoveredStudies`, `DiscoveredInstances`, `DiscoveryPartitions`, `DiscoveryRequests` y `AuditLogs`). El diagrama solo dibuja las flechas principales.
 
-Esquema: Infrastructure/Migrations/AppDbContextModelSnapshot.cs, contrastado con la base local (pg_constraint, pg_indexes, pg_stat_user_tables). Estados y flujos: repositorios y servicios de Infrastructure y páginas de Web, leídos del directorio de trabajo del proyecto (commit 1a1a0b4, 29 oct 2026).
+Esquema: Infrastructure/Migrations/AppDbContextModelSnapshot.cs, contrastado con la base local (pg_constraint, pg_indexes, pg_stat_user_tables). Estados y flujos: repositorios y servicios de Infrastructure y páginas de Web, leídos del directorio de trabajo del proyecto (commit 73b8d68, 3 dic 2026).
