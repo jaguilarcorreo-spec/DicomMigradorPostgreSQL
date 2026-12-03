@@ -6,14 +6,14 @@
 
 <div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:10px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+        <label style="display:flex;align-items:center;gap:8px;font-size:var(--fs-base);cursor:pointer">
             <input type="checkbox" checked="@Enabled" @onchange="ToggleAsync" />
             <strong>Filtrar estudios</strong>
-            <span style="font-size:11px;color:var(--text-dim)">Sin marcar, entra todo el inventario.</span>
+            <span style="font-size:var(--fs-sm);color:var(--text-dim)">Sin marcar, entra todo el inventario.</span>
         </label>
         @if (Enabled && _f.Rules.Count(r => r.Action == InventoryFilter.Include) > 1)
         {
-            <label style="font-size:11px;color:var(--text-dim);display:flex;align-items:center;gap:6px">
+            <label style="font-size:var(--fs-sm);color:var(--text-dim);display:flex;align-items:center;gap:6px">
                 Con varias reglas «Incluir», cumplir
                 <select class="form-input" style="width:auto" value="@(_f.MatchAll ? "all" : "any")"
                         @onchange="@(e => { _f.MatchAll = e.Value?.ToString() == "all"; Touch(); })">
@@ -30,7 +30,7 @@
         {
             var r = _f.Rules[i];
             var n = i;
-            <div @key="r" style="display:grid;grid-template-columns:100px minmax(120px,1.2fr) minmax(110px,1fr) minmax(120px,2fr) 80px 34px;gap:6px;align-items:center">
+            <div @key="r" style="display:grid;grid-template-columns:110px minmax(120px,1.2fr) minmax(110px,1fr) minmax(120px,2fr) 80px 42px;gap:6px;align-items:center">
                 <select class="form-input" aria-label="Acción" value="@r.Action"
                         @onchange="@(e => { r.Action = e.Value?.ToString() ?? ""; Touch(); })">
                     <option value="@InventoryFilter.Exclude">Excluir</option>
@@ -61,10 +61,10 @@
             <button type="button" class="btn btn-ghost btn-sm" disabled="@(_f.Rules.Count >= InventoryFilter.MaxRules)" @onclick="Add">+ Añadir regla</button>
             <button type="button" class="btn btn-primary btn-sm" disabled="@(_busy || Disabled)" @onclick="CalculateAsync">@(_busy ? "Calculando…" : "Calcular")</button>
             @if (_busy) { <button type="button" class="btn btn-ghost btn-sm" @onclick="@(() => _cts?.Cancel())">Cancelar cálculo</button> }
-            @if (!_busy && Preview is null && _error == "") { <span style="font-size:11px;color:var(--text-dim)">Pulsa «Calcular» para ver qué entra antes de crear la migración.</span> }
+            @if (!_busy && Preview is null && _error == "") { <span style="font-size:var(--fs-sm);color:var(--text-dim)">Pulsa «Calcular» para ver qué entra antes de crear la migración.</span> }
         </div>
-        @if (_error != "") { <div role="alert" style="color:var(--red);font-size:12px">@_error</div> }
-        <div style="font-size:11px;color:var(--text-dim)">
+        @if (_error != "") { <div role="alert" style="color:var(--red);font-size:var(--fs-md)">@_error</div> }
+        <div style="font-size:var(--fs-sm);color:var(--text-dim)">
             «Excluir» manda siempre. Varios valores, separados por comas. No distingue mayúsculas. Un campo vacío solo coincide con «está vacío»:
             si usas «Incluir», los estudios con ese campo vacío quedan fuera.
         </div>
@@ -72,10 +72,10 @@
         @if (Preview is { } p)
         {
             <div class="stats-row">
-                <div class="stat-card"><div class="stat-label">Inventario</div><div class="stat-value" style="font-size:20px">@p.Total.ToString("N0")</div></div>
-                <div class="stat-card"><div class="stat-label">Entran</div><div class="stat-value" style="font-size:20px;color:var(--green)">@p.Included.ToString("N0")</div></div>
-                <div class="stat-card"><div class="stat-label">Quedan fuera</div><div class="stat-value" style="font-size:20px;color:var(--red)">@p.Excluded.ToString("N0")</div></div>
-                <div class="stat-card"><div class="stat-label">Imágenes que entran</div><div class="stat-value" style="font-size:20px">@p.IncludedInstances.ToString("N0")</div></div>
+                <div class="stat-card"><div class="stat-label">Inventario</div><div class="stat-value" style="font-size:var(--fs-4xl)">@p.Total.ToString("N0")</div></div>
+                <div class="stat-card"><div class="stat-label">Entran</div><div class="stat-value" style="font-size:var(--fs-4xl);color:var(--green)">@p.Included.ToString("N0")</div></div>
+                <div class="stat-card"><div class="stat-label">Quedan fuera</div><div class="stat-value" style="font-size:var(--fs-4xl);color:var(--red)">@p.Excluded.ToString("N0")</div></div>
+                <div class="stat-card"><div class="stat-label">Imágenes que entran</div><div class="stat-value" style="font-size:var(--fs-4xl)">@p.IncludedInstances.ToString("N0")</div></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="button" class="btn btn-sm @(_showOut ? "btn-ghost" : "btn-primary")" @onclick="@(() => _showOut = false)">Entran</button>
@@ -101,7 +101,7 @@
                     </tbody>
                 </table>
             </div>
-            <div style="font-size:11px;color:var(--text-dim)">
+            <div style="font-size:var(--fs-sm);color:var(--text-dim)">
                 Muestra de @((_showOut ? p.SampleOut.Count : p.SampleIn.Count).ToString("N0")) de @((_showOut ? p.Excluded : p.Included).ToString("N0")).
             </div>
         }

@@ -72,11 +72,11 @@ else if (_detail is not null)
     <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;
                 background:var(--card);border:1px solid var(--border);border-radius:8px;
                 margin-bottom:14px;flex-wrap:wrap">
-        <span style="font-size:11px;color:var(--accent);margin-right:4px">DESCUBRIR</span>
+        <span style="font-size:var(--fs-sm);color:var(--accent);margin-right:4px">DESCUBRIR</span>
         @if (_detail.DiscoveryType == "CSV")
         {
             @* CSV jobs complete immediately on import — no workers to start *@
-            <span style="font-size:12px;color:var(--text-muted);font-style:italic">
+            <span style="font-size:var(--fs-md);color:var(--text-muted);font-style:italic">
                 Job CSV — inventario importado. Usa "Crear migración desde este inventario".
             </span>
         }
@@ -105,13 +105,13 @@ else if (_detail is not null)
         {
             <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
                 <span style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span>
-                <span style="font-size:12px;color:var(--green)">En ejecución</span>
+                <span style="font-size:var(--fs-md);color:var(--green)">En ejecución</span>
             </div>
         }
         else
         {
             @* Estado de DESCUBRIR en su propio tono (azul), para distinguirlo del de ENUMERAR *@
-            <span style="margin-left:auto;font-size:11px;font-weight:600;color:var(--accent)">@StatusText.Es(_detail.Status)</span>
+            <span style="margin-left:auto;font-size:var(--fs-sm);font-weight:600;color:var(--accent)">@StatusText.Es(_detail.Status)</span>
         }
     </div>
     </AuthorizeView>
@@ -121,11 +121,11 @@ else if (_detail is not null)
         <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;
                     background:var(--card);border:1px solid var(--border);border-radius:8px;
                     margin-bottom:14px;flex-wrap:wrap">
-            <span style="font-size:11px;color:#a78bfa;margin-right:4px">ENUMERAR</span>
+            <span style="font-size:var(--fs-sm);color:#a78bfa;margin-right:4px">ENUMERAR</span>
 
             @if (_stats.StudiesDiscovered == 0)
             {
-                <span style="font-size:12px;color:var(--text-muted);font-style:italic">
+                <span style="font-size:var(--fs-md);color:var(--text-muted);font-style:italic">
                     Aún no hay estudios que enumerar. Ejecuta primero el descubrimiento.
                 </span>
             }
@@ -154,13 +154,13 @@ else if (_detail is not null)
             {
                 <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
                     <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;display:inline-block"></span>
-                    <span style="font-size:12px;color:#a78bfa">Enumerando UIDs</span>
+                    <span style="font-size:var(--fs-md);color:#a78bfa">Enumerando UIDs</span>
                 </div>
             }
             else
             {
                 @* Estado de ENUMERAR en su propio tono (morado), para distinguirlo del de DESCUBRIR *@
-                <span style="margin-left:auto;font-size:11px;font-weight:600;color:#a78bfa">@StatusText.Es(_detail.CaptureStatus)</span>
+                <span style="margin-left:auto;font-size:var(--fs-sm);font-weight:600;color:#a78bfa">@StatusText.Es(_detail.CaptureStatus)</span>
             }
         </div>
     </AuthorizeView>
@@ -169,15 +169,15 @@ else if (_detail is not null)
     <div class="card mb2">
         <div class="card-body" style="display:flex;flex-wrap:wrap;gap:28px;padding:14px 18px">
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">PACS origen</div>
-                <div style="font-size:13px;color:var(--text);margin-top:3px">
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">PACS origen</div>
+                <div style="font-size:var(--fs-base);color:var(--text);margin-top:3px">
                     @(_detail.SourcePacs?.Alias ?? "?")
-                    <span class="mono" style="font-size:11px;color:var(--text-dim)">(@(_detail.SourcePacs?.RemoteAet ?? "?"))</span>
+                    <span class="mono" style="font-size:var(--fs-sm);color:var(--text-dim)">(@(_detail.SourcePacs?.RemoteAet ?? "?"))</span>
                 </div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Rango de fechas</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Rango de fechas</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">
                     @if (_detail.DiscoveryType == "CSV")
                     {
                         // For CSV jobs show the actual study date range from the inventory
@@ -191,16 +191,16 @@ else if (_detail is not null)
                 </div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Método</div>
-                <div style="font-size:13px;color:var(--text);margin-top:3px">@_detail.QueryMethod</div>
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Método</div>
+                <div style="font-size:var(--fs-base);color:var(--text);margin-top:3px">@_detail.QueryMethod</div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Límite resultados</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">@_detail.PacsResultLimit</div>
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Límite resultados</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">@_detail.PacsResultLimit</div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Workers</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">@_detail.WorkerThreads</div>
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Workers</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">@_detail.WorkerThreads</div>
             </div>
         </div>
     </div>
@@ -210,7 +210,7 @@ else if (_detail is not null)
     {
         <div class="card mb2" style="border-color:rgba(245,158,11,0.4)">
             <div class="card-body" style="padding:16px 18px">
-                <div style="font-size:13px;color:var(--text);margin-bottom:12px">
+                <div style="font-size:var(--fs-base);color:var(--text);margin-bottom:12px">
                     🧹 ¿Limpiar el job <strong>@_detail.Name</strong>? Se restablecerán todas las particiones al estado inicial
                     (Pendiente), se pondrán sus contadores a cero y se eliminarán los estudios descubiertos y el registro de peticiones.
                     <strong>La configuración se mantiene</strong> y el job quedará como si nunca se hubiera iniciado.
@@ -231,7 +231,7 @@ else if (_detail is not null)
             <div class="card-body" style="padding:16px 18px">
                 @if (_deleteStep == 1)
                 {
-                    <div style="font-size:13px;color:var(--text);margin-bottom:12px">
+                    <div style="font-size:var(--fs-base);color:var(--text);margin-bottom:12px">
                         ¿Eliminar el job <strong>@_detail.Name</strong>? Se borrará toda su información:
                         particiones, peticiones registradas y los estudios descubiertos por este job.
                     </div>
@@ -243,7 +243,7 @@ else if (_detail is not null)
                 }
                 else
                 {
-                    <div style="font-size:13px;color:var(--red);margin-bottom:12px;font-weight:600">
+                    <div style="font-size:var(--fs-base);color:var(--red);margin-bottom:12px;font-weight:600">
                         ⚠ Confirmación final: esta acción es irreversible. ¿Eliminar definitivamente el job y todos sus datos?
                     </div>
                     <div style="display:flex;gap:8px">
@@ -308,7 +308,7 @@ else if (_detail is not null)
                 </div>
                 @if (DatesChanged())
                 {
-                    <div style="padding:8px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:7px;font-size:11px;color:var(--yellow)">
+                    <div style="padding:8px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:7px;font-size:var(--fs-sm);color:var(--yellow)">
                         ⚠ Has cambiado el rango de fechas. Las particiones existentes no se regeneran automáticamente;
                         deberás reiniciar el descubrimiento para aplicar el nuevo rango.
                     </div>
@@ -339,19 +339,19 @@ else if (_detail is not null)
             <div class="card-body" style="padding:14px 16px">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                     <div style="display:flex;align-items:center;gap:10px">
-                        <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Progreso</span>
+                        <span style="font-size:var(--fs-sm);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Progreso</span>
                         @if (_stats.ElapsedSeconds > 0)
                         {
-                            <span style="font-size:10px;color:var(--text-dim)">⏱ @FormatElapsed(_stats.ElapsedSeconds)</span>
+                            <span style="font-size:var(--fs-xs);color:var(--text-dim)">⏱ @FormatElapsed(_stats.ElapsedSeconds)</span>
                         }
                         @if (_stats.EstimatedRemainingSeconds.HasValue)
                         {
-                            <span style="font-size:10px;color:var(--text-muted)">· ~@FormatElapsed(_stats.EstimatedRemainingSeconds.Value) restante</span>
+                            <span style="font-size:var(--fs-xs);color:var(--text-muted)">· ~@FormatElapsed(_stats.EstimatedRemainingSeconds.Value) restante</span>
                         }
                     </div>
                     <div style="display:flex;align-items:center;gap:8px">
-                        <span style="font-size:10px;color:var(--text-dim)">@_stats.ProcessedPartitions / @_stats.TotalPartitions</span>
-                        <span class="mono" style="color:var(--accent);font-size:14px;font-weight:700;min-width:48px;text-align:right">
+                        <span style="font-size:var(--fs-xs);color:var(--text-dim)">@_stats.ProcessedPartitions / @_stats.TotalPartitions</span>
+                        <span class="mono" style="color:var(--accent);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
                             @_stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                         </span>
                     </div>
@@ -359,7 +359,7 @@ else if (_detail is not null)
                 <div class="progress-track" style="height:8px">
                     <div class="progress-fill" style="width:@(_stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--accent)"></div>
                 </div>
-                <div style="display:flex;gap:16px;margin-top:10px;font-size:11px;color:var(--text-dim)">
+                <div style="display:flex;gap:16px;margin-top:10px;font-size:var(--fs-sm);color:var(--text-dim)">
                     <span>Peticiones: <strong style="color:var(--text)">@_stats.TotalRequests</strong></span>
                     <span>OK: <strong style="color:var(--green)">@_stats.OkRequests</strong></span>
                     <span title="Peticiones C-FIND/QIDO que recibieron error del PACS">Peticiones fallidas: <strong style="color:var(--red)">@_stats.FailedRequests</strong></span>
@@ -382,16 +382,16 @@ else if (_detail is not null)
             <div class="card-body" style="padding:14px 16px">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                     <div style="display:flex;align-items:center;gap:10px">
-                        <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Enumeración</span>
+                        <span style="font-size:var(--fs-sm);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Enumeración</span>
                         @if (CaptureElapsedSeconds() > 0)
                         {
-                            <span style="font-size:10px;color:var(--text-dim)">⏱ @FormatElapsed(CaptureElapsedSeconds())</span>
+                            <span style="font-size:var(--fs-xs);color:var(--text-dim)">⏱ @FormatElapsed(CaptureElapsedSeconds())</span>
                         }
-                        <span style="font-size:10px;color:var(--text-muted)">· @_capturedInstances instancias</span>
+                        <span style="font-size:var(--fs-xs);color:var(--text-muted)">· @_capturedInstances instancias</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px">
-                        <span style="font-size:10px;color:var(--text-dim)">@_capturedStudies / @_stats.StudiesDiscovered</span>
-                        <span class="mono" style="color:var(--purple);font-size:14px;font-weight:700;min-width:48px;text-align:right">
+                        <span style="font-size:var(--fs-xs);color:var(--text-dim)">@_capturedStudies / @_stats.StudiesDiscovered</span>
+                        <span class="mono" style="color:var(--purple);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
                             @EnumerationPercent().ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                         </span>
                     </div>
@@ -407,8 +407,8 @@ else if (_detail is not null)
         @* Idle + hay UIDs → no son progreso de una enumeración de este job. *@
         <div class="card mb2">
             <div class="card-body" style="padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Enumeración</span>
-                <span style="font-size:12px;color:var(--text-dim)">
+                <span style="font-size:var(--fs-sm);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Enumeración</span>
+                <span style="font-size:var(--fs-md);color:var(--text-dim)">
                     No consta ninguna enumeración en este job, pero su inventario tiene
                     <strong style="color:var(--purple)">@_capturedInstances.ToString("N0")</strong>
                     UIDs de instancia guardados de antes. Pulsa <strong>Enumerar</strong> para capturarlos de nuevo desde el origen.
@@ -423,7 +423,7 @@ else if (_detail is not null)
         <div class="card mb2">
             <div class="card-header"><span class="card-title">Inventario descubierto</span></div>
             <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
-                <div style="font-size:12px;color:var(--text-dim)">
+                <div style="font-size:var(--fs-md);color:var(--text-dim)">
                     Estudios descubiertos por este job almacenados en el inventario.
                     Puedes exportarlos o crear una migración que los use como origen sin volver a consultar el PACS.
                 </div>
@@ -462,7 +462,7 @@ else if (_detail is not null)
                                                EnabledChanged="@(v => { _filterOn = v; _migError = ""; })" Changed="@(() => _migError = "")" />
                         @if (_capturedInstances > 0)
                         {
-                            <div style="font-size:11px;color:#a78bfa">
+                            <div style="font-size:var(--fs-sm);color:#a78bfa">
                                 @if (_filterOn)
                                 {
                                     <text>✓ Verificación Nivel 2 automática: se copiarán los UIDs de origen ya enumerados de los estudios que entren.</text>
@@ -473,7 +473,7 @@ else if (_detail is not null)
                                 }
                             </div>
                         }
-                        @if (!string.IsNullOrEmpty(_migError)) { <div style="color:var(--red);font-size:11px">@_migError</div> }
+                        @if (!string.IsNullOrEmpty(_migError)) { <div style="color:var(--red);font-size:var(--fs-sm)">@_migError</div> }
                         <div style="display:flex;gap:8px">
                             <button class="btn btn-ghost btn-sm" @onclick="@(() => _showCreateMigration = false)">Cancelar</button>
                             <button class="btn btn-primary btn-sm" @onclick="CreateMigrationFromInventoryAsync" disabled="@_busy">
@@ -492,7 +492,7 @@ else if (_detail is not null)
             <span class="card-title">Particiones (@_partTotal.ToString("N0"))</span>
             @if (_partTotalPages > 1)
             {
-                <span style="font-size:11px;color:var(--text-dim)">
+                <span style="font-size:var(--fs-sm);color:var(--text-dim)">
                     Mostrando @(((_partPage - 1) * PartPageSize) + 1)–@Math.Min(_partPage * PartPageSize, _partTotal) de @_partTotal.ToString("N0")
                 </span>
             }
@@ -533,11 +533,11 @@ else if (_detail is not null)
                 <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToPartPage(1))" disabled="@FirstPageDisabled()" title="Primera">⏮</button>
                 <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToPartPage(_partPage - 1))" disabled="@FirstPageDisabled()" title="Anterior">← Ant</button>
 
-                <span style="font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:6px">
+                <span style="font-size:var(--fs-md);color:var(--text-dim);display:flex;align-items:center;gap:6px">
                     Página
                     <input type="number" min="1" max="@_partTotalPages" value="@_partPage"
                            @onchange="GoToPartPageInput"
-                           style="width:64px;text-align:center;padding:4px 6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font-mono);font-size:12px" />
+                           style="width:78px;text-align:center;padding:4px 6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font-mono);font-size:var(--fs-md)" />
                     de @_partTotalPages.ToString("N0")
                 </span>
 
@@ -558,8 +558,8 @@ else if (_showForm)
     @if (!string.IsNullOrEmpty(_error)) { <div class="alert-error">⚠ @_error</div> }
 
     @* overflow:visible → el popup del selector de fechas no queda recortado por la tarjeta *@
-    <div class="card" style="overflow:visible">
-        <div class="card-body" style="display:flex;flex-direction:column;gap:14px;max-width:760px;overflow:visible">
+    <div class="card disc-form" style="overflow:visible">
+        <div class="card-body" style="display:flex;flex-direction:column;gap:14px;overflow:visible">
             <div class="form-group">
                 <label class="form-label">Nombre *</label>
                 <input class="form-input" @bind="_fName" placeholder="Descubrimiento histórico 2024" />
@@ -604,18 +604,20 @@ else if (_showForm)
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label class="form-label">Límite resultados del PACS</label>
-                        <input class="form-input mono" type="number" @bind="_fLimit" />
-                        <div class="form-hint">Si una partición devuelve ≥ este valor, se subdivide automáticamente. Debe ser igual o menor que el máximo de resultados que devuelve el PACS por consulta (GE: 500); si es mayor, el PACS corta antes y no se detecta. Si al terminar se ve que el PACS corta en un número menor, el límite se ajusta solo y se vuelve a consultar.</div>
-                    </div>
-                    <div class="form-group">
                         <label class="form-label">Workers concurrentes</label>
                         <input class="form-input mono" type="number" @bind="_fThreads" />
                     </div>
                 </div>
+                <div class="form-group">
+                    <label class="form-label">Límite resultados del PACS</label>
+                    <div class="form-row">
+                        <input class="form-input mono" type="number" @bind="_fLimit" />
+                    </div>
+                    <div class="form-hint">Si una partición devuelve ≥ este valor, se subdivide automáticamente. Debe ser igual o menor que el máximo de resultados que devuelve el PACS por consulta (GE: 500); si es mayor, el PACS corta antes y no se detecta. Si al terminar se ve que el PACS corta en un número menor, el límite se ajusta solo y se vuelve a consultar.</div>
+                </div>
                 @if (ShowDaysPreview())
                 {
-                    <div style="padding:10px 14px;background:rgba(0,180,216,0.06);border:1px solid rgba(0,180,216,0.2);border-radius:7px;font-size:12px;color:var(--text-dim)">
+                    <div style="padding:10px 14px;background:rgba(0,180,216,0.06);border:1px solid rgba(0,180,216,0.2);border-radius:7px;font-size:var(--fs-md);color:var(--text-dim)">
                         Se generarán <strong style="color:var(--accent)">@DaysCount()</strong> particiones diarias
                         (@_fStart.ToString("yyyy-MM-dd") → @_fEnd.ToString("yyyy-MM-dd")).
                     </div>
@@ -629,7 +631,7 @@ else if (_showForm)
                     <label class="form-label">Fichero CSV *</label>
                     <InputFile OnChange="@(e => { _csvFile = e.File; _csvError = ""; })"
                                accept=".csv,.txt"
-                               style="display:block;padding:8px 0;color:var(--text-dim);font-size:12px" />
+                               style="display:block;padding:8px 0;color:var(--text-dim);font-size:var(--fs-md)" />
                     @if (_csvFile is not null)
                     {
                         <div class="form-hint" style="color:var(--green)">
@@ -705,7 +707,7 @@ else
                                 <span class="tag mono">@j.QueryMethod</span>
                                 <span class="tag">@j.DiscoveryType</span>
                             </div>
-                            <div style="font-size:11px;color:var(--text-dim);margin-top:4px">
+                            <div style="font-size:var(--fs-sm);color:var(--text-dim);margin-top:4px">
                                 Origen: @(j.SourcePacs?.Alias ?? "?")
                                 @if (j.StartDate.HasValue)
                                 {
@@ -739,19 +741,19 @@ else
                                 })
                                 {
                                     <div style="text-align:center">
-                                        <div style="font-size:10px;color:var(--text-muted)">@c.Label</div>
-                                        <div class="mono" style="font-size:15px;font-weight:700;color:@c.Color">@c.Value</div>
+                                        <div style="font-size:var(--fs-xs);color:var(--text-muted)">@c.Label</div>
+                                        <div class="mono" style="font-size:var(--fs-xl);font-weight:700;color:@c.Color">@c.Value</div>
                                     </div>
                                 }
                             </div>
                             <div style="display:flex;flex-direction:column;gap:6px">
                                 @* ── Barra de DESCUBRIR (azul, % de particiones procesadas) ── *@
                                 <div style="display:flex;align-items:center;gap:8px">
-                                    <span style="font-size:10px;color:var(--text-muted);min-width:82px;text-transform:uppercase;letter-spacing:0.06em">Descubrir</span>
+                                    <span style="font-size:var(--fs-xs);color:var(--text-muted);min-width:92px;text-transform:uppercase;letter-spacing:0.06em">Descubrir</span>
                                     <div class="progress-track" style="flex:1">
                                         <div class="progress-fill" style="width:@(jc.Stats.ProgressPercent.ToString("F1", ci))%;background:var(--accent)"></div>
                                     </div>
-                                    <span class="mono" style="color:var(--accent);font-size:12px;min-width:46px;text-align:right">@(jc.Stats.ProgressPercent.ToString("F1", ci))%</span>
+                                    <span class="mono" style="color:var(--accent);font-size:var(--fs-md);min-width:56px;text-align:right">@(jc.Stats.ProgressPercent.ToString("F1", ci))%</span>
                                 </div>
                                 @* ── Barra de ENUMERAR (morado). Solo es progreso real si la
                                    enumeración se ha iniciado para este job; si está en Idle no hubo
@@ -761,18 +763,18 @@ else
                                 @if (enumStarted)
                                 {
                                     <div style="display:flex;align-items:center;gap:8px">
-                                        <span style="font-size:10px;color:var(--text-muted);min-width:82px;text-transform:uppercase;letter-spacing:0.06em">Enumerar</span>
+                                        <span style="font-size:var(--fs-xs);color:var(--text-muted);min-width:92px;text-transform:uppercase;letter-spacing:0.06em">Enumerar</span>
                                         <div class="progress-track" style="flex:1">
                                             <div class="progress-fill" style="width:@(enumPct.ToString("F1", ci))%;background:#a78bfa"></div>
                                         </div>
-                                        <span class="mono" style="color:#a78bfa;font-size:12px;min-width:46px;text-align:right">@(uidsPending ? "…" : enumPct.ToString("F1", ci) + "%")</span>
+                                        <span class="mono" style="color:#a78bfa;font-size:var(--fs-md);min-width:56px;text-align:right">@(uidsPending ? "…" : enumPct.ToString("F1", ci) + "%")</span>
                                     </div>
                                 }
                                 else if (jc.CapturedInstances is > 0)
                                 {
                                     <div style="display:flex;align-items:center;gap:8px">
-                                        <span style="font-size:10px;color:var(--text-muted);min-width:82px;text-transform:uppercase;letter-spacing:0.06em">Enumerar</span>
-                                        <span style="font-size:10px;color:var(--text-dim)">Sin enumerar · @jc.CapturedInstances.Value.ToString("N0") UIDs en inventario (previo)</span>
+                                        <span style="font-size:var(--fs-xs);color:var(--text-muted);min-width:92px;text-transform:uppercase;letter-spacing:0.06em">Enumerar</span>
+                                        <span style="font-size:var(--fs-xs);color:var(--text-dim)">Sin enumerar · @jc.CapturedInstances.Value.ToString("N0") UIDs en inventario (previo)</span>
                                     </div>
                                 }
                             </div>

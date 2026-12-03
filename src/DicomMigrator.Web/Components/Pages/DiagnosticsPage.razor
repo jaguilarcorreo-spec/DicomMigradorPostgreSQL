@@ -29,12 +29,12 @@
    conocer es el AE del DESTINO (DCM-4): es lo que pasó con VNAPRE en producción. *@
 <div style="display:flex;gap:12px;padding:14px 18px;background:rgba(245,158,11,0.07);
             border:1px solid rgba(245,158,11,0.3);border-radius:10px;margin-bottom:20px">
-    <div style="font-size:20px;flex-shrink:0">ℹ️</div>
+    <div style="font-size:var(--fs-4xl);flex-shrink:0">ℹ️</div>
     <div>
-        <div style="font-weight:700;color:var(--yellow);font-size:13px;margin-bottom:5px">
+        <div style="font-weight:700;color:var(--yellow);font-size:var(--fs-base);margin-bottom:5px">
             Requisito del C-MOVE: el PACS origen debe conocer el AE destino
         </div>
-        <div style="font-size:12px;color:var(--text-dim);line-height:1.8">
+        <div style="font-size:var(--fs-md);color:var(--text-dim);line-height:1.8">
             En un C-MOVE el migrador pide al PACS origen que envíe el estudio a un AE destino, y el origen
             lo envía directamente. Por eso el PACS origen debe tener dado de alta
             <strong style="color:var(--text)">el AE de destino de cada migración</strong> (AE, IP y puerto del
@@ -59,21 +59,21 @@
         <div class="grid-4">
             <div class="stat-card">
                 <div class="stat-label">AE Title Local</div>
-                <div class="stat-value mono" style="font-size:18px;color:var(--accent)">@_aet</div>
+                <div class="stat-value mono" style="font-size:var(--fs-3xl);color:var(--accent)">@_aet</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">Puerto SCP (C-STORE)</div>
-                <div class="stat-value mono" style="font-size:18px;color:var(--accent)">@_port</div>
+                <div class="stat-value mono" style="font-size:var(--fs-3xl);color:var(--accent)">@_port</div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">IP / Hostname</div>
-                <div class="stat-value mono" style="font-size:16px;color:@(string.IsNullOrWhiteSpace(_hostname) ? "var(--red)" : "var(--text)")">
+                <div class="stat-value mono" style="font-size:var(--fs-2xl);color:@(string.IsNullOrWhiteSpace(_hostname) ? "var(--red)" : "var(--text)")">
                     @(string.IsNullOrWhiteSpace(_hostname) ? "⚠ Sin configurar" : _hostname)
                 </div>
             </div>
             <div class="stat-card">
                 <div class="stat-label">IP detectada</div>
-                <div class="stat-value mono" style="font-size:16px;color:var(--green)">@_detectedIp</div>
+                <div class="stat-value mono" style="font-size:var(--fs-2xl);color:var(--green)">@_detectedIp</div>
                 <div class="stat-sub">dirección del proceso</div>
             </div>
         </div>
@@ -106,30 +106,30 @@
 
         @if (_pacsType == "orthanc")
         {
-            <div style="font-size:12px;color:var(--text-dim);margin-bottom:10px;line-height:1.8">
+            <div style="font-size:var(--fs-md);color:var(--text-dim);margin-bottom:10px;line-height:1.8">
                 Añade este bloque en <code class="tag mono">orthanc.json</code> dentro de la sección
                 <code class="tag mono">DicomModalities</code> y reinicia Orthanc:
             </div>
             <div style="position:relative">
                 <div id="orthanc-config" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;
-                     padding:16px;font-family:var(--font-mono);font-size:12px;color:var(--text-dim);
+                     padding:16px;font-family:var(--font-mono);font-size:var(--fs-md);color:var(--text-dim);
                      line-height:2;overflow-x:auto;white-space:pre">
 <span style="color:#94a3b8">"DicomModalities"</span> : {
   <span style="color:var(--accent)">"@_aet"</span> : [ <span style="color:var(--yellow)">"@_aet"</span>, <span style="color:var(--yellow)">"@EffectiveHost"</span>, <span style="color:var(--green)">@_port</span> ]
 }
                 </div>
                 <button class="btn btn-ghost btn-sm" @onclick="CopyOrthancConfig"
-                        style="position:absolute;top:8px;right:8px;font-size:10px">
+                        style="position:absolute;top:8px;right:8px;font-size:var(--fs-xs)">
                     @(_copied ? "✓ Copiado" : "📋 Copiar")
                 </button>
             </div>
-            <div style="margin-top:10px;font-size:12px;color:var(--text-dim);line-height:1.8">
+            <div style="margin-top:10px;font-size:var(--fs-md);color:var(--text-dim);line-height:1.8">
                 <strong style="color:var(--text)">Reinicio Orthanc:</strong><br/>
                 Linux: <code class="tag mono">sudo systemctl restart orthanc</code><br/>
                 Windows: Reiniciar el servicio "Orthanc" en services.msc<br/>
                 Docker: <code class="tag mono">docker restart &lt;nombre-contenedor&gt;</code>
             </div>
-            <div style="margin-top:10px;font-size:12px;color:var(--text-dim);line-height:1.8">
+            <div style="margin-top:10px;font-size:var(--fs-md);color:var(--text-dim);line-height:1.8">
                 <strong style="color:var(--text)">Verificar en Orthanc:</strong>
                 Abre <code class="tag mono">http://&lt;ip-orthanc&gt;:8042/modalities</code> en el navegador.
                 Debe aparecer <code class="tag mono">@_aet</code> en la lista.
@@ -138,7 +138,7 @@
 
         @if (_pacsType == "dcm4chee")
         {
-            <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.8">
+            <div style="font-size:var(--fs-md);color:var(--text-dim);margin-bottom:12px;line-height:1.8">
                 Accede a la consola DCM4CHEE (<code class="tag mono">http://&lt;ip&gt;:9990</code>) →
                 <em>Configuration → Devices → dcm4chee-arc → Connections → New AE</em>:
             </div>
@@ -167,7 +167,7 @@
 
         @if (_pacsType == "generic")
         {
-            <div style="font-size:12px;color:var(--text-dim);margin-bottom:12px;line-height:1.8">
+            <div style="font-size:var(--fs-md);color:var(--text-dim);margin-bottom:12px;line-height:1.8">
                 En la tabla de Application Entities (AE) del PACS añade:
             </div>
             <table class="data-table">
@@ -193,7 +193,7 @@
                 </tbody>
             </table>
             <div style="margin-top:12px;padding:10px 14px;background:rgba(245,158,11,0.06);
-                        border:1px solid rgba(245,158,11,0.2);border-radius:7px;font-size:11px;color:var(--text-dim)">
+                        border:1px solid rgba(245,158,11,0.2);border-radius:7px;font-size:var(--fs-sm);color:var(--text-dim)">
                 <strong style="color:var(--yellow)">Firewall:</strong>
                 Solo si el destino es este migrador, el puerto <code class="tag mono">@_port/TCP</code> debe estar
                 abierto en este servidor y accesible desde la IP del PACS origen. El migrador solo escucha
@@ -277,13 +277,13 @@
                                 }
                                 else if (check.AetKnown == true)
                                 {
-                                    <span class="echo-ok">✓ <code class="mono" style="font-size:10px">@_aet</code> conocido</span>
+                                    <span class="echo-ok">✓ <code class="mono" style="font-size:var(--fs-xs)">@_aet</code> conocido</span>
                                 }
                                 else if (check.AetKnown == false)
                                 {
                                     <div>
                                         <span class="echo-fail">✕ @_aet no registrado</span>
-                                        <div style="font-size:10px;color:var(--text-muted);margin-top:3px">
+                                        <div style="font-size:var(--fs-xs);color:var(--text-muted);margin-top:3px">
                                             Añade el AET en la configuración del PACS
                                         </div>
                                     </div>
@@ -335,15 +335,15 @@
             };
             <div style="display:flex;align-items:flex-start;gap:12px;padding:10px 18px;
                         border-bottom:1px solid var(--border)">
-                <span style="color:@color;font-size:16px;flex-shrink:0;margin-top:1px;
+                <span style="color:@color;font-size:var(--fs-2xl);flex-shrink:0;margin-top:1px;
                              font-family:var(--font-mono);font-weight:700">@icon</span>
                 <div style="flex:1">
-                    <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px">
+                    <div style="font-size:var(--fs-md);font-weight:600;color:var(--text);margin-bottom:3px">
                         @item.Title
                     </div>
-                    <div style="font-size:11px;color:var(--text-dim);line-height:1.7">@item.Detail</div>
+                    <div style="font-size:var(--fs-sm);color:var(--text-dim);line-height:1.7">@item.Detail</div>
                 </div>
-                <span style="font-size:10px;color:@color;font-family:var(--font-mono);
+                <span style="font-size:var(--fs-xs);color:@color;font-family:var(--font-mono);
                              flex-shrink:0;margin-top:3px">@item.Status</span>
             </div>
         }

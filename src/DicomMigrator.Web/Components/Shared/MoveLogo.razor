@@ -10,16 +10,6 @@
    Size es el cuerpo de letra de la palabra; el resto de medidas sale de él.
    ════════════════════════════════════════════════════════════════════════════ *@
 
-<style>
-    .move-logo    { display: inline-flex; flex-direction: column; }
-    .move-word    { display: inline-flex; align-items: baseline; font-weight: 700; line-height: .9;
-                    letter-spacing: -.03em;
-                    font-family: 'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif; }
-    .move-word svg { height: .49em; width: .57em; margin-left: .05em; }
-    .move-tagline { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500;
-                    line-height: 1.2; white-space: nowrap; }
-</style>
-
 <span class="move-logo" style="gap:@(Px(Size * 0.13))" role="img" aria-label="move · dicom data migrator">
     <span class="move-word" style="font-size:@Px(Size);color:@Color" aria-hidden="true">mov<svg viewBox="0 0 34 29"><rect x="0" y="0" width="22" height="7" rx="3.5" fill="@Accent" opacity="0.4" /><rect x="5" y="11" width="22" height="7" rx="3.5" fill="@Accent" opacity="0.7" /><rect x="10" y="22" width="24" height="7" rx="3.5" fill="@Accent" /></svg></span>
     @if (Tagline)

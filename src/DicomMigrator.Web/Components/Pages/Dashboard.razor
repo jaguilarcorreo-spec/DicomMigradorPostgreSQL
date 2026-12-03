@@ -129,7 +129,7 @@ else
                         {
                             var m = _migrations.FirstOrDefault(x => x.Id == s.MigrationId);
                             <tr>
-                                <td style="font-weight:600;font-size:12px">@m?.Name</td>
+                                <td style="font-weight:600;font-size:var(--fs-md)">@m?.Name</td>
                                 <td class="mono">@Fmt(s.Total)</td>
                                 <td class="mono" style="color:#64748b">@Fmt(s.Pending)</td>
                                 <td class="mono" style="color:var(--accent)">@Fmt(s.Migrating)</td>

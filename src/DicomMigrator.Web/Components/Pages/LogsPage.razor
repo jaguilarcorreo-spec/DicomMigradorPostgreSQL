@@ -44,7 +44,7 @@
 <div class="card mb2">
     <div class="card-header">
         <span class="card-title">Diagnóstico avanzado</span>
-        <span class="card-sub" style="margin-left:8px;font-size:10px;color:var(--text-muted)">
+        <span class="card-sub" style="margin-left:8px;font-size:var(--fs-xs);color:var(--text-muted)">
             categorías tapadas por defecto · cambio en caliente
         </span>
     </div>
@@ -58,8 +58,8 @@
         @foreach (var cat in _categories)
         {
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-                <div style="min-width:210px">
-                    <div style="font-size:12px;font-weight:600">@cat.Title</div>
+                <div style="min-width:460px">
+                    <div style="font-size:var(--fs-md);font-weight:600">@cat.Title</div>
                     <div class="form-hint" style="margin:0">@cat.Hint</div>
                 </div>
                 @foreach (var lvl in LogLevel.AvailableLevels)
@@ -97,7 +97,7 @@
 <div class="card mb2">
     <div class="card-header">
         <span class="card-title">Fichero de log actual</span>
-        <span class="card-sub" style="margin-left:8px;font-size:10px;color:var(--text-muted)">@_logFile</span>
+        <span class="card-sub" style="margin-left:8px;font-size:var(--fs-xs);color:var(--text-muted)">@_logFile</span>
         <div style="margin-left:auto;display:flex;gap:6px">
             <button class="btn btn-ghost btn-sm" @onclick="RefreshFileLog">↺ Actualizar</button>
             @foreach (var f in new[] { "ALL", "INF", "WRN", "ERR" })
@@ -110,7 +110,7 @@
     <div class="log-viewer" style="max-height:300px;margin:12px">
         @if (_fileLines.Count == 0)
         {
-            <div class="text-dim" style="text-align:center;padding:20px;font-size:11px">
+            <div class="text-dim" style="text-align:center;padding:20px;font-size:var(--fs-sm)">
                 @(_logFile == "No encontrado" ? "No hay fichero de log todavía." : "Sin entradas.")
             </div>
         }
@@ -121,7 +121,7 @@
                     : line.Contains("[DBG]") ? "log-DEBUG"
                     : "log-INFO";
             <div class="log-line">
-                <span class="mono @cls" style="font-size:10px;line-height:1.8">@line</span>
+                <span class="mono @cls" style="font-size:var(--fs-xs);line-height:1.8">@line</span>
             </div>
         }
     </div>
@@ -131,11 +131,11 @@
 <div class="card">
     <div class="card-header">
         <span class="card-title">Auditoría de migraciones</span>
-        <span class="card-sub" style="font-size:10px;color:var(--text-muted);margin-left:6px">
+        <span class="card-sub" style="font-size:var(--fs-xs);color:var(--text-muted);margin-left:6px">
             @FilteredAudit.Count de @_auditLogs.Count entradas · máx. 200
         </span>
         <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <select class="form-input" style="width:180px;padding:4px 8px;font-size:11px" @bind="_migFilter">
+            <select class="form-input" style="width:210px;padding:4px 8px;font-size:var(--fs-sm)" @bind="_migFilter">
                 <option value="0">Todas las migraciones</option>
                 @foreach (var m in _migrations)
                 {
@@ -176,7 +176,7 @@
                     @foreach (var l in FilteredAudit)
                     {
                         <tr>
-                            <td class="mono" style="font-size:10px;color:var(--text-muted);white-space:nowrap">
+                            <td class="mono" style="font-size:var(--fs-xs);color:var(--text-muted);white-space:nowrap">
                                 @l.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")
                             </td>
                             <td class="mono small" style="color:var(--accent)">@l.UserOrProcess</td>
@@ -185,14 +185,14 @@
                             <td>
                                 @if (l.Result == "OK")
                                 {
-                                    <span style="color:var(--green);font-size:11px;font-family:var(--font-mono)">✓ OK</span>
+                                    <span style="color:var(--green);font-size:var(--fs-sm);font-family:var(--font-mono)">✓ OK</span>
                                 }
                                 else
                                 {
-                                    <span style="color:var(--red);font-size:11px;font-family:var(--font-mono)">✕ @l.Result</span>
+                                    <span style="color:var(--red);font-size:var(--fs-sm);font-family:var(--font-mono)">✕ @l.Result</span>
                                 }
                             </td>
-                            <td class="mono" style="font-size:9px;color:var(--text-muted);max-width:160px;overflow:hidden;text-overflow:ellipsis">
+                            <td class="mono" style="font-size:var(--fs-2xs);color:var(--text-muted);max-width:160px;overflow:hidden;text-overflow:ellipsis">
                                 @l.StudyInstanceUid
                             </td>
                             <td class="small" style="max-width:300px">@l.TechnicalMessage</td>

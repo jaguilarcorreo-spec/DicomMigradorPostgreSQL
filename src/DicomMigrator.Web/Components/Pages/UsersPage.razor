@@ -39,7 +39,7 @@
                     <input class="form-input mono" @bind="_fUserName" disabled="@(!_creating)" />
                     @if (!_creating)
                     {
-                        <div style="font-size:11px;color:var(--text-muted);margin-top:3px">
+                        <div style="font-size:var(--fs-sm);color:var(--text-muted);margin-top:3px">
                             El nombre de acceso no se puede cambiar: la auditoría histórica lo referencia.
                         </div>
                     }
@@ -59,25 +59,25 @@
                             <option value="@r">@r</option>
                         }
                     </select>
-                    <div style="font-size:11px;color:var(--text-muted);margin-top:3px">@RoleHelp(_fRole)</div>
+                    <div style="font-size:var(--fs-sm);color:var(--text-muted);margin-top:3px">@RoleHelp(_fRole)</div>
                 </div>
                 <div class="form-group">
                     <label class="form-label">@(_creating ? "Contraseña inicial *" : "Nueva contraseña (opcional)")</label>
                     <input class="form-input" type="password" @bind="_fPassword" />
-                    <div style="font-size:11px;color:var(--text-muted);margin-top:3px">
+                    <div style="font-size:var(--fs-sm);color:var(--text-muted);margin-top:3px">
                         Mínimo 8 caracteres. @(_creating ? "" : "Déjalo vacío para no cambiarla.")
                     </div>
                 </div>
             </div>
 
             <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
-                <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px">
+                <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:var(--fs-md)">
                     <input type="checkbox" @bind="_fMustChange" />
                     Debe cambiar la contraseña al entrar
                 </label>
                 @if (!_creating)
                 {
-                    <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12px">
+                    <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:var(--fs-md)">
                         <input type="checkbox" @bind="_fIsActive" />
                         Cuenta activa
                     </label>
@@ -128,7 +128,7 @@
                             @{
                                 var (txt, col) = UserState(u);
                             }
-                            <span style="font-size:11px;color:@col">@txt</span>
+                            <span style="font-size:var(--fs-sm);color:@col">@txt</span>
                         </td>
                         <td class="mono small text-dim">
                             @(u.LastLoginDate?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "—")

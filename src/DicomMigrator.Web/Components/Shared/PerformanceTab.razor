@@ -387,7 +387,7 @@ else
             var row = m.Rows[i]; var idx = i; var y = t + i * rowH;
             <g class="perf-click" @onclick="() => _sel = idx">
                 <rect x="0" y="@F(y)" width="@F(l - 4)" height="@F(rowH)" fill="transparent" />
-                <text x="@F(l - 6)" y="@F(y + rowH - (rowH < 14 ? 2 : 4))" text-anchor="end" class="ax-tick" style="@((rowH < 14 ? "font-size:9px;" : "") + (i == _sel ? "fill:var(--accent)" : ""))">@row.Label</text>
+                <text x="@F(l - 6)" y="@F(y + rowH - (rowH < 14 ? 2 : 4))" text-anchor="end" class="ax-tick" style="@((rowH < 14 ? "font-size:var(--fs-chart-xs);" : "") + (i == _sel ? "fill:var(--accent)" : ""))">@row.Label</text>
                 @for (var h = 0; h < m.AxisHours; h++)
                 {
                     var c = row.Hours[h];

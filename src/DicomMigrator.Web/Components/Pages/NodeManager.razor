@@ -11,6 +11,8 @@
 <ActionErrorToast Message="@GuardError" OnDismiss="ClearGuardError" />
 <PageTitle>Nodos DICOM — Migrator</PageTitle>
 
+<div class="nodes-page">
+
 @* ══════════════════ FORMULARIO ══════════════════ *@
 @if (_showForm)
 {
@@ -30,12 +32,12 @@
         <div style="padding:14px 18px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);
                     border-radius:10px;margin-bottom:16px">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-                <span style="font-size:18px">⚠</span>
+                <span style="font-size:var(--fs-3xl)">⚠</span>
                 <div>
-                    <div style="font-weight:700;color:var(--yellow);font-size:13px">
+                    <div style="font-weight:700;color:var(--yellow);font-size:var(--fs-base)">
                         @_activeMigrations.Count migración(es) activa(s) usan este nodo
                     </div>
-                    <div style="font-size:11px;color:var(--text-dim);margin-top:3px">
+                    <div style="font-size:var(--fs-sm);color:var(--text-dim);margin-top:3px">
                         Los cambios en la configuración del nodo no afectarán a los workers en curso
                         hasta que las migraciones sean pausadas o canceladas y reanudadas.
                         Se recomienda pausarlas antes de guardar.
@@ -49,10 +51,10 @@
                                 background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);
                                 border-radius:7px;padding:8px 14px">
                         <div>
-                            <span style="font-weight:600;font-size:12px;color:var(--text)">@m.Name</span>
+                            <span style="font-weight:600;font-size:var(--fs-md);color:var(--text)">@m.Name</span>
                             <span style="margin-left:8px;background:rgba(245,158,11,0.15);color:var(--yellow);
                                          border:1px solid rgba(245,158,11,0.3);border-radius:3px;
-                                         padding:1px 7px;font-size:10px;font-weight:700;font-family:var(--font-mono)">
+                                         padding:1px 7px;font-size:var(--fs-xs);font-weight:700;font-family:var(--font-mono)">
                                 @StatusText.Es(m.Status)
                             </span>
                         </div>
@@ -67,14 +69,14 @@
                         }
                         else
                         {
-                            <span style="font-size:11px;color:var(--green)">✓ Ya pausada</span>
+                            <span style="font-size:var(--fs-sm);color:var(--green)">✓ Ya pausada</span>
                         }
                     </div>
                 }
             </div>
             @if (_activeMigrations.All(m => m.Status != "Running"))
             {
-                <div style="margin-top:10px;font-size:11px;color:var(--green)">
+                <div style="margin-top:10px;font-size:var(--fs-sm);color:var(--green)">
                     ✓ Todas las migraciones están pausadas. Puedes guardar los cambios con seguridad.
                     Al reanudarlas usarán la nueva configuración del nodo.
                 </div>
@@ -141,7 +143,7 @@
                 </div>
 
                 <div class="form-section">AE Local
-                    <span style="font-size:9px;color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0;margin-left:8px">
+                    <span style="font-size:var(--fs-2xs);color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0;margin-left:8px">
                         — configurable en <a href="/localconfig" style="color:var(--accent)">Config. local SCU</a>
                     </span>
                 </div>
@@ -207,7 +209,7 @@
                 <div style="opacity:@(_hasDicomWeb ? "1" : "0.5");pointer-events:@(_hasDicomWeb ? "auto" : "none");transition:opacity 0.2s">
                 @if (!_hasDicomWeb && !string.IsNullOrWhiteSpace(_webBaseUrl))
                 {
-                    <div style="margin-bottom:10px;padding:8px 12px;background:rgba(100,116,139,0.08);border:1px solid rgba(100,116,139,0.2);border-radius:7px;font-size:11px;color:var(--text-muted)">
+                    <div style="margin-bottom:10px;padding:8px 12px;background:rgba(100,116,139,0.08);border:1px solid rgba(100,116,139,0.2);border-radius:7px;font-size:var(--fs-sm);color:var(--text-muted)">
                         ℹ DICOMweb deshabilitado. La configuración se conserva y se usará cuando se vuelva a habilitar.
                     </div>
                 }
@@ -237,7 +239,7 @@
                     {
                         <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;
                                     padding:10px 14px;margin-top:4px;margin-bottom:8px">
-                            <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;
+                            <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;
                                         letter-spacing:0.08em;margin-bottom:8px">
                                 URLs que se guardarán
                             </div>
@@ -249,9 +251,9 @@
                             })
                             {
                                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
-                                    <span style="font-size:10px;font-weight:700;color:var(--accent);
-                                                 width:56px;flex-shrink:0;font-family:var(--font-mono)">@label</span>
-                                    <span style="font-size:11px;color:var(--text-dim);
+                                    <span style="font-size:var(--fs-xs);font-weight:700;color:var(--accent);
+                                                 width:62px;flex-shrink:0;font-family:var(--font-mono)">@label</span>
+                                    <span style="font-size:var(--fs-sm);color:var(--text-dim);
                                                  font-family:var(--font-mono);word-break:break-all">@url</span>
                                 </div>
                             }
@@ -375,13 +377,13 @@ else
                                 <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
                                     @if (n.HasDicomWeb)
                                     {
-                                        <span style="font-size:9px;font-weight:700;color:var(--green);
+                                        <span style="font-size:var(--fs-2xs);font-weight:700;color:var(--green);
                                                      background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);
                                                      border-radius:3px;padding:1px 5px">● ON</span>
                                     }
                                     else
                                     {
-                                        <span style="font-size:9px;font-weight:700;color:var(--text-muted);
+                                        <span style="font-size:var(--fs-2xs);font-weight:700;color:var(--text-muted);
                                                      background:rgba(100,116,139,0.12);border:1px solid rgba(100,116,139,0.2);
                                                      border-radius:3px;padding:1px 5px">○ OFF</span>
                                     }
@@ -442,6 +444,8 @@ else
         </div>
     }
 }
+
+</div>
 
 @code {
     private List<DicomNode> _nodes = [];

@@ -56,15 +56,15 @@
                     border-radius:8px;margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
                 <span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block"></span>
-                <span style="font-size:12px;color:var(--accent);font-weight:600">Poblando desde el inventario…</span>
-                <span style="margin-left:auto;font-size:12px;color:var(--text-dim)">
+                <span style="font-size:var(--fs-md);color:var(--accent);font-weight:600">Poblando desde el inventario…</span>
+                <span style="margin-left:auto;font-size:var(--fs-md);color:var(--text-dim)">
                     @_detail.PopulateDone.ToString("N0") / @_detail.PopulateTotal.ToString("N0") estudios (@pct%)
                 </span>
             </div>
             <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden">
                 <div style="height:100%;width:@pct%;background:var(--accent);transition:width .4s"></div>
             </div>
-            <div style="font-size:11px;color:var(--text-muted);margin-top:6px">
+            <div style="font-size:var(--fs-sm);color:var(--text-muted);margin-top:6px">
                 Se insertan los estudios y se copian sus UIDs Nivel 2. Puedes esperar aquí; la migración
                 se podrá iniciar cuando termine.
             </div>
@@ -84,7 +84,7 @@
                 background:var(--card);border:1px solid var(--border);border-radius:8px;
                 margin-bottom:14px;flex-wrap:wrap">
 
-        <span style="font-size:11px;color:var(--accent);margin-right:4px">MIGRACIÓN</span>
+        <span style="font-size:var(--fs-sm);color:var(--accent);margin-right:4px">MIGRACIÓN</span>
 
         @* Iniciar: cuando no está corriendo ni pausada (Draft/Ready/Completed/Cancelled/Failed).
            Mientras se puebla desde el inventario, el botón se muestra deshabilitado: aún no hay
@@ -132,33 +132,33 @@
             <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
                 <div style="width:7px;height:7px;border-radius:50%;background:var(--green);
                             animation:pulse 1.5s infinite;box-shadow:0 0 6px var(--green)"></div>
-                <span style="font-size:11px;color:var(--green)">En ejecución</span>
+                <span style="font-size:var(--fs-sm);color:var(--green)">En ejecución</span>
             </div>
         }
         else if (_detail.MigrationAutoPaused)
         {
-            <span style="margin-left:auto;font-size:11px;color:var(--yellow)"
+            <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--yellow)"
                   title="Pausada automáticamente por errores de conexión con el origen. Se reanudará sola cuando vuelva a estar accesible.">
                 ⏸ Auto-pausada · reintentando conexión…
             </span>
         }
         else if (_detail.Status == "Paused" && _detail.PausedByLicense)
         {
-            <span style="margin-left:auto;font-size:11px;color:var(--yellow)"
+            <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--yellow)"
                   title="En pausa porque la licencia no es válida. Se reanudará sola en cuanto se instale una licencia válida (menú Licencia).">
                 🔒 Pausada por licencia · se reanudará al instalar una válida
             </span>
         }
         else if (_detail.Status == "Paused" && _detail.PausedByWindow)
         {
-            <span style="margin-left:auto;font-size:11px;color:var(--text-muted)"
+            <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--text-muted)"
                   title="La pausó el planificador al cerrarse su ventana horaria. Se reanudará sola al abrirse. Si la pausas a mano, ya no se reanudará sola.">
                 🕒 Pausada por ventana · se reanudará al abrirse
             </span>
         }
         else
         {
-            <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">@StatusText.Es(_detail.Status)</span>
+            <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--text-muted)">@StatusText.Es(_detail.Status)</span>
         }
     </div>
     </AuthorizeView>
@@ -169,7 +169,7 @@
                 background:var(--card);border:1px solid var(--border);border-radius:8px;
                 margin-bottom:14px;flex-wrap:wrap">
 
-        <span style="font-size:11px;color:#a78bfa;margin-right:4px">VERIFICACIÓN</span>
+        <span style="font-size:var(--fs-sm);color:#a78bfa;margin-right:4px">VERIFICACIÓN</span>
 
         @* Iniciar: Idle o Completed (re-verificar). Si no hay Migrados, el proceso
            se auto-para enseguida (los workers salen al ver la cola vacía). *@
@@ -220,7 +220,7 @@
         {
             @* En marcha pero sin nada que verificar todavía: sus hilos esperan a que la
                migración complete más estudios (CONC-4). *@
-            <span style="margin-left:auto;font-size:11px;color:var(--text-muted)"
+            <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--text-muted)"
                   title="La verificación está en marcha y al día. Verificará los estudios a medida que la migración los complete.">
                 ⏳ En espera · verificará lo que se vaya migrando
             </span>
@@ -230,12 +230,12 @@
             <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
                 <div style="width:7px;height:7px;border-radius:50%;background:#a78bfa;
                             animation:pulse 1.5s infinite;box-shadow:0 0 6px #a78bfa"></div>
-                <span style="font-size:11px;color:#a78bfa">Verificando</span>
+                <span style="font-size:var(--fs-sm);color:#a78bfa">Verificando</span>
             </div>
         }
         else if (_detail.VerificationAutoPaused)
         {
-            <span style="margin-left:auto;font-size:11px;color:var(--yellow)"
+            <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--yellow)"
                   title="Pausada automáticamente por errores de conexión con el destino. Se reanudará sola cuando vuelva a estar accesible.">
                 ⏸ Auto-pausada · reintentando conexión…
             </span>
@@ -250,14 +250,14 @@
                aún tiene estudios que generarán más trabajo de verificación.
                MigrationWorker la relanza al iniciar, reanudar o terminar la migración
                (CONC-4); "Completed" aquí confundiría. *@
-            <span style="margin-left:auto;font-size:11px;color:var(--text-muted)"
+            <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--text-muted)"
                   title="La verificación está al día. Se relanzará sola al iniciar, reanudar o terminar la migración.">
                 ⏳ En espera · pendiente de migración
             </span>
         }
         else
         {
-            <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">@StatusText.Es(_detail.VerificationStatus)</span>
+            <span style="margin-left:auto;font-size:var(--fs-sm);color:var(--text-muted)">@StatusText.Es(_detail.VerificationStatus)</span>
         }
     </div>
     </AuthorizeView>
@@ -266,18 +266,18 @@
     <div style="display:flex;align-items:center;gap:18px;padding:10px 16px;
                 background:var(--card);border:1px solid var(--border);border-radius:8px;
                 margin-bottom:14px;flex-wrap:wrap">
-        <span style="font-size:11px;color:var(--text-muted);margin-right:4px">CONEXIÓN</span>
+        <span style="font-size:var(--fs-sm);color:var(--text-muted);margin-right:4px">CONEXIÓN</span>
 
         @RenderNodeHealth("Origen", _health?.Origin)
         @RenderNodeHealth("Destino", _health?.Destination)
 
         <button class="btn btn-sm btn-ghost" @onclick="ProbeHealthAsync" disabled="@_probing"
-                style="margin-left:auto;font-size:11px">
+                style="margin-left:auto;font-size:var(--fs-sm)">
             @(_probing ? "Comprobando…" : "↻ Comprobar")
         </button>
         @if (_health is not null)
         {
-            <span style="font-size:10px;color:var(--text-muted)">
+            <span style="font-size:var(--fs-xs);color:var(--text-muted)">
                 @_health.CheckedAt.ToLocalTime().ToString("HH:mm:ss")
             </span>
         }
@@ -292,63 +292,63 @@
     <div class="card mb2">
         <div class="card-body" style="display:flex;flex-wrap:wrap;gap:28px;padding:14px 18px">
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Origen</div>
-                <div style="font-size:13px;color:var(--text);margin-top:3px">
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Origen</div>
+                <div style="font-size:var(--fs-base);color:var(--text);margin-top:3px">
                     @(_detail.OriginNode?.Alias ?? "?")
-                    <span class="mono" style="font-size:11px;color:var(--text-dim)">(@(_detail.OriginNode?.RemoteAet ?? "?"))</span>
+                    <span class="mono" style="font-size:var(--fs-sm);color:var(--text-dim)">(@(_detail.OriginNode?.RemoteAet ?? "?"))</span>
                 </div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Destino</div>
-                <div style="font-size:13px;color:var(--text);margin-top:3px">
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Destino</div>
+                <div style="font-size:var(--fs-base);color:var(--text);margin-top:3px">
                     @(_detail.DestNode?.Alias ?? "?")
-                    <span class="mono" style="font-size:11px;color:var(--text-dim)">(@(_detail.DestNode?.RemoteAet ?? "?"))</span>
+                    <span class="mono" style="font-size:var(--fs-sm);color:var(--text-dim)">(@(_detail.DestNode?.RemoteAet ?? "?"))</span>
                 </div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Verificación</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">@_detail.DiscoveryMethod</div>
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Verificación</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">@_detail.DiscoveryMethod</div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Creada por</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Creada por</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">
                     @(string.IsNullOrWhiteSpace(_detail.CreatedBy) ? "—" : _detail.CreatedBy)
                 </div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Migración N2</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px"
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Migración N2</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px"
                      title="Determinado por el descubridor: 'Sí' si se enumeraron los UIDs de origen (no editable).">
                     @(_migHasN2 ? "Sí" : "No")
                 </div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Transferencia</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">@_detail.TransferMethod</div>
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Transferencia</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">@_detail.TransferMethod</div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Hilos</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">@_detail.WorkerThreads</div>
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Hilos</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">@_detail.WorkerThreads</div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Intentos máximos</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">@_detail.MaxRetries</div>
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Intentos máximos</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">@_detail.MaxRetries</div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Delay reintento</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">@_detail.RetryDelaySeconds s</div>
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Delay reintento</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">@_detail.RetryDelaySeconds s</div>
             </div>
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Prioridad modalidad</div>
-                <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Prioridad modalidad</div>
+                <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">
                     @(string.IsNullOrWhiteSpace(_detail.ModalityPriority) ? "Sin prioridad" : _detail.ModalityPriority)
                 </div>
             </div>
             @if (_detail.StartFromDate.HasValue)
             {
                 <div>
-                    <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Desde fecha</div>
-                    <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">@_detail.StartFromDate.Value.ToString("yyyy-MM-dd")</div>
+                    <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Desde fecha</div>
+                    <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">@_detail.StartFromDate.Value.ToString("yyyy-MM-dd")</div>
                 </div>
             }
             @if (!string.IsNullOrWhiteSpace(_detail.InventoryDateFrom) || !string.IsNullOrWhiteSpace(_detail.InventoryDateTo))
@@ -357,8 +357,8 @@
                 static string Fmt(string? d) => d?.Length == 8
                     ? $"{d[..4]}-{d[4..6]}-{d[6..8]}" : (d ?? "—");
                 <div>
-                    <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Rango inventario</div>
-                    <div class="mono" style="font-size:13px;color:var(--text);margin-top:3px">
+                    <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Rango inventario</div>
+                    <div class="mono" style="font-size:var(--fs-base);color:var(--text);margin-top:3px">
                         @Fmt(_detail.InventoryDateFrom) → @Fmt(_detail.InventoryDateTo)
                     </div>
                 </div>
@@ -367,7 +367,7 @@
             {
                 var filterOn = !string.IsNullOrEmpty(_detail.InventoryFilter);
                 <div title="@(filterOn ? "No entró todo el inventario. El detalle está en Editar." : "Entró todo el inventario del descubrimiento.")">
-                    <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Filtro del inventario</div>
+                    <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Filtro del inventario</div>
                     <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
                         <div style="position:relative;width:36px;height:20px;border-radius:10px;
                                     background:@(filterOn ? "var(--accent)" : "rgba(100,116,139,0.4)")">
@@ -375,12 +375,12 @@
                                         width:16px;height:16px;border-radius:50%;background:white;
                                         box-shadow:0 1px 3px rgba(0,0,0,0.3)"></div>
                         </div>
-                        <span style="font-size:12px;color:var(--text-dim)">@(filterOn ? "Activo" : "Sin filtro")</span>
+                        <span style="font-size:var(--fs-md);color:var(--text-dim)">@(filterOn ? "Activo" : "Sin filtro")</span>
                     </div>
                 </div>
             }
             <div>
-                <div style="font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Orden por fecha</div>
+                <div style="font-size:var(--fs-xs);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Orden por fecha</div>
                 <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
                     <div style="position:relative;width:36px;height:20px;border-radius:10px;
                                 background:@(_detail.OldestFirst ? "var(--accent)" : "rgba(100,116,139,0.4)")">
@@ -388,7 +388,7 @@
                                     width:16px;height:16px;border-radius:50%;background:white;
                                     box-shadow:0 1px 3px rgba(0,0,0,0.3)"></div>
                     </div>
-                    <span style="font-size:12px;color:var(--text-dim)">
+                    <span style="font-size:var(--fs-md);color:var(--text-dim)">
                         @(_detail.OldestFirst ? "⬆ Más antiguos primero" : "⬇ Más recientes primero")
                     </span>
                 </div>
@@ -403,7 +403,7 @@
             <div class="card-body" style="padding:16px 18px">
                 @if (_delStep == 1)
                 {
-                    <div style="font-size:13px;color:var(--text);margin-bottom:12px">
+                    <div style="font-size:var(--fs-base);color:var(--text);margin-bottom:12px">
                         ¿Eliminar la migración <strong>@_detail.Name</strong>? Se borrará toda su información:
                         estudios, ventanas de ejecución y registros de auditoría.
                     </div>
@@ -415,7 +415,7 @@
                 }
                 else
                 {
-                    <div style="font-size:13px;color:var(--red);margin-bottom:12px;font-weight:600">
+                    <div style="font-size:var(--fs-base);color:var(--red);margin-bottom:12px;font-weight:600">
                         ⚠ Confirmación final: esta acción es irreversible. ¿Eliminar definitivamente la migración y todos sus datos?
                     </div>
                     <div style="display:flex;gap:8px">
@@ -425,7 +425,7 @@
                     </div>
                     @if (_deleting && !string.IsNullOrEmpty(_delProgress))
                     {
-                        <div style="font-size:12px;color:var(--text-muted);margin-top:8px">@_delProgress</div>
+                        <div style="font-size:var(--fs-md);color:var(--text-muted);margin-top:8px">@_delProgress</div>
                     }
                 }
             </div>
@@ -479,7 +479,7 @@
                                             width:18px;height:18px;border-radius:50%;background:white;
                                             transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.3)"></div>
                             </div>
-                            <span style="font-size:13px;color:var(--text)">
+                            <span style="font-size:var(--fs-base);color:var(--text)">
                                 @(_emOldestFirst ? "⬆ Más antiguos primero" : "⬇ Más recientes primero")
                             </span>
                         </div>
@@ -494,21 +494,21 @@
             @if (!string.IsNullOrEmpty(_detail?.InventoryFilter))
             {
                 <div style="flex:1 1 360px;min-width:0;border:1px solid var(--border);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:12px">
-                    <div style="font-size:13px;font-weight:600;color:var(--text)">Filtro del inventario</div>
+                    <div style="font-size:var(--fs-base);font-weight:600;color:var(--text)">Filtro del inventario</div>
                     @if (InventoryRules(_detail) is { } inv)
                     {
-                        <div style="font-size:13px;color:var(--text)">
+                        <div style="font-size:var(--fs-base);color:var(--text)">
                             Entraron <strong style="color:var(--green)">@inv.Included.ToString("N0")</strong> de @inv.Total.ToString("N0") estudios;
                             quedaron fuera <strong style="color:var(--red)">@((inv.Total - inv.Included).ToString("N0"))</strong>.
                         </div>
                         @if (inv.Rules.Count(r => r.Action == InventoryFilter.Include) > 1)
                         {
-                            <div style="font-size:12px;color:var(--text-dim)">Reglas «Incluir»: cumplir @(inv.MatchAll ? "todas" : "alguna").</div>
+                            <div style="font-size:var(--fs-md);color:var(--text-dim)">Reglas «Incluir»: cumplir @(inv.MatchAll ? "todas" : "alguna").</div>
                         }
                         <div style="display:flex;flex-direction:column;gap:6px">
                             @foreach (var r in inv.Rules)
                             {
-                                <div class="mono" style="font-size:12px;color:var(--text);overflow-wrap:anywhere;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:6px">@InventoryFilter.Describe(r)</div>
+                                <div class="mono" style="font-size:var(--fs-md);color:var(--text);overflow-wrap:anywhere;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:6px">@InventoryFilter.Describe(r)</div>
                             }
                         </div>
                         <div class="form-hint">Las reglas se fijaron al crear la migración y no se pueden cambiar.</div>
@@ -531,7 +531,7 @@
                     }
                     else
                     {
-                        <div style="font-size:12px;color:var(--red)">El filtro guardado no se puede leer.</div>
+                        <div style="font-size:var(--fs-md);color:var(--red)">El filtro guardado no se puede leer.</div>
                     }
                 </div>
             }
@@ -567,7 +567,7 @@
             {
                 <div class="stat-card">
                     <div class="stat-label">@s.Item1</div>
-                    <div class="stat-value" style="color:@s.Item3;font-size:22px">@s.Item2.ToString("N0")</div>
+                    <div class="stat-value" style="color:@s.Item3;font-size:var(--fs-5xl)">@s.Item2.ToString("N0")</div>
                 </div>
             }
         </div>
@@ -581,17 +581,17 @@
                     <div>
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
                             <div style="display:flex;align-items:center;gap:10px">
-                                <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">
+                                <span style="font-size:var(--fs-sm);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">
                                     Migración
                                 </span>
                                 @if (_stats.WallMigrationSeconds > 0)
                                 {
-                                    <span style="font-size:10px;color:var(--text-dim)" title="Tiempo real de pared (inicio primero estudio → fin último estudio)">
+                                    <span style="font-size:var(--fs-xs);color:var(--text-dim)" title="Tiempo real de pared (inicio primero estudio → fin último estudio)">
                                         ⏱ @FormatElapsed(_stats.WallMigrationSeconds)
                                     </span>
                                     @if (_stats.TotalMigrationSeconds > _stats.WallMigrationSeconds * 1.1)
                                     {
-                                        <span style="font-size:10px;color:var(--text-muted)"
+                                        <span style="font-size:var(--fs-xs);color:var(--text-muted)"
                                               title="Suma del tiempo de cada estudio en todos los workers. Con @(_detail?.WorkerThreads ?? 1) workers en paralelo puede ser hasta @(_detail?.WorkerThreads ?? 1)x el tiempo real.">
                                             · @FormatElapsed(_stats.TotalMigrationSeconds) CPU total
                                         </span>
@@ -599,10 +599,10 @@
                                 }
                             </div>
                             <div style="display:flex;align-items:center;gap:8px">
-                                <span style="font-size:10px;color:var(--text-dim)">
+                                <span style="font-size:var(--fs-xs);color:var(--text-dim)">
                                     @(_stats.Migrated + _stats.VerificationPending + _stats.Verified) / @_stats.Total
                                 </span>
-                                <span class="mono" style="color:var(--accent);font-size:14px;font-weight:700;min-width:48px;text-align:right">
+                                <span class="mono" style="color:var(--accent);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
                                     @_stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                                 </span>
                             </div>
@@ -616,17 +616,17 @@
                     <div>
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
                             <div style="display:flex;align-items:center;gap:10px">
-                                <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">
+                                <span style="font-size:var(--fs-sm);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">
                                     Verificación
                                 </span>
                                 @if (_stats.WallVerificationSeconds > 0)
                                 {
-                                    <span style="font-size:10px;color:var(--text-dim)" title="Tiempo real de pared (inicio primera verificación → fin última)">
+                                    <span style="font-size:var(--fs-xs);color:var(--text-dim)" title="Tiempo real de pared (inicio primera verificación → fin última)">
                                         ⏱ @FormatElapsed(_stats.WallVerificationSeconds)
                                     </span>
                                     @if (_stats.TotalVerificationSeconds > _stats.WallVerificationSeconds * 1.1)
                                     {
-                                        <span style="font-size:10px;color:var(--text-muted)"
+                                        <span style="font-size:var(--fs-xs);color:var(--text-muted)"
                                               title="Suma del tiempo de cada verificación en todos los workers. Con @(_detail?.WorkerThreads ?? 1) workers en paralelo puede ser hasta @(_detail?.WorkerThreads ?? 1)x el tiempo real.">
                                             · @FormatElapsed(_stats.TotalVerificationSeconds) CPU total
                                         </span>
@@ -634,10 +634,10 @@
                                 }
                             </div>
                             <div style="display:flex;align-items:center;gap:8px">
-                                <span style="font-size:10px;color:var(--text-dim)">
+                                <span style="font-size:var(--fs-xs);color:var(--text-dim)">
                                     @_stats.Verified / @_stats.Total
                                 </span>
-                                <span class="mono" style="color:var(--purple);font-size:14px;font-weight:700;min-width:48px;text-align:right">
+                                <span class="mono" style="color:var(--purple);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
                                     @_stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                                 </span>
                             </div>
@@ -694,14 +694,14 @@
                    @bind="_studyFilter.PatientId" />
             <input class="form-input" style="flex:1;min-width:120px" placeholder="Accession Number..."
                    @bind="_studyFilter.AccessionNumber" />
-            <select class="form-input" style="width:160px" @bind="_studyFilter.Status">
+            <select class="form-input" style="width:190px" @bind="_studyFilter.Status">
                 <option value="">Todos los estados</option>
                 @foreach (var s in _studyStatuses)
                 {
                     <option value="@s">@s</option>
                 }
             </select>
-            <select class="form-input" style="width:120px" @bind="_studyFilter.Modality">
+            <select class="form-input" style="width:140px" @bind="_studyFilter.Modality">
                 <option value="">Modalidad</option>
                 @foreach (var m in new[] { "CT", "MR", "MG", "CR", "DX", "US", "NM", "PT", "XA", "RF", "OT", "SC", "PR", "SR", "KO" })
                 {
@@ -757,33 +757,33 @@
                                         <StatusBadge Status="@s.MigrationStatus" />
                                         @if (s.MigrationStatus == "Verified" && s.VerifiedBy is not null)
                                         {
-                                            <span style="margin-left:5px;font-size:9px;padding:1px 5px;border-radius:3px;
+                                            <span style="margin-left:5px;font-size:var(--fs-2xs);padding:1px 5px;border-radius:3px;
                                                          vertical-align:middle;@VerifiedByStyle(s.VerifiedBy)"
                                                   title="@VerifiedByTitle(s.VerifiedBy)">@VerifiedByLabel(s.VerifiedBy)</span>
                                         }
                                         @if (s.VerifyMissingCount > 0)
                                         {
                                             <div style="margin-top:3px">
-                                                <button class="btn btn-ghost btn-sm" style="padding:1px 6px;font-size:10px;color:var(--red)"
+                                                <button class="btn btn-ghost btn-sm" style="padding:1px 6px;font-size:var(--fs-xs);color:var(--red)"
                                                         title="Ver los SOPInstanceUID que faltan en destino"
                                                         @onclick="() => OpenMissingReportAsync(s)">
                                                     ⚠ Faltan @s.VerifyMissingCount
                                                 </button>
                                                 @if (s.VerifyExtraCount > 0)
                                                 {
-                                                    <span style="font-size:10px;color:var(--yellow);margin-left:4px">+@s.VerifyExtraCount sobran</span>
+                                                    <span style="font-size:var(--fs-xs);color:var(--yellow);margin-left:4px">+@s.VerifyExtraCount sobran</span>
                                                 }
                                             </div>
                                         }
                                         else if (s.VerifyExtraCount > 0)
                                         {
-                                            <div style="margin-top:3px;font-size:10px;color:var(--yellow)">+@s.VerifyExtraCount sobran</div>
+                                            <div style="margin-top:3px;font-size:var(--fs-xs);color:var(--yellow)">+@s.VerifyExtraCount sobran</div>
                                         }
                                         @if (s.MigrationStatus is "Failed" or "RetryPending" && !string.IsNullOrWhiteSpace(s.LastError))
                                         {
                                             var rejected = s.LastError.Contains("rechazó", StringComparison.Ordinal);
                                             <div style="margin-top:3px">
-                                                <button class="btn btn-ghost btn-sm" style="padding:1px 6px;font-size:10px;color:@(rejected ? "var(--red)" : "var(--text-dim)")"
+                                                <button class="btn btn-ghost btn-sm" style="padding:1px 6px;font-size:var(--fs-xs);color:@(rejected ? "var(--red)" : "var(--text-dim)")"
                                                         title="Ver el motivo del último fallo de migración"
                                                         @onclick="() => _errorReport = s">
                                                     @(rejected ? "⚠ El destino rechazó instancias" : "Ver motivo")
@@ -884,11 +884,11 @@
                         <div style="display:flex;align-items:center;gap:8px">
                             <button class="btn btn-ghost btn-sm" @onclick="@(() => GoToStudyPage(1))" disabled="@(_studyFilter.PageNumber <= 1)" title="Primera">⏮</button>
                             <button class="btn btn-ghost btn-sm" @onclick="PrevPage" disabled="@(_studyFilter.PageNumber <= 1)">← Ant</button>
-                            <span style="font-size:12px;color:var(--text-dim);display:flex;align-items:center;gap:6px">
+                            <span style="font-size:var(--fs-md);color:var(--text-dim);display:flex;align-items:center;gap:6px">
                                 Página
                                 <input type="number" min="1" max="@_studyTotalPages" value="@_studyFilter.PageNumber"
                                        @onchange="GoToStudyPageInput"
-                                       style="width:64px;text-align:center;padding:4px 6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font-mono);font-size:12px" />
+                                       style="width:78px;text-align:center;padding:4px 6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--font-mono);font-size:var(--fs-md)" />
                                 de @_studyTotalPages.ToString("N0")
                             </span>
                             <button class="btn btn-ghost btn-sm" @onclick="NextPage" disabled="@(_studyFilter.PageNumber >= _studyTotalPages)">Sig →</button>
@@ -1021,7 +1021,7 @@
         <div class="card">
             <div class="card-header">
                 <span class="card-title">Auditoría de la migración</span>
-                <span class="card-sub" style="margin-left:8px;font-size:10px;color:var(--text-muted)">
+                <span class="card-sub" style="margin-left:8px;font-size:var(--fs-xs);color:var(--text-muted)">
                     @Math.Min(_auditLogs.Count, 200) de @_auditLogs.Count entradas · más reciente primero
                 </span>
                 <button class="btn btn-ghost btn-sm" style="margin-left:auto" @onclick="LoadAuditAsync">↺</button>
@@ -1029,20 +1029,20 @@
             <div class="log-viewer" style="max-height:500px;margin:12px">
                 @if (_auditLogs.Count == 0)
                 {
-                    <div class="text-dim" style="text-align:center;padding:20px;font-size:11px">Sin entradas</div>
+                    <div class="text-dim" style="text-align:center;padding:20px;font-size:var(--fs-sm)">Sin entradas</div>
                 }
                 @foreach (var l in _auditLogs.OrderByDescending(x => x.Timestamp).Take(200))
                 {
                     <div class="log-line">
                         <span class="log-ts">@l.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</span>
                         <span class="log-level log-@l.Level">@l.Level</span>
-                        <span style="color:var(--accent);flex-shrink:0;width:80px;font-size:10px">@l.Action</span>
-                        <span style="color:@(l.Result == "OK" ? "var(--green)" : "var(--red)");flex-shrink:0;width:40px;font-size:10px">@l.Result</span>
+                        <span style="color:var(--accent);flex-shrink:0;width:104px;font-size:var(--fs-xs)">@l.Action</span>
+                        <span style="color:@(l.Result == "OK" ? "var(--green)" : "var(--red)");flex-shrink:0;width:52px;font-size:var(--fs-xs)">@l.Result</span>
                         @if (!string.IsNullOrEmpty(l.StudyInstanceUid))
                         {
-                            <span style="color:var(--text-muted);flex-shrink:0;font-size:10px">@l.StudyInstanceUid</span>
+                            <span style="color:var(--text-muted);flex-shrink:0;font-size:var(--fs-xs)">@l.StudyInstanceUid</span>
                         }
-                        <span style="color:var(--text);font-size:11px;flex:1">@l.TechnicalMessage</span>
+                        <span style="color:var(--text);font-size:var(--fs-sm);flex:1">@l.TechnicalMessage</span>
                     </div>
                 }
             </div>
@@ -1093,7 +1093,7 @@ else
                     <div class="migration-card-header">
                         <div style="flex:1">
                             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                                <span style="font-weight:700;font-size:13px;color:var(--text)">@m.Name</span>
+                                <span style="font-weight:700;font-size:var(--fs-base);color:var(--text)">@m.Name</span>
                                 <StatusBadge Status="@m.Status" />
                                 @* Estado del proceso de VERIFICACIÓN (morado), junto al badge
                                    semántico de la migración. El punto hereda el color del texto. *@
@@ -1107,7 +1107,7 @@ else
                             </div>
                             @if (m.PopulateStatus == "Running")
                             {
-                                <div style="margin-top:3px;font-size:12px;color:var(--accent);font-weight:600">
+                                <div style="margin-top:3px;font-size:var(--fs-md);color:var(--accent);font-weight:600">
                                     Poblando desde el inventario… @m.PopulateDone.ToString("N0") / @m.PopulateTotal.ToString("N0") estudios
                                 </div>
                             }
@@ -1117,7 +1117,7 @@ else
                                 {
                                     static string Fmt(string? d) => d?.Length == 8 ? $"{d[..4]}-{d[4..6]}-{d[6..8]}" : (d ?? "—");
                                     <span style="margin-left:8px;color:var(--text-muted)">·</span>
-                                    <span class="mono" style="margin-left:8px;font-size:11px;color:var(--text-muted)">
+                                    <span class="mono" style="margin-left:8px;font-size:var(--fs-sm);color:var(--text-muted)">
                                         @Fmt(m.InventoryDateFrom) → @Fmt(m.InventoryDateTo)
                                     </span>
                                 }
@@ -1157,27 +1157,27 @@ else
                                 })
                                 {
                                     <div style="text-align:center">
-                                        <div style="font-size:10px;color:var(--text-muted)">@s.Item1</div>
-                                        <div class="mono" style="font-size:15px;font-weight:700;color:@s.Item3">@s.Item2.ToString("N0")</div>
+                                        <div style="font-size:var(--fs-xs);color:var(--text-muted)">@s.Item1</div>
+                                        <div class="mono" style="font-size:var(--fs-xl);font-weight:700;color:@s.Item3">@s.Item2.ToString("N0")</div>
                                     </div>
                                 }
                             </div>
                             <div style="display:flex;flex-direction:column;gap:6px">
                                 @* ── Barra de migración (cyan) ── *@
                                 <div style="display:flex;align-items:center;gap:8px">
-                                    <span style="font-size:10px;color:var(--text-muted);min-width:78px;text-transform:uppercase;letter-spacing:0.06em">Migración</span>
+                                    <span style="font-size:var(--fs-xs);color:var(--text-muted);min-width:104px;text-transform:uppercase;letter-spacing:0.06em">Migración</span>
                                     <div class="progress-track" style="flex:1">
                                         <div class="progress-fill" style="width:@(stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--accent)"></div>
                                     </div>
-                                    <span class="mono" style="color:var(--accent);font-size:12px;min-width:44px;text-align:right">@stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%</span>
+                                    <span class="mono" style="color:var(--accent);font-size:var(--fs-md);min-width:56px;text-align:right">@stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%</span>
                                 </div>
                                 @* ── Barra de verificación (púrpura) ── *@
                                 <div style="display:flex;align-items:center;gap:8px">
-                                    <span style="font-size:10px;color:var(--text-muted);min-width:78px;text-transform:uppercase;letter-spacing:0.06em">Verificación</span>
+                                    <span style="font-size:var(--fs-xs);color:var(--text-muted);min-width:104px;text-transform:uppercase;letter-spacing:0.06em">Verificación</span>
                                     <div class="progress-track" style="flex:1">
                                         <div class="progress-fill" style="width:@(stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--purple)"></div>
                                     </div>
-                                    <span class="mono" style="color:var(--purple);font-size:12px;min-width:44px;text-align:right">@stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%</span>
+                                    <span class="mono" style="color:var(--purple);font-size:var(--fs-md);min-width:56px;text-align:right">@stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%</span>
                                 </div>
                             </div>
                         </div>
@@ -1202,13 +1202,13 @@ else
         <div class="card" style="width:min(680px,92vw);max-height:82vh;display:flex;flex-direction:column" @onclick:stopPropagation="true">
             <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)">
                 <div>
-                    <div style="font-size:13px;color:var(--text)">Motivo del último fallo de migración</div>
+                    <div style="font-size:var(--fs-base);color:var(--text)">Motivo del último fallo de migración</div>
                     <div class="mono small text-dim" style="margin-top:2px">@_errorReport.StudyInstanceUid</div>
                 </div>
                 <button class="btn btn-ghost btn-sm" @onclick="() => _errorReport = null">✕</button>
             </div>
             <div class="card-body" style="overflow:auto">
-                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">
+                <div style="font-size:var(--fs-md);color:var(--text-muted);margin-bottom:8px">
                     Estado <strong style="color:var(--text)">@_errorReport.MigrationStatus</strong> ·
                     @_errorReport.RetryCount intento(s) fallido(s)
                 </div>
@@ -1226,13 +1226,13 @@ else
         <div class="card" style="width:min(680px,92vw);max-height:82vh;display:flex;flex-direction:column" @onclick:stopPropagation="true">
             <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)">
                 <div>
-                    <div style="font-size:13px;color:var(--text)">UIDs faltantes en destino</div>
+                    <div style="font-size:var(--fs-base);color:var(--text)">UIDs faltantes en destino</div>
                     <div class="mono small text-dim" style="margin-top:2px">@_missingReport.StudyInstanceUid</div>
                 </div>
                 <button class="btn btn-ghost btn-sm" @onclick="() => _missingReport = null">✕</button>
             </div>
             <div class="card-body" style="overflow:auto">
-                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">
+                <div style="font-size:var(--fs-md);color:var(--text-muted);margin-bottom:8px">
                     Faltan <strong style="color:var(--red)">@_missingReport.VerifyMissingCount</strong> SOPInstanceUID
                     @if (_missingReport.VerifyExtraCount > 0)
                     {
@@ -2028,22 +2028,22 @@ else
     }
 
     RenderFragment RenderNodeHealth(string label, NodeHealth? nh) =>@<div style="display:flex;align-items:center;gap:6px">
-            <span style="font-size:11px;color:var(--text-muted)">@label</span>
+            <span style="font-size:var(--fs-sm);color:var(--text-muted)">@label</span>
             @if (nh is null)
             {
-                <span style="font-size:11px;color:var(--text-muted)">—</span>
+                <span style="font-size:var(--fs-sm);color:var(--text-muted)">—</span>
             }
             else if (nh.Reachable)
             {
                 <span style="width:8px;height:8px;border-radius:50%;background:var(--green);
                              box-shadow:0 0 6px var(--green)"></span>
-                <span style="font-size:11px;color:var(--green)">Accesible (@nh.DurationMs ms)</span>
+                <span style="font-size:var(--fs-sm);color:var(--green)">Accesible (@nh.DurationMs ms)</span>
             }
             else
             {
                 <span style="width:8px;height:8px;border-radius:50%;background:var(--red);
                              box-shadow:0 0 6px var(--red)"></span>
-                <span style="font-size:11px;color:var(--red)" title="@nh.Error">Inaccesible</span>
+                <span style="font-size:var(--fs-sm);color:var(--red)" title="@nh.Error">Inaccesible</span>
             }
         </div>;
 

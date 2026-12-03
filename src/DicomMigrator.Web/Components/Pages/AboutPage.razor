@@ -21,19 +21,6 @@
         <div class="card-body" style="display:flex;align-items:center;justify-content:center;
                                       padding:28px 16px;height:100%;
                                       container-type:inline-size;overflow:hidden">
-            <style>
-                @* El logotipo entra desde fuera del panel por la izquierda y se para en su sitio; las
-                   barras de la «e» llegan un instante después, una tras otra. *@
-                .about-logo { animation: about-in 1.1s cubic-bezier(.16, 1, .3, 1) .15s backwards; }
-                .about-logo .move-word svg { overflow: visible; }
-                .about-logo rect { animation: about-bar .7s cubic-bezier(.16, 1, .3, 1) .65s backwards; }
-                .about-logo rect:nth-child(2) { animation-delay: .8s; }
-                .about-logo rect:nth-child(3) { animation-delay: .95s; }
-                @@keyframes about-in  { from { transform: translateX(calc(-50cqw - 60%)); } }
-                @@keyframes about-bar { from { transform: translateX(-26px); opacity: 0; } }
-                @@media (prefers-reduced-motion: reduce) { .about-logo, .about-logo rect { animation: none; } }
-                @@media (max-width: 1100px) { .about-logo { zoom: .8; } }
-            </style>
             <span class="about-logo"><MoveLogo Size="144" Color="var(--text)" /></span>
         </div>
     </div>
@@ -44,11 +31,11 @@
             <span class="card-title">Base de datos</span>
             @if (_dbOk)
             {
-                <span style="margin-left:8px;font-size:11px;color:var(--green)">● Operativa</span>
+                <span style="margin-left:8px;font-size:var(--fs-sm);color:var(--green)">● Operativa</span>
             }
             else
             {
-                <span style="margin-left:8px;font-size:11px;color:var(--red)">● Error</span>
+                <span style="margin-left:8px;font-size:var(--fs-sm);color:var(--red)">● Error</span>
             }
         </div>
         <div class="card-body">
@@ -61,7 +48,7 @@
                 <div class="config-preview">
                     <div class="config-row">
                         <span class="config-key">Servidor</span>
-                        <span class="config-val mono" style="font-size:10px;word-break:break-all">@_dbServer</span>
+                        <span class="config-val mono" style="font-size:var(--fs-xs);word-break:break-all">@_dbServer</span>
                     </div>
                     <div class="config-row">
                         <span class="config-key">Base de datos</span>
@@ -123,7 +110,7 @@
                 </div>
                 <div class="config-row">
                     <span class="config-key">Directorio de trabajo</span>
-                    <span class="config-val mono" style="font-size:10px;word-break:break-all">@_workDir</span>
+                    <span class="config-val mono" style="font-size:var(--fs-xs);word-break:break-all">@_workDir</span>
                 </div>
             </div>
         </div>
@@ -184,7 +171,7 @@
 @* ── Descripción ── *@
 <div class="card" style="margin-top:16px">
     <div class="card-header"><span class="card-title">Descripción</span></div>
-    <div class="card-body" style="font-size:12px;color:var(--text-dim);line-height:2">
+    <div class="card-body" style="font-size:var(--fs-md);color:var(--text-dim);line-height:2">
         <p>
             <strong style="color:var(--text)">MOVE</strong> es una herramienta para gestionar
             migraciones masivas de estudios DICOM entre sistemas PACS, VNA y archivos en la nube,

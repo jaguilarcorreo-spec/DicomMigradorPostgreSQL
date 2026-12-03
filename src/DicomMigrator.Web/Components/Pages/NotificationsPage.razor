@@ -33,7 +33,7 @@ else
             <span class="card-title">General</span>
             <label style="margin-left:auto;display:flex;align-items:center;gap:8px;cursor:pointer">
                 <input type="checkbox" @bind="_s.Enabled" />
-                <span style="font-size:12px;color:var(--text-dim)">Notificaciones activadas</span>
+                <span style="font-size:var(--fs-md);color:var(--text-dim)">Notificaciones activadas</span>
             </label>
         </div>
         <div class="card-body">
@@ -66,7 +66,7 @@ else
                 <div class="form-group" style="justify-content:flex-end">
                     <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:6px">
                         <input type="checkbox" @bind="_s.SmtpUseStartTls" />
-                        <span style="font-size:12px">Usar STARTTLS</span>
+                        <span style="font-size:var(--fs-md)">Usar STARTTLS</span>
                     </label>
                 </div>
             </div>
@@ -94,8 +94,8 @@ else
                 <label style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.03);cursor:pointer">
                     <input type="checkbox" checked="@ev.Get()" @onchange="@(e => ev.Set((bool)(e.Value ?? false)))" />
                     <span>
-                        <span style="font-size:12.5px">@ev.Name</span>
-                        <span style="display:block;font-size:10.5px;color:var(--text-muted)">@ev.Desc</span>
+                        <span style="font-size:var(--fs-md)">@ev.Name</span>
+                        <span style="display:block;font-size:var(--fs-xs);color:var(--text-muted)">@ev.Desc</span>
                     </span>
                 </label>
             }
@@ -105,7 +105,7 @@ else
     <div style="display:flex;gap:8px;align-items:center;max-width:820px">
         <button class="btn btn-primary" @onclick="SaveAsync" disabled="@_busy">💾 Guardar</button>
         <button class="btn btn-ghost" @onclick="SaveAndTestAsync" disabled="@_busy">✉ Guardar y enviar prueba</button>
-        @if (_busy) { <span style="font-size:11px;color:var(--text-dim)">Trabajando…</span> }
+        @if (_busy) { <span style="font-size:var(--fs-sm);color:var(--text-dim)">Trabajando…</span> }
     </div>
     <p class="form-hint" style="margin-top:10px;max-width:820px">
         Los correos NO incluyen datos de paciente: solo agregados e identificadores del proceso.
