@@ -42,7 +42,7 @@ else if (_detail is not null)
         <button class="btn btn-ghost" @onclick="BackToList">← Volver</button>
         <div>
             <h1 class="page-title">@_detail.Name</h1>
-            <p class="page-sub">@(_detail.Description ?? "Discovery Job")</p>
+            <p class="page-sub">@(_detail.Description ?? "Lote de descubrimiento")</p>
         </div>
         <StatusBadge Status="@_detail.Status" />
         <button class="btn btn-ghost btn-sm" @onclick="RefreshDetailAsync" title="Actualizar"><NavIcon Name="retry" Inline /></button>
@@ -53,7 +53,7 @@ else if (_detail is not null)
             <button class="btn btn-sm" style="background:rgba(214,165,72,0.08);color:var(--yellow);border:1px solid rgba(214,165,72,0.25)"
                     @onclick="RequestResetJob" title="Limpiar particiones y estudios descubiertos"><NavIcon Name="clean" Inline /> Limpiar</button>
             <button class="btn btn-sm" style="background:rgba(217,106,106,0.08);color:var(--red);border:1px solid rgba(217,106,106,0.25)"
-                    @onclick="RequestDeleteJob" title="Eliminar job"><NavIcon Name="trash" Inline /> Eliminar</button>
+                    @onclick="RequestDeleteJob" title="Eliminar lote"><NavIcon Name="trash" Inline /> Eliminar</button>
         </AuthorizeView>
     </div>
 
@@ -77,7 +77,7 @@ else if (_detail is not null)
         {
             @* CSV jobs complete immediately on import — no workers to start *@
             <span style="font-size:var(--fs-md);color:var(--text-muted);font-style:italic">
-                Job CSV — inventario importado. Usa "Crear migración desde este inventario".
+                Lote CSV — inventario importado. Usa "Crear migración desde este inventario".
             </span>
         }
         else if (_detail.Status is "Draft" or "Completed")
@@ -211,9 +211,9 @@ else if (_detail is not null)
         <div class="card mb2" style="border-color:rgba(214,165,72,0.4)">
             <div class="card-body" style="padding:16px 18px">
                 <div style="font-size:var(--fs-base);color:var(--text);margin-bottom:12px">
-                    <NavIcon Name="clean" Inline /> ¿Limpiar el job <strong>@_detail.Name</strong>? Se restablecerán todas las particiones al estado inicial
+                    <NavIcon Name="clean" Inline /> ¿Limpiar el lote <strong>@_detail.Name</strong>? Se restablecerán todas las particiones al estado inicial
                     (Pendiente), se pondrán sus contadores a cero y se eliminarán los estudios descubiertos y el registro de peticiones.
-                    <strong>La configuración se mantiene</strong> y el job quedará como si nunca se hubiera iniciado.
+                    <strong>La configuración se mantiene</strong> y el lote quedará como si nunca se hubiera iniciado.
                 </div>
                 <div style="display:flex;gap:8px">
                     <button class="btn btn-ghost btn-sm" @onclick="@(() => _resetStep = 0)">Cancelar</button>
@@ -232,8 +232,8 @@ else if (_detail is not null)
                 @if (_deleteStep == 1)
                 {
                     <div style="font-size:var(--fs-base);color:var(--text);margin-bottom:12px">
-                        ¿Eliminar el job <strong>@_detail.Name</strong>? Se borrará toda su información:
-                        particiones, peticiones registradas y los estudios descubiertos por este job.
+                        ¿Eliminar el lote <strong>@_detail.Name</strong>? Se borrará toda su información:
+                        particiones, peticiones registradas y los estudios descubiertos por este lote.
                     </div>
                     <div style="display:flex;gap:8px">
                         <button class="btn btn-ghost btn-sm" @onclick="@(() => _deleteStep = 0)">Cancelar</button>
@@ -244,7 +244,7 @@ else if (_detail is not null)
                 else
                 {
                     <div style="font-size:var(--fs-base);color:var(--red);margin-bottom:12px;font-weight:600">
-                        ⚠ Confirmación final: esta acción es irreversible. ¿Eliminar definitivamente el job y todos sus datos?
+                        ⚠ Confirmación final: esta acción es irreversible. ¿Eliminar definitivamente el lote y todos sus datos?
                     </div>
                     <div style="display:flex;gap:8px">
                         <button class="btn btn-ghost btn-sm" @onclick="@(() => _deleteStep = 0)">Cancelar</button>
@@ -260,7 +260,7 @@ else if (_detail is not null)
     @if (_editing)
     {
         <div class="card mb2" style="border-color:rgba(0,180,216,0.3);overflow:visible">
-            <div class="card-header"><span class="card-title">Editar propiedades del job</span></div>
+            <div class="card-header"><span class="card-title">Editar propiedades del lote</span></div>
             <div class="card-body" style="display:flex;flex-direction:column;gap:12px;max-width:760px">
                 @if (!string.IsNullOrEmpty(_editError)) { <div class="alert-error">⚠ @_editError</div> }
                 <div class="form-group">
@@ -409,7 +409,7 @@ else if (_detail is not null)
             <div class="card-body" style="padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                 <span style="font-size:var(--fs-sm);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Enumeración</span>
                 <span style="font-size:var(--fs-md);color:var(--text-dim)">
-                    No consta ninguna enumeración en este job, pero su inventario tiene
+                    No consta ninguna enumeración en este lote, pero su inventario tiene
                     <strong style="color:var(--proc2)">@_capturedInstances.ToString("N0")</strong>
                     UIDs de instancia guardados de antes. Pulsa <strong>Enumerar</strong> para capturarlos de nuevo desde el origen.
                 </span>
@@ -424,7 +424,7 @@ else if (_detail is not null)
             <div class="card-header"><span class="card-title">Inventario descubierto</span></div>
             <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
                 <div style="font-size:var(--fs-md);color:var(--text-dim)">
-                    Estudios descubiertos por este job almacenados en el inventario.
+                    Estudios descubiertos por este lote almacenados en el inventario.
                     Puedes exportarlos o crear una migración que los use como origen sin volver a consultar el PACS.
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -552,7 +552,7 @@ else if (_showForm)
     @* ═══════════════════ FORMULARIO NUEVO JOB ═══════════════════ *@
     <div class="page-header">
         <button class="btn btn-ghost" @onclick="@(() => _showForm = false)">← Volver</button>
-        <h1 class="page-title">Nuevo Discovery Job</h1>
+        <h1 class="page-title">Nuevo Lote</h1>
     </div>
 
     @if (!string.IsNullOrEmpty(_error)) { <div class="alert-error">⚠ @_error</div> }
@@ -652,7 +652,7 @@ else if (_showForm)
 
             <div style="display:flex;gap:8px">
                 <button class="btn btn-ghost" @onclick="@(() => _showForm = false)">Cancelar</button>
-                <button class="btn btn-primary" @onclick="CreateJobAsync" disabled="@_busy"><NavIcon Name="save" /> Crear Job</button>
+                <button class="btn btn-primary" @onclick="CreateJobAsync" disabled="@_busy"><NavIcon Name="save" /> Crear Lote</button>
             </div>
         </div>
     </div>
@@ -663,11 +663,11 @@ else
     <div class="page-header">
         <div>
             <h1 class="page-title">Discovery Engine</h1>
-            <p class="page-sub">@(_jobsLoaded ? $"{_jobs.Count} job(s) de descubrimiento" : "Cargando…")</p>
+            <p class="page-sub">@(_jobsLoaded ? $"{_jobs.Count} lote(s) de descubrimiento" : "Cargando…")</p>
         </div>
         <button class="btn btn-ghost btn-sm" @onclick="LoadJobsAsync" title="Actualizar" disabled="@_cardsLoading"><NavIcon Name="retry" Inline /> @(_cardsLoading ? "Cargando…" : "Actualizar")</button>
         <AuthorizeView Roles="Administrador,Operador" Context="cNew">
-            <button class="btn btn-primary" @onclick="OpenNew">+ Nuevo Job</button>
+            <button class="btn btn-primary" @onclick="OpenNew">+ Nuevo Lote</button>
         </AuthorizeView>
     </div>
 
@@ -678,7 +678,7 @@ else
     else if (_jobs.Count == 0)
     {
         <div class="card"><div class="card-body" style="text-align:center;padding:40px;color:var(--text-dim)">
-            No hay Discovery Jobs todavía. Crea uno para empezar a inventariar estudios del PACS origen.
+            No hay lotes de descubrimiento todavía. Crea uno para empezar a inventariar estudios del PACS origen.
         </div></div>
     }
     else
@@ -1201,7 +1201,7 @@ else
             var migration = await MigrationRepo.CreateAsync(new Migration
             {
                 Name              = name,
-                Description       = $"Origen: inventario del Discovery Job '{_detail.Name}'",
+                Description       = $"Origen: inventario del lote de descubrimiento '{_detail.Name}'",
                 CreatedBy         = await CurrentUserAsync(),
                 OriginNodeId      = _detail.SourcePacsId,
                 DestNodeId        = _migDestId,
@@ -1250,7 +1250,7 @@ else
         if (_detail is null) return;
         if (_detail.Status == "Running")
         {
-            _deleteMsg = "El job se está ejecutando. Debes pausarlo antes de poder limpiarlo.";
+            _deleteMsg = "El lote se está ejecutando. Debes pausarlo antes de poder limpiarlo.";
             _resetStep = 0;
             return;
         }
@@ -1263,7 +1263,7 @@ else
         var fresh = await JobRepo.GetByIdAsync(_detail.Id);
         if (fresh?.Status == "Running")
         {
-            _deleteMsg = "El job se está ejecutando. Debes pausarlo antes de poder limpiarlo.";
+            _deleteMsg = "El lote se está ejecutando. Debes pausarlo antes de poder limpiarlo.";
             _resetStep = 0;
             return;
         }
@@ -1274,7 +1274,7 @@ else
             await JobRepo.ResetJobAsync(_detail.Id, DeleteProgress("Limpiando"));
             _resetStep = 0;
             _partPage = 1;
-            _actionMsg = "Job limpiado. Las particiones están listas para un nuevo descubrimiento.";
+            _actionMsg = "Lote limpiado. Las particiones están listas para un nuevo descubrimiento.";
             await RefreshDetailAsync();
         }
         catch (Exception ex) { _deleteMsg = ex.Message; _resetStep = 0; }
@@ -1296,7 +1296,7 @@ else
         if (_detail is null) return;
         if (_detail.Status == "Running")
         {
-            _deleteMsg = "El job se está ejecutando. Debes pausarlo antes de poder eliminarlo.";
+            _deleteMsg = "El lote se está ejecutando. Debes pausarlo antes de poder eliminarlo.";
             _deleteStep = 0;
             return;
         }
@@ -1310,7 +1310,7 @@ else
         var fresh = await JobRepo.GetByIdAsync(_detail.Id);
         if (fresh?.Status == "Running")
         {
-            _deleteMsg = "El job se está ejecutando. Debes pausarlo antes de poder eliminarlo.";
+            _deleteMsg = "El lote se está ejecutando. Debes pausarlo antes de poder eliminarlo.";
             _deleteStep = 0;
             return;
         }
@@ -1387,7 +1387,7 @@ else
             }
             else
             {
-                _actionMsg = "Propiedades del job actualizadas.";
+                _actionMsg = "Propiedades del lote actualizadas.";
             }
 
             _editing = false;

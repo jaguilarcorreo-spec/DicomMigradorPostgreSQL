@@ -156,7 +156,7 @@ public class InstanceCaptureService(
         var job = await jobRepo.GetByIdAsync(jobId);
         if (job is null)
         {
-            res.ErrorMessage = "Job de descubrimiento no encontrado.";
+            res.ErrorMessage = "Lote de descubrimiento no encontrado.";
             return res;
         }
 

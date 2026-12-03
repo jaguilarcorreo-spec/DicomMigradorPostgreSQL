@@ -81,8 +81,8 @@
             Es el umbral que dispara la subdivisión: no se envía al PACS. Debe ser <strong>igual o menor</strong> que el máximo de resultados
             que el PACS devuelve por consulta (en GE, 500). Si es mayor, una respuesta recortada por el PACS parece completa: en una prueba real,
             con límite 550 un trimestre dio 43.966 estudios en vez de 156.334. Por eso, al terminar el descubrimiento se busca la huella de ese
-            tope (varias particiones con exactamente el mismo número de estudios, el máximo del job y por debajo del límite): si aparece, el
-            límite del job <strong>se baja solo</strong> a ese número, esas particiones se vuelven a consultar y queda anotado en el registro de
+            tope (varias particiones con exactamente el mismo número de estudios, el máximo del lote y por debajo del límite): si aparece, el
+            límite del lote <strong>se baja solo</strong> a ese número, esas particiones se vuelven a consultar y queda anotado en el registro de
             peticiones. Bajar el límite por debajo del tope no pierde nada: solo hace más consultas.
         </p>
         <table class="data-table" style="width:100%;font-size:var(--fs-md)">
@@ -106,7 +106,7 @@
             </thead>
             <tbody>
                 <tr><td><span class="status-badge s-Pending">Pending</span></td><td>Esperando ser procesada por un worker.</td></tr>
-                <tr><td><span class="status-badge s-Running">Running</span></td><td>Worker realizando la consulta al PACS. Si el servicio se cae a mitad, al reanudar el job la partición vuelve a <code>Pending</code> sin gastar intento. Si falla un momento la base de datos, también vuelve a <code>Pending</code> y el worker lo reintenta solo cuando la base responde.</td></tr>
+                <tr><td><span class="status-badge s-Running">Running</span></td><td>Worker realizando la consulta al PACS. Si el servicio se cae a mitad, al reanudar el lote la partición vuelve a <code>Pending</code> sin gastar intento. Si falla un momento la base de datos, también vuelve a <code>Pending</code> y el worker lo reintenta solo cuando la base responde.</td></tr>
                 <tr><td><span class="status-badge s-Completed">Completed</span></td><td>Procesada con éxito, sin truncamiento.</td></tr>
                 <tr><td><span class="status-badge s-Subdivided">Subdivided</span></td><td>Detectado posible truncamiento — se generaron particiones hijas.</td></tr>
                 <tr><td><span class="status-badge s-PossiblyTruncated">PossiblyTruncated</span></td><td>Datos posiblemente incompletos: llegó al último nivel de subdivisión y todavía rozó el límite, o se subdividió sin poder garantizar cubrirlo todo (estudios sin hora, reparto por modalidad). Si tenía hijas, estas se procesan igual. El motivo queda en el error de la partición. <em>Estado terminal — no se reintenta.</em></td></tr>
@@ -114,8 +114,8 @@
             </tbody>
         </table>
         <p style="margin:10px 0 0 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
-            El job solo se marca <code>Completed</code> cuando no queda ninguna partición <code>Pending</code> ni
-            <code>Running</code>. Si al terminar los workers quedara alguna sin consultar, el job pasa a
+            El lote solo se marca <code>Completed</code> cuando no queda ninguna partición <code>Pending</code> ni
+            <code>Running</code>. Si al terminar los workers quedara alguna sin consultar, el lote pasa a
             <code>Paused</code> para que lo reanudes, en lugar de cerrarse con huecos en el inventario.
         </p>
         <p style="margin:10px 0 0 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
@@ -127,17 +127,17 @@
         </p>
     </HelpSection>
 
-    <HelpSection Title="Inventario por job y migración derivada" Color="#3B82F6">
+    <HelpSection Title="Inventario por lote y migración derivada" Color="#3B82F6">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
-            <strong>Cada descubrimiento es independiente.</strong> Los estudios que cataloga un job —con sus series e
-            instancias— forman el inventario <strong>propio de ese job</strong>: la clave es única por
-            <code>(job + StudyInstanceUID)</code>. Un mismo <code>StudyInstanceUID</code> puede, por tanto, existir en
-            <strong>varios jobs a la vez</strong>, cada uno con su copia; <strong>dentro de un mismo job nunca se
-            duplica</strong> (al re-descubrir o reanudar, se actualiza). Así cada job se enumera, se limpia y se borra
+            <strong>Cada descubrimiento es independiente.</strong> Los estudios que cataloga un lote —con sus series e
+            instancias— forman el inventario <strong>propio de ese lote</strong>: la clave es única por
+            <code>(lote + StudyInstanceUID)</code>. Un mismo <code>StudyInstanceUID</code> puede, por tanto, existir en
+            <strong>varios lotes a la vez</strong>, cada uno con su copia; <strong>dentro de un mismo lote nunca se
+            duplica</strong> (al re-descubrir o reanudar, se actualiza). Así cada lote se enumera, se limpia y se borra
             por su cuenta, sin afectar a los demás aunque compartan estudios.
         </p>
         <p style="margin:0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
-            Desde la pantalla de detalle del job puedes <strong>exportar el inventario</strong> a CSV (en el orden en
+            Desde la pantalla de detalle del lote puedes <strong>exportar el inventario</strong> a CSV (en el orden en
             que se descubrieron los estudios; ordénalo por fecha en Excel si lo necesitas) o
             <strong>crear una migración desde el inventario</strong>, que usa esos estudios como origen sin volver a
             consultar al PACS, ganando tiempo y reduciendo carga sobre el origen.
@@ -174,13 +174,13 @@
 
     <HelpSection Title="Enumeración de UIDs para verificación Nivel 2" Color="var(--proc2)">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
-            Además de <strong>DESCUBRIR</strong> (catalogar los estudios), cada job ofrece un segundo proceso gobernado:
+            Además de <strong>DESCUBRIR</strong> (catalogar los estudios), cada lote ofrece un segundo proceso gobernado:
             <strong style="color:var(--proc2)">ENUMERAR</strong>. Enumera, estudio a estudio, los <code>SOPInstanceUID</code> de origen
-            <strong>por el mismo método que el descubrimiento</strong>: <strong>QIDO-instances</strong> si el job descubre por QIDO,
-            o <strong>C-FIND a nivel IMAGE</strong> si descubre por C-FIND (los jobs CSV, sin protocolo de consulta, usan QIDO si el
+            <strong>por el mismo método que el descubrimiento</strong>: <strong>QIDO-instances</strong> si el lote descubre por QIDO,
+            o <strong>C-FIND a nivel IMAGE</strong> si descubre por C-FIND (los lotes CSV, sin protocolo de consulta, usan QIDO si el
             origen tiene DICOMweb y C-FIND si no). Los almacena en el inventario. Es opcional y más lento que descubrir; tiene sus mismos controles
             (Iniciar/Pausar/Reanudar/Parar), su propia barra de progreso (con tiempo transcurrido e instancias acumuladas)
-            y usa los mismos <code>workers</code> del job.
+            y usa los mismos <code>workers</code> del lote.
         </p>
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             En la tabla de particiones, las columnas <strong>Serie UIDs</strong> e <strong>Instance UIDs</strong> muestran, por partición,
@@ -189,15 +189,15 @@
         <p style="margin:0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             Al <strong>crear una migración</strong> desde un inventario ya enumerado, esos UIDs se copian a la migración
             automáticamente y ésta queda marcada como <strong>Nivel 2</strong> (su verificación comparará conjuntos, no conteos).
-            La enumeración es <strong>idempotente</strong> y <strong>por job</strong>: reejecutarla solo procesa los estudios
-            de ese job que aún no tienen UIDs, y enumerar un job <strong>no afecta</strong> a otro que comparta el mismo estudio.
+            La enumeración es <strong>idempotente</strong> y <strong>por lote</strong>: reejecutarla solo procesa los estudios
+            de ese lote que aún no tienen UIDs, y enumerar un lote <strong>no afecta</strong> a otro que comparta el mismo estudio.
         </p>
     </HelpSection>
 
     <HelpSection Title="Modo CSV — importación de fichero" Color="var(--green)">
         <p style="margin:0 0 12px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
-            Selecciona <strong>CSV (importar fichero)</strong> como método al crear un job. El motor no consulta al PACS — lee el fichero
-            e inserta los estudios directamente en el inventario. El job pasa a <code>Completed</code> inmediatamente tras el import, sin particiones ni workers.
+            Selecciona <strong>CSV (importar fichero)</strong> como método al crear un lote. El motor no consulta al PACS — lee el fichero
+            e inserta los estudios directamente en el inventario. El lote pasa a <code>Completed</code> inmediatamente tras el import, sin particiones ni workers.
         </p>
         <table class="data-table" style="width:100%;font-size:var(--fs-md);margin-bottom:12px">
             <thead><tr><th>Parámetro</th><th>Valor</th></tr></thead>
@@ -224,21 +224,21 @@
         </table>
         <p style="margin:10px 0 0 0;color:var(--text-muted);font-size:var(--fs-sm)">
             Los UIDs duplicados dentro del mismo fichero se omiten (solo se inserta el primero).
-            Un estudio ya existente <strong>en este job</strong> se actualiza; el mismo estudio en otro job es una copia
-            independiente (inventario por job).
+            Un estudio ya existente <strong>en este lote</strong> se actualiza; el mismo estudio en otro lote es una copia
+            independiente (inventario por lote).
             Las columnas opcionales ausentes se importan como vacías.
         </p>
     </HelpSection>
 
-    <HelpSection Title="Acciones sobre un job" Color="var(--orange)">
+    <HelpSection Title="Acciones sobre un lote" Color="var(--orange)">
         <table class="data-table" style="width:100%;font-size:var(--fs-md)">
             <thead><tr><th>Acción</th><th>Descripción</th></tr></thead>
             <tbody>
-                <tr><td><strong><NavIcon Name="play" Inline /> Iniciar / Reanudar</strong></td><td>Lanza los workers para procesar particiones pendientes. Un job que estaba en marcha se reanuda solo al reiniciar el servicio. Si un error inesperado detiene los workers, el job pasa a <strong>Paused</strong> (con correo de «descubrimiento fallido») y basta con reanudarlo: continúa donde lo dejó.</td></tr>
+                <tr><td><strong><NavIcon Name="play" Inline /> Iniciar / Reanudar</strong></td><td>Lanza los workers para procesar particiones pendientes. Un lote que estaba en marcha se reanuda solo al reiniciar el servicio. Si un error inesperado detiene los workers, el lote pasa a <strong>Paused</strong> (con correo de «descubrimiento fallido») y basta con reanudarlo: continúa donde lo dejó.</td></tr>
                 <tr><td><strong><NavIcon Name="pause" Inline /> Pausar</strong></td><td>Detiene los workers al momento: las consultas en curso se cortan y sus particiones vuelven a Pendiente sin gastar intento; se repiten al reanudar.</td></tr>
                 <tr><td><strong><NavIcon Name="edit" Inline /> Editar</strong></td><td>Modifica nombre, descripción, rango de fechas, método, límite y workers. Si cambias el rango deberás reiniciar el descubrimiento.</td></tr>
-                <tr><td><strong><NavIcon Name="clean" Inline /> Limpiar</strong></td><td>Resetea todas las particiones a Pendiente y borra los estudios descubiertos. <strong>Mantiene la configuración.</strong> Bloqueado si el job está Running.</td></tr>
-                <tr><td><strong><NavIcon Name="trash" Inline /> Eliminar</strong></td><td>Borra el job y toda su información (particiones, estudios, peticiones). Doble confirmación. Bloqueado si el job está Running. Con un inventario grande tarda unos minutos y muestra cuántos estudios lleva borrados; si se interrumpe, volver a eliminarlo continúa donde se quedó.</td></tr>
+                <tr><td><strong><NavIcon Name="clean" Inline /> Limpiar</strong></td><td>Resetea todas las particiones a Pendiente y borra los estudios descubiertos. <strong>Mantiene la configuración.</strong> Bloqueado si el lote está Running.</td></tr>
+                <tr><td><strong><NavIcon Name="trash" Inline /> Eliminar</strong></td><td>Borra el lote y toda su información (particiones, estudios, peticiones). Doble confirmación. Bloqueado si el lote está Running. Con un inventario grande tarda unos minutos y muestra cuántos estudios lleva borrados; si se interrumpe, volver a eliminarlo continúa donde se quedó.</td></tr>
             </tbody>
         </table>
     </HelpSection>
@@ -604,7 +604,7 @@
             <tbody>
                 <tr><td><span class="status-badge">Verbose</span></td><td>Máximo detalle. Hoy el código propio no emite en este nivel; útil sobre todo para las categorías de diagnóstico (más abajo).</td></tr>
                 <tr><td><span class="status-badge">Debug</span></td><td>Detalle fino de decisiones internas (qué protocolo se eligió, sondeos). Es el nivel de las <strong>categorías de diagnóstico</strong>.</td></tr>
-                <tr><td><span class="status-badge">Information</span></td><td><strong>Recomendado para diagnosticar.</strong> Ciclo de vida de jobs y migraciones, cada C-MOVE, cada partición, cada consulta C-FIND/QIDO.</td></tr>
+                <tr><td><span class="status-badge">Information</span></td><td><strong>Recomendado para diagnosticar.</strong> Ciclo de vida de lotes y migraciones, cada C-MOVE, cada partición, cada consulta C-FIND/QIDO.</td></tr>
                 <tr><td><span class="status-badge" style="color:var(--yellow);border:1px solid var(--yellow)">Warning</span></td><td><strong>Valor por defecto.</strong> Anomalías no fatales: truncamientos, pérdidas de conexión con reintento, accesos fallidos, licencia inválida.</td></tr>
                 <tr><td><span class="status-badge s-Failed">Error</span></td><td>Fallos reales: excepciones en workers, agotamiento de reintentos, auto-pausa por conexión, migración bloqueada por licencia.</td></tr>
                 <tr><td><span class="status-badge s-Failed">Fatal</span></td><td>Solo una caída inesperada de toda la aplicación.</td></tr>
@@ -751,7 +751,7 @@
 
     <HelpSection Title="Trazabilidad: quién hizo qué" Color="var(--yellow)">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
-            Los jobs de descubrimiento y las migraciones guardan <strong>quién los creó</strong>, y
+            Los lotes de descubrimiento y las migraciones guardan <strong>quién los creó</strong>, y
             ese dato se propaga al registro de auditoría. Las entradas escritas por los procesos
             automáticos quedan así:
         </p>
@@ -877,7 +877,7 @@
             <div style="padding:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px">
                 <div style="font-weight:600;font-size:var(--fs-base);color:var(--green);margin-bottom:6px"><NavIcon Name="monitor" Inline /> Interfaz / base de datos</div>
                 <div style="font-size:var(--fs-sm);color:var(--text-dim);line-height:1.5">
-                    Nodos DICOM, SCU local y los parámetros de cada migración o job de descubrimiento. Se guardan en la
+                    Nodos DICOM, SCU local y los parámetros de cada migración o lote de descubrimiento. Se guardan en la
                     base de datos PostgreSQL y se aplican <strong>en caliente</strong>, sin reiniciar.
                 </div>
             </div>
@@ -1075,8 +1075,8 @@
     [
         new("1", "Registrar nodos DICOM",          "#3B82F6",       "En 'Nodos DICOM' añades cada PACS (origen y destino) con su AET, host, puerto y, si lo soporta, su endpoint DICOMweb (Base URL, autenticación, paths de QIDO/WADO/STOW)."),
         new("2", "Configurar SCU local",            "var(--accent)", "En 'Config. local SCU' defines el AET, host e IP locales que verán los PACS al recibir un C-MOVE. Estos datos hay que registrarlos en el PACS origen."),
-        new("3", "Descubrir inventario (opcional)", "var(--proc2)", "Crea un Discovery Job para catalogar el PACS origen completo. Útil cuando el origen tiene millones de estudios o no puedes lanzar una migración a ciegas."),
-        new("4", "Crear migración",                 "var(--yellow)", "Define origen, destino, método y prioridad de modalidad. Puedes crearla desde cero o desde el inventario de un Discovery Job (más rápido)."),
+        new("3", "Descubrir inventario (opcional)", "var(--proc2)", "Crea un lote de descubrimiento para catalogar el PACS origen completo. Útil cuando el origen tiene millones de estudios o no puedes lanzar una migración a ciegas."),
+        new("4", "Crear migración",                 "var(--yellow)", "Define origen, destino, método y prioridad de modalidad. Puedes crearla desde cero o desde el inventario de un lote de descubrimiento (más rápido)."),
         new("5", "Ejecutar y verificar",            "var(--green)",  "Los N workers procesan estudios en paralelo. La verificación confirma la llegada al destino. Dos barras independientes (migración + verificación) muestran el progreso."),
         new("6", "Reintentos automáticos",          "var(--red)",    "Estudios fallidos pasan a Failed. Pulsando 'Reintentar fallidos' vuelven a la cola con todos sus intentos (MaxRetries)."),
     ];
@@ -1086,7 +1086,7 @@
     [
         new("dashboard", "Dashboard",       "var(--accent)", "Vista global: métricas agregadas, nodos registrados y desglose de estados con barras de progreso de migración y verificación por cada migración."),
         new("arrows", "Migraciones",     "var(--proc2)", "Listado de migraciones con sus dos barras de progreso. Detalle con tabs (Dashboard, Gráficas, Rendimiento, Estudios, Ventana, Logs) y acciones (Editar, Eliminar)."),
-        new("search", "Discovery Engine", "#3B82F6",       "Listado de jobs de descubrimiento. Detalle con métricas en tiempo real, tabla de particiones con paginación, inventario descubierto y exportación CSV/Excel."),
+        new("search", "Discovery Engine", "#3B82F6",       "Listado de lotes de descubrimiento. Detalle con métricas en tiempo real, tabla de particiones con paginación, inventario descubierto y exportación CSV/Excel."),
         new("server", "Nodos DICOM",      "var(--green)",  "CRUD de nodos: AET/host/puerto para DIMSE, Base URL + paths + auth para DICOMweb. Toggle independiente para DICOMweb."),
         new("sliders", "Config. local SCU","var(--orange)", "AET, hostname y puerto del C-STORE SCP local. El puerto solo se usa si el destino de la migración es este migrador."),
         new("activity", "Diagnóstico",      "var(--yellow)", "Comprobaciones antes de migrar: C-ECHO con cada nodo registrado, la configuración del SCU local, el generador de configuración para dar de alta los AE en el PACS origen y una lista de requisitos. No hace C-FIND ni QIDO: la conectividad DICOMweb se comprueba al usarla."),
@@ -1105,7 +1105,7 @@
         new("5", "Nivel 3 — DayTimeModality",     "var(--green)",  "Último recurso: si una franja de ~5 min sigue truncada, se reparte por modalidad (lista amplia de códigos DICOM, incluidos SC, AU, DG o PLAN, más las vistas en la respuesta), conservando la hora. Esa franja queda marcada PossiblyTruncated, porque los estudios sin modalidad o de una modalidad no listada más allá del corte podrían faltar."),
         new("5b", "Comprobación por modalidad",     "var(--accent)", "En todo día truncado se consulta además el día por modalidad, sin filtro de hora (particiones DayModalityCheck): los estudios sin hora (StudyTime) no caen en ninguna franja horaria y así se encuentran. Si una de esas consultas también llega al límite y trae estudios sin hora, queda «Posible truncamiento»."),
         new("6", "Estado terminal PossiblyTruncated", "var(--orange)", "Indica que la partición puede no estar completa: una franja por modalidad que aún roza el límite, o una subdivisión que no puede garantizar cubrirlo todo (ver niveles 2 y 3). La razón queda en el error de la partición. Señala una densidad extraordinaria o un límite de resultados demasiado bajo: conviene subirlo y repetir ese día."),
-        new("7", "Upsert al inventario del job",  "var(--red)",    "Cada estudio descubierto se inserta o actualiza por (job + StudyInstanceUID). Dentro del mismo job nunca se duplica, aunque varias particiones lo devuelvan; en otro job distinto es una copia independiente (inventario por job)."),
+        new("7", "Upsert al inventario del lote",  "var(--red)",    "Cada estudio descubierto se inserta o actualiza por (lote + StudyInstanceUID). Dentro del mismo lote nunca se duplica, aunque varias particiones lo devuelvan; en otro lote distinto es una copia independiente (inventario por lote)."),
     ];
 
     // ── Migration steps ─────────────────────────────────────────────────────
@@ -1113,7 +1113,7 @@
     private readonly MigrationStep[] _migrationSteps =
     [
         new("1", "Definición",              "#3B82F6",       "Crear migración: nodo origen, nodo destino, método de descubrimiento, método de transferencia, nº de hilos y prioridad de modalidades."),
-        new("2", "Carga de estudios",        "var(--accent)", "Poblar la tabla MigrationStudy vía C-FIND, QIDO-RS, importación CSV o desde el inventario de un Discovery Job. Cada estudio entra con estado Pending."),
+        new("2", "Carga de estudios",        "var(--accent)", "Poblar la tabla MigrationStudy vía C-FIND, QIDO-RS, importación CSV o desde el inventario de un lote de descubrimiento. Cada estudio entra con estado Pending."),
         new("3", "Ventana de ejecución",     "var(--yellow)", "Dos tramos independientes por migración. Cada tramo se activa por separado y elige SUS PROPIOS días de la semana, su horario y si cubre las 24 h del día. Por defecto se proponen lunes-viernes y sábado-domingo, pero los días son libres: los tramos pueden solaparse (el resultado es la unión) o dejar días sin cubrir. El WindowScheduler evalúa cada minuto si hay ALGÚN tramo abierto; si no lo hay, pausa automáticamente los workers (migración y verificación) y los reanuda al abrirse. Un tramo que cruza medianoche pertenece al día en que ARRANCA: un tramo L-V de 22:00 a 06:00 son las cinco noches de lunes a viernes, cada una hasta las 06:00 del día siguiente (incluida la madrugada del sábado). Un tramo de 24 h cubre el día natural completo y no se prolonga al siguiente. Sin ningún tramo activo no hay restricción horaria."),
         new("4", "Ejecución multihilo",      "var(--green)",  "N workers (configurable) procesan estudios en paralelo con lock atómico en BD. Cada worker coge un estudio, lo migra y actualiza su estado."),
         new("5", "Transferencia C-MOVE",     "var(--proc2)", "El worker ordena al PACS origen un C-MOVE al AE del destino. El PACS origen envía las instancias directamente al destino vía C-STORE, sin pasar por el migrador."),
@@ -1128,13 +1128,13 @@
     [
         new("Consultar inventarios, migraciones y logs", true, true,  true),
         new("Exportar CSV / Excel",                      true, true,  true),
-        new("Crear jobs y migraciones",                  true, true,  false),
+        new("Crear lotes y migraciones",                  true, true,  false),
         new("Iniciar, pausar y reanudar procesos",       true, true,  false),
         new("Enumerar UIDs (Nivel 2)",                   true, true,  false),
         new("Reintentar fallidos",                       true, true,  false),
         new("Editar propiedades y ventana horaria",      true, true,  false),
         new("Ejecutar diagnóstico contra los PACS",      true, true,  false),
-        new("Limpiar y eliminar jobs o migraciones",     true, false, false),
+        new("Limpiar y eliminar lotes o migraciones",     true, false, false),
         new("Gestionar nodos DICOM",                     true, false, false),
         new("Configuración local SCU",                   true, false, false),
         new("Cambiar el nivel de log en caliente",       true, false, false),

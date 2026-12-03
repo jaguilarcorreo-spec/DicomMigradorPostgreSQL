@@ -132,8 +132,8 @@ else
             new("Verificación completada",         "al terminar la verificación sin fallos",     () => _s!.NotifyVerificationCompleted, v => _s!.NotifyVerificationCompleted = v),
             new("Verificación con fallos",         "la verificación terminó con estudios fallidos", () => _s!.NotifyVerificationFailed, v => _s!.NotifyVerificationFailed = v),
             new("Auto-pausa por conexión",         "migración o verificación (un solo aviso)",    () => _s!.NotifyAutoPaused,            v => _s!.NotifyAutoPaused = v),
-            new("Descubrimiento completado",       "fin del job de descubrimiento",              () => _s!.NotifyDiscoveryCompleted, v => _s!.NotifyDiscoveryCompleted = v),
-            new("Descubrimiento con error",        "el job terminó con excepción",               () => _s!.NotifyDiscoveryFailed,    v => _s!.NotifyDiscoveryFailed = v),
+            new("Descubrimiento completado",       "fin del lote de descubrimiento",              () => _s!.NotifyDiscoveryCompleted, v => _s!.NotifyDiscoveryCompleted = v),
+            new("Descubrimiento con error",        "el lote terminó con excepción",               () => _s!.NotifyDiscoveryFailed,    v => _s!.NotifyDiscoveryFailed = v),
             new("Enumeración de UIDs terminada",   "captura Nivel 2 completada o fallida",        () => _s!.NotifyCaptureFinished,    v => _s!.NotifyCaptureFinished = v),
             new("Poblado desde inventario",        "fin del poblado en segundo plano",           () => _s!.NotifyPopulateFinished,   v => _s!.NotifyPopulateFinished = v),
         ];

@@ -84,7 +84,7 @@ public class DiscoveryEngine(
         var jobRepo = scope.ServiceProvider.GetRequiredService<IDiscoveryJobRepository>();
 
         var job = await jobRepo.GetByIdAsync(jobId)
-            ?? throw new InvalidOperationException($"Discovery Job {jobId} no encontrado");
+            ?? throw new InvalidOperationException($"Lote de descubrimiento {jobId} no encontrado");
 
         if (job.DiscoveryType != "Temporal")
         {
@@ -92,7 +92,7 @@ public class DiscoveryEngine(
             return;
         }
         if (job.StartDate is null || job.EndDate is null)
-            throw new InvalidOperationException("El job Temporal requiere StartDate y EndDate");
+            throw new InvalidOperationException("El lote Temporal requiere StartDate y EndDate");
 
         // Default strategy: 1 day = 1 partition
         var partitions = new List<DiscoveryPartition>();
@@ -136,7 +136,7 @@ public class DiscoveryEngine(
             var jobRepo = scope.ServiceProvider.GetRequiredService<IDiscoveryJobRepository>();
 
             var job = await jobRepo.GetByIdAsync(jobId)
-                ?? throw new InvalidOperationException($"Discovery Job {jobId} no encontrado");
+                ?? throw new InvalidOperationException($"Lote de descubrimiento {jobId} no encontrado");
 
             // Ensure partitions match the job's CURRENT date range. For Temporal jobs,
             // if the existing partitions fall outside [StartDate, EndDate] (e.g. the job

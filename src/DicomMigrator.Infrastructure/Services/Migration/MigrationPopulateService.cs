@@ -114,7 +114,7 @@ public class MigrationPopulateService(
                     .RaiseAsync(NotificationEvents.PopulateFinished, mig?.Name ?? $"#{migrationId}", new (string, string)[]
                     {
                         ("Origen → Destino", $"{mig?.OriginNode?.Alias ?? "?"} → {mig?.DestNode?.Alias ?? "?"}"),
-                        ("Inventario",       $"job de descubrimiento #{sourceJobId}"),
+                        ("Inventario",       $"lote de descubrimiento #{sourceJobId}"),
                     }, migrationId, "migration",
                     kpis: new (string, string)[]
                     {

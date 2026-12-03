@@ -153,7 +153,7 @@
     --text-dim:   #5a7394;
     --text-muted: #3a5070;
     --accent:     #00b4d8;
-    --accent2:    #0077b6;
+    --accent2:    #3a79a3;
     --green:      #4cae78;
     --yellow:     #d6a548;
     --red:        #d96a6a;
@@ -277,7 +277,7 @@ html, body { height: 100%; background: var(--bg); color: var(--text); font-famil
 /* ── BUTTONS ── */
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--r); font-size: var(--fs-md); font-weight: 500; cursor: pointer; border: none; transition: all 0.12s; font-family: var(--font-ui); text-decoration: none; white-space: nowrap; }
 .btn-primary { background: var(--accent2); color: #fff; }
-.btn-primary:hover { background: var(--accent); }
+.btn-primary:hover { background: #4689b5; }
 .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border2); }
 .btn-ghost:hover { color: var(--text); border-color: var(--text-dim); }
 .btn-danger { background: rgba(217,106,106,0.12); color: var(--red); border: 1px solid rgba(217,106,106,0.2); }
@@ -426,7 +426,7 @@ select.form-input { cursor: pointer; }
     transition:all 0.12s; background:var(--bg);
 }
 .tag-item:hover { border-color:var(--border2); background:rgba(255,255,255,0.02); }
-.tag-item-on { border-color:var(--accent2); background:rgba(0,119,182,0.08); }
+.tag-item-on { border-color:var(--accent2); background:rgba(58,121,163,0.10); }
 .tag-check { font-size:var(--fs-sm); color:var(--text-muted); width:12px; flex-shrink:0; }
 .tag-item-on .tag-check { color:var(--accent); }
 .tag-name { font-size:var(--fs-sm); color:var(--text); line-height:1.3; }

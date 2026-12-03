@@ -486,7 +486,7 @@ try
                     {
                         // Sin job de origen no se puede reanudar: marcarlo Failed para que
                         // no quede eternamente "poblando" en la UI.
-                        await migRepo.FinishPopulateAsync(m.Id, "Failed", "Interrumpido por reinicio (sin job de origen para reanudar).");
+                        await migRepo.FinishPopulateAsync(m.Id, "Failed", "Interrumpido por reinicio (sin lote de origen para reanudar).");
                     }
                 }
 
