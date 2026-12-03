@@ -68,7 +68,7 @@ else
         </div>
         <div class="cmp-body">
             <ul class="cmp-mlegend">
-                <li><span class="cmp-sw" style="background:var(--accent)"></span>Migrando (imágenes por segundo)</li>
+                <li><span class="cmp-sw" style="background:var(--proc1)"></span>Migrando (imágenes por segundo)</li>
                 <li><span class="cmp-sw" style="background:color-mix(in srgb, var(--orange) 45%, transparent)"></span>Auto-pausa</li>
                 <li><span class="cmp-sw" style="background:color-mix(in srgb, var(--text-muted) 40%, transparent)"></span>Pausa (ventana, manual…)</li>
                 <li><span class="cmp-sw" style="background:var(--border2)"></span>Media del lote</li>
@@ -194,7 +194,7 @@ else
                     @Inc("var(--text-dim)", "Pausas manuales", $"{PerformanceModel.Hm(m.Seconds(PauseKind.Manual))} en total" + (m.Count(PauseKind.Config) + m.Count(PauseKind.License) > 0 ? $" · {m.Count(PauseKind.Config)} por configuración · {m.Count(PauseKind.License)} por licencia" : ""), m.Count(PauseKind.Manual))
                     @Inc("var(--yellow)", "C-MOVE reintentados", "fallaron, volvieron a la cola gastando un intento", d.RetriedMoves)
                     @Inc("var(--red)", "Fallidos al terminar", $"{PerformanceModel.N(d.FailedPartial)} parciales (el destino rechazó imágenes) · {PerformanceModel.N(d.FailedNoSend)} sin envío · {PerformanceModel.N(d.Failed - d.FailedPartial - d.FailedNoSend)} otros", d.Failed)
-                    @Inc("var(--purple)", "Verificación fallida", "ver la pestaña Estudios", d.VerifyFailed)
+                    @Inc("var(--proc2)", "Verificación fallida", "ver la pestaña Estudios", d.VerifyFailed)
                 </ul>
                 @if (m.AuditPurged)
                 {
@@ -329,7 +329,7 @@ else
                 if (v > 0)
                 {
                     var t = row.StartLocal.AddMinutes(k * 15);
-                    <rect x="@F(x + 0.5)" y="@F(Y(v))" width="@F(Math.Max(1, bw - 1))" height="@F(baseY - Y(v))" rx="1.5" fill="var(--accent)"
+                    <rect x="@F(x + 0.5)" y="@F(Y(v))" width="@F(Math.Max(1, bw - 1))" height="@F(baseY - Y(v))" rx="1.5" fill="var(--proc1)"
                           data-tip="@PerformanceModel.Tip($"{t:HH:mm} · {row.Label}", $"{PerformanceModel.N(v, 1)} img/s · {PerformanceModel.N(b.Studies)} estudios")" />
                 }
             }
@@ -362,7 +362,7 @@ else
                 <rect x="@F(l + i * band)" y="@F(t)" width="@F(band)" height="@F(H - t - b)" fill="transparent" />
                 @if (v > 0)
                 {
-                    <path d="@RoundTop(x, Y(v), bw, Y(0) - Y(v), 3)" fill="@(i == _sel ? "var(--accent)" : "color-mix(in srgb, var(--accent) 55%, var(--surface))")" />
+                    <path d="@RoundTop(x, Y(v), bw, Y(0) - Y(v), 3)" fill="@(i == _sel ? "var(--proc1)" : "color-mix(in srgb, var(--proc1) 55%, var(--surface))")" />
                 }
                 @if (row.Total.AutoSeconds >= 60)
                 {
@@ -371,7 +371,7 @@ else
             </g>
             if (m.Rows.Count <= 31 || i % Math.Max(1, m.Rows.Count / 15) == 0)
             {
-                <g><text x="@F(x + bw / 2)" y="@F(H - 6)" text-anchor="middle" class="ax-tick" style="@(i == _sel ? "fill:var(--accent)" : null)">@row.Label.Split(' ')[^1]</text></g>
+                <g><text x="@F(x + bw / 2)" y="@F(H - 6)" text-anchor="middle" class="ax-tick" style="@(i == _sel ? "fill:var(--proc1)" : null)">@row.Label.Split(' ')[^1]</text></g>
             }
         }
     };
@@ -387,7 +387,7 @@ else
             var row = m.Rows[i]; var idx = i; var y = t + i * rowH;
             <g class="perf-click" @onclick="() => _sel = idx">
                 <rect x="0" y="@F(y)" width="@F(l - 4)" height="@F(rowH)" fill="transparent" />
-                <text x="@F(l - 6)" y="@F(y + rowH - (rowH < 14 ? 2 : 4))" text-anchor="end" class="ax-tick" style="@((rowH < 14 ? "font-size:var(--fs-chart-xs);" : "") + (i == _sel ? "fill:var(--accent)" : ""))">@row.Label</text>
+                <text x="@F(l - 6)" y="@F(y + rowH - (rowH < 14 ? 2 : 4))" text-anchor="end" class="ax-tick" style="@((rowH < 14 ? "font-size:var(--fs-chart-xs);" : "") + (i == _sel ? "fill:var(--proc1)" : ""))">@row.Label</text>
                 @for (var h = 0; h < m.AxisHours; h++)
                 {
                     var c = row.Hours[h];
@@ -402,7 +402,7 @@ else
             </g>
             if (i == _sel)
             {
-                <rect x="@F(l - 1)" y="@F(y)" width="@F(W - l - r + 2)" height="@F(rowH)" rx="3" fill="none" stroke="var(--accent)" />
+                <rect x="@F(l - 1)" y="@F(y)" width="@F(W - l - r + 2)" height="@F(rowH)" rx="3" fill="none" stroke="var(--proc1)" />
             }
         }
         var ly = t + m.Rows.Count * rowH + 14;
@@ -438,7 +438,7 @@ else
             if (v > 0)
             {
                 var when = row.StartLocal.AddMinutes(k * 15);
-                <rect x="@F(x + 0.5)" y="@F(Y(v))" width="@F(Math.Max(1, bw - 1))" height="@F(b - Y(v))" fill="var(--accent)"
+                <rect x="@F(x + 0.5)" y="@F(Y(v))" width="@F(Math.Max(1, bw - 1))" height="@F(b - Y(v))" fill="var(--proc1)"
                       data-tip="@PerformanceModel.Tip($"{when:HH:mm}", $"{PerformanceModel.N(v, 1)} img/s · {PerformanceModel.N(c.Studies)} estudios")" />
             }
         }
@@ -471,7 +471,7 @@ else
             var v = vals[h]; var x = l + h * band + (band - bw) / 2;
             if (v > 0)
             {
-                <path d="@RoundTop(x, Y(v), bw, Y(0) - Y(v), 3)" fill="@(v == worst ? "var(--orange)" : "var(--accent)")"
+                <path d="@RoundTop(x, Y(v), bw, Y(0) - Y(v), 3)" fill="@(v == worst ? "var(--orange)" : "var(--proc1)")"
                       data-tip="@PerformanceModel.Tip($"{m.HourLabel(h)}:00–{(m.AxisStartHour + h + 1) % 24:00}:00", $"{PerformanceModel.N(v, dec)} {unit} (media de las jornadas)")" />
                 if (v == best || v == worst)
                 {

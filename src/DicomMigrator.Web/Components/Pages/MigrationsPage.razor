@@ -37,7 +37,7 @@
             <button class="btn btn-ghost btn-sm" @onclick="OpenEditMigration" title="Editar propiedades"><NavIcon Name="edit" /> Editar</button>
         </AuthorizeView>
         <AuthorizeView Roles="Administrador" Context="cAdm">
-            <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);border:1px solid rgba(239,68,68,0.25)"
+            <button class="btn btn-sm" style="background:rgba(217,106,106,0.08);color:var(--red);border:1px solid rgba(217,106,106,0.25)"
                     @onclick="RequestDeleteMigration" title="Eliminar migración"><NavIcon Name="trash" Inline /> Eliminar</button>
         </AuthorizeView>
     </div>
@@ -52,17 +52,17 @@
     {
         var pct = _detail.PopulateTotal > 0
             ? (int)Math.Round(100.0 * _detail.PopulateDone / _detail.PopulateTotal) : 0;
-        <div style="padding:12px 16px;background:var(--card);border:1px solid var(--accent);
+        <div style="padding:12px 16px;background:var(--card);border:1px solid var(--proc1);
                     border-radius:8px;margin-bottom:14px">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-                <span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block"></span>
-                <span style="font-size:var(--fs-md);color:var(--accent);font-weight:600">Poblando desde el inventario…</span>
+                <span style="width:7px;height:7px;border-radius:50%;background:var(--proc1);display:inline-block"></span>
+                <span style="font-size:var(--fs-md);color:var(--proc1);font-weight:600">Poblando desde el inventario…</span>
                 <span style="margin-left:auto;font-size:var(--fs-md);color:var(--text-dim)">
                     @_detail.PopulateDone.ToString("N0") / @_detail.PopulateTotal.ToString("N0") estudios (@pct%)
                 </span>
             </div>
             <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden">
-                <div style="height:100%;width:@pct%;background:var(--accent);transition:width .4s"></div>
+                <div style="height:100%;width:@pct%;background:var(--proc1);transition:width .4s"></div>
             </div>
             <div style="font-size:var(--fs-sm);color:var(--text-muted);margin-top:6px">
                 Se insertan los estudios y se copian sus UIDs Nivel 2. Puedes esperar aquí; la migración
@@ -84,7 +84,7 @@
                 background:var(--card);border:1px solid var(--border);border-radius:8px;
                 margin-bottom:14px;flex-wrap:wrap">
 
-        <span style="font-size:var(--fs-sm);color:var(--accent);margin-right:4px">MIGRACIÓN</span>
+        <span style="font-size:var(--fs-sm);color:var(--proc1);margin-right:4px">MIGRACIÓN</span>
 
         @* Iniciar: cuando no está corriendo ni pausada (Draft/Ready/Completed/Cancelled/Failed).
            Mientras se puebla desde el inventario, el botón se muestra deshabilitado: aún no hay
@@ -109,8 +109,8 @@
         @* Pausar: solo Running — detiene el proceso, no los hilos en curso *@
         @if (_detail.Status == "Running")
         {
-            <button class="btn btn-sm" style="background:rgba(245,158,11,0.12);color:var(--yellow);
-                          border:1px solid rgba(245,158,11,0.3)"
+            <button class="btn btn-sm" style="background:rgba(214,165,72,0.12);color:var(--yellow);
+                          border:1px solid rgba(214,165,72,0.3)"
                     @onclick="PauseMigrationAsync" disabled="@_actionBusy">
                 <NavIcon Name="pause" Inline /> Pausar
             </button>
@@ -119,8 +119,8 @@
         @* Parar: Running o Paused — para el proceso al terminar los hilos activos *@
         @if (_detail.Status is "Running" or "Paused")
         {
-            <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);
-                          border:1px solid rgba(239,68,68,0.2)"
+            <button class="btn btn-sm" style="background:rgba(217,106,106,0.08);color:var(--red);
+                          border:1px solid rgba(217,106,106,0.2)"
                     @onclick="StopMigrationAsync" disabled="@_actionBusy">
                 <NavIcon Name="stop" Inline /> Parar
             </button>
@@ -169,14 +169,14 @@
                 background:var(--card);border:1px solid var(--border);border-radius:8px;
                 margin-bottom:14px;flex-wrap:wrap">
 
-        <span style="font-size:var(--fs-sm);color:#a78bfa;margin-right:4px">VERIFICACIÓN</span>
+        <span style="font-size:var(--fs-sm);color:var(--proc2);margin-right:4px">VERIFICACIÓN</span>
 
         @* Iniciar: Idle o Completed (re-verificar). Si no hay Migrados, el proceso
            se auto-para enseguida (los workers salen al ver la cola vacía). *@
         @if (_detail.VerificationStatus is not ("Running" or "Paused"))
         {
-            <button class="btn btn-sm" style="background:rgba(167,139,250,0.12);color:#a78bfa;
-                          border:1px solid rgba(167,139,250,0.3)"
+            <button class="btn btn-sm" style="background:color-mix(in srgb, var(--proc2) 12%, transparent);color:var(--proc2);
+                          border:1px solid color-mix(in srgb, var(--proc2) 30%, transparent)"
                     @onclick="StartVerificationAsync" disabled="@_actionBusy">
                 <NavIcon Name="play" Inline /> Iniciar
             </button>
@@ -185,8 +185,8 @@
         @* Reanudar: Paused *@
         @if (_detail.VerificationStatus == "Paused")
         {
-            <button class="btn btn-sm" style="background:rgba(167,139,250,0.12);color:#a78bfa;
-                          border:1px solid rgba(167,139,250,0.3)"
+            <button class="btn btn-sm" style="background:color-mix(in srgb, var(--proc2) 12%, transparent);color:var(--proc2);
+                          border:1px solid color-mix(in srgb, var(--proc2) 30%, transparent)"
                     @onclick="ResumeVerificationAsync" disabled="@_actionBusy">
                 <NavIcon Name="play" Inline /> Reanudar
             </button>
@@ -195,8 +195,8 @@
         @* Pausar: Running — detiene el proceso, no los hilos en curso *@
         @if (_detail.VerificationStatus == "Running")
         {
-            <button class="btn btn-sm" style="background:rgba(245,158,11,0.12);color:var(--yellow);
-                          border:1px solid rgba(245,158,11,0.3)"
+            <button class="btn btn-sm" style="background:rgba(214,165,72,0.12);color:var(--yellow);
+                          border:1px solid rgba(214,165,72,0.3)"
                     @onclick="PauseVerificationAsync" disabled="@_actionBusy">
                 <NavIcon Name="pause" Inline /> Pausar
             </button>
@@ -205,8 +205,8 @@
         @* Parar: Running o Paused — para el proceso al terminar los hilos activos *@
         @if (_detail.VerificationStatus is "Running" or "Paused")
         {
-            <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);
-                          border:1px solid rgba(239,68,68,0.2)"
+            <button class="btn btn-sm" style="background:rgba(217,106,106,0.08);color:var(--red);
+                          border:1px solid rgba(217,106,106,0.2)"
                     @onclick="StopVerificationAsync" disabled="@_actionBusy">
                 <NavIcon Name="stop" Inline /> Parar
             </button>
@@ -228,9 +228,9 @@
         else if (_detail.VerificationStatus == "Running")
         {
             <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
-                <div style="width:7px;height:7px;border-radius:50%;background:#a78bfa;
-                            animation:pulse 1.5s infinite;box-shadow:0 0 6px #a78bfa"></div>
-                <span style="font-size:var(--fs-sm);color:#a78bfa">Verificando</span>
+                <div style="width:7px;height:7px;border-radius:50%;background:var(--proc2);
+                            animation:pulse 1.5s infinite;box-shadow:0 0 6px var(--proc2)"></div>
+                <span style="font-size:var(--fs-sm);color:var(--proc2)">Verificando</span>
             </div>
         }
         else if (_detail.VerificationAutoPaused)
@@ -399,7 +399,7 @@
     @* ── Confirmación de borrado de migración (doble confirmación) ── *@
     @if (_delStep > 0)
     {
-        <div class="card mb2" style="border-color:rgba(239,68,68,0.4)">
+        <div class="card mb2" style="border-color:rgba(217,106,106,0.4)">
             <div class="card-body" style="padding:16px 18px">
                 @if (_delStep == 1)
                 {
@@ -409,7 +409,7 @@
                     </div>
                     <div style="display:flex;gap:8px">
                         <button class="btn btn-ghost btn-sm" @onclick="@(() => _delStep = 0)">Cancelar</button>
-                        <button class="btn btn-sm" style="background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.3)"
+                        <button class="btn btn-sm" style="background:rgba(217,106,106,0.12);color:var(--red);border:1px solid rgba(217,106,106,0.3)"
                                 @onclick="@(() => _delStep = 2)">Sí, continuar</button>
                     </div>
                 }
@@ -557,12 +557,12 @@
             {
                 ("Total",     _stats.Total,              "var(--text)"),
                 ("Pendientes",_stats.Pending,            "var(--text-dim)"),
-                ("En curso",  _stats.Migrating,          "var(--accent)"),
+                ("En curso",  _stats.Migrating,          "var(--proc1)"),
                 ("Migrados",  _stats.Migrated,           "var(--green)"),
-                ("Verificados",_stats.Verified,          "var(--purple)"),
+                ("Verificados",_stats.Verified,          "var(--proc2)"),
                 ("Fallos mig.",  _stats.Failed,          "var(--red)"),
                 ("Fallos verif.",_stats.VerifyFailed,    "#f43f5e"),
-                ("Reintentos",_stats.RetryPending,       "#f97316"),
+                ("Reintentos",_stats.RetryPending,       "#d98a52"),
             })
             {
                 <div class="stat-card">
@@ -602,13 +602,13 @@
                                 <span style="font-size:var(--fs-xs);color:var(--text-dim)">
                                     @(_stats.Migrated + _stats.VerificationPending + _stats.Verified) / @_stats.Total
                                 </span>
-                                <span class="mono" style="color:var(--accent);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
+                                <span class="mono" style="color:var(--proc1);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
                                     @_stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                                 </span>
                             </div>
                         </div>
                         <div class="progress-track" style="height:8px">
-                            <div class="progress-fill" style="width:@(_stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--accent)"></div>
+                            <div class="progress-fill" style="width:@(_stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--proc1)"></div>
                         </div>
                     </div>
 
@@ -637,13 +637,13 @@
                                 <span style="font-size:var(--fs-xs);color:var(--text-dim)">
                                     @_stats.Verified / @_stats.Total
                                 </span>
-                                <span class="mono" style="color:var(--purple);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
+                                <span class="mono" style="color:var(--proc2);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
                                     @_stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                                 </span>
                             </div>
                         </div>
                         <div class="progress-track" style="height:8px">
-                            <div class="progress-fill" style="width:@(_stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--purple)"></div>
+                            <div class="progress-fill" style="width:@(_stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--proc2)"></div>
                         </div>
                     </div>
 
@@ -803,7 +803,7 @@
                                                 {
                                                     var secs = (int)(s.MigrationDate.Value - s.MigrationStartDate.Value).TotalSeconds;
                                                     var dur  = secs < 60 ? $"{secs}s" : $"{secs/60}m {secs%60}s";
-                                                    <span style="color:var(--accent);margin-left:5px" title="Duración transferencia">(@dur)</span>
+                                                    <span style="color:var(--proc1);margin-left:5px" title="Duración transferencia">(@dur)</span>
                                                 }
                                             </div>
                                         }
@@ -817,14 +817,14 @@
                                         @if (s.VerificationDate.HasValue && s.MigrationStatus is "Verified")
                                         {
                                             <div>
-                                                <span style="color:var(--purple)" title="Hora de finalización verificación">
+                                                <span style="color:var(--proc2)" title="Hora de finalización verificación">
                                                     @s.VerificationDate.Value.ToLocalTime().ToString("HH:mm:ss")
                                                 </span>
                                                 @if (s.VerificationStartDate.HasValue)
                                                 {
                                                     var secs = (int)(s.VerificationDate.Value - s.VerificationStartDate.Value).TotalSeconds;
                                                     var dur  = secs < 60 ? $"{secs}s" : $"{secs/60}m {secs%60}s";
-                                                    <span style="color:var(--purple);opacity:0.7;margin-left:5px" title="Duración verificación">(@dur)</span>
+                                                    <span style="color:var(--proc2);opacity:0.7;margin-left:5px" title="Duración verificación">(@dur)</span>
                                                 }
                                             </div>
                                         }
@@ -836,7 +836,7 @@
                                     </td>
                                     <td class="mono small">
                                         <span title="Intentos fallidos de migración (C-MOVE)" style="color:@(s.RetryCount > 0 ? "var(--yellow)" : "var(--text-dim)")">M:@s.RetryCount</span>
-                                        <span title="Intentos fallidos de verificación (comprobación de UIDs/conteos)" style="color:@(s.VerifyRetryCount > 0 ? "var(--purple)" : "var(--text-dim)");margin-left:6px">V:@s.VerifyRetryCount</span>
+                                        <span title="Intentos fallidos de verificación (comprobación de UIDs/conteos)" style="color:@(s.VerifyRetryCount > 0 ? "var(--proc2)" : "var(--text-dim)");margin-left:6px">V:@s.VerifyRetryCount</span>
                                     </td>
                                     <td>
                                         <div style="display:flex;gap:4px;align-items:center">
@@ -1095,10 +1095,9 @@ else
                             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                                 <span style="font-weight:700;font-size:var(--fs-base);color:var(--text)">@m.Name</span>
                                 <StatusBadge Status="@m.Status" />
-                                @* Estado del proceso de VERIFICACIÓN (morado), junto al badge
+                                @* Estado del proceso de VERIFICACIÓN (índigo), junto al badge
                                    semántico de la migración. El punto hereda el color del texto. *@
-                                <span class="status-badge" title="Estado de la verificación"
-                                      style="color:var(--purple);background:rgba(167,139,250,0.10);border:1px solid rgba(167,139,250,0.28)">
+                                <span class="status-badge proc2 p-@m.VerificationStatus" title="Estado de la verificación">
                                     <span class="status-dot"></span>Verificación · @StatusText.Es(m.VerificationStatus)
                                 </span>
                                 <span class="tag">@m.DiscoveryMethod</span>
@@ -1107,7 +1106,7 @@ else
                             </div>
                             @if (m.PopulateStatus == "Running")
                             {
-                                <div style="margin-top:3px;font-size:var(--fs-md);color:var(--accent);font-weight:600">
+                                <div style="margin-top:3px;font-size:var(--fs-md);color:var(--proc1);font-weight:600">
                                     Poblando desde el inventario… @m.PopulateDone.ToString("N0") / @m.PopulateTotal.ToString("N0") estudios
                                 </div>
                             }
@@ -1152,7 +1151,7 @@ else
                                     ("Total",      stats.Total,             "var(--text)"),
                                     ("Pendientes", stats.Pending,           "var(--text-dim)"),
                                     ("Migrados",   stats.Migrated,          "var(--green)"),
-                                    ("Verificados",stats.Verified,          "var(--purple)"),
+                                    ("Verificados",stats.Verified,          "var(--proc2)"),
                                     ("Fallidos",   stats.Failed,            "var(--red)"),
                                 })
                                 {
@@ -1167,17 +1166,17 @@ else
                                 <div style="display:flex;align-items:center;gap:8px">
                                     <span style="font-size:var(--fs-xs);color:var(--text-muted);min-width:104px;text-transform:uppercase;letter-spacing:0.06em">Migración</span>
                                     <div class="progress-track" style="flex:1">
-                                        <div class="progress-fill" style="width:@(stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--accent)"></div>
+                                        <div class="progress-fill" style="width:@(stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--proc1)"></div>
                                     </div>
-                                    <span class="mono" style="color:var(--accent);font-size:var(--fs-md);min-width:56px;text-align:right">@stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%</span>
+                                    <span class="mono" style="color:var(--proc1);font-size:var(--fs-md);min-width:56px;text-align:right">@stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%</span>
                                 </div>
                                 @* ── Barra de verificación (púrpura) ── *@
                                 <div style="display:flex;align-items:center;gap:8px">
                                     <span style="font-size:var(--fs-xs);color:var(--text-muted);min-width:104px;text-transform:uppercase;letter-spacing:0.06em">Verificación</span>
                                     <div class="progress-track" style="flex:1">
-                                        <div class="progress-fill" style="width:@(stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--purple)"></div>
+                                        <div class="progress-fill" style="width:@(stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--proc2)"></div>
                                     </div>
-                                    <span class="mono" style="color:var(--purple);font-size:var(--fs-md);min-width:56px;text-align:right">@stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%</span>
+                                    <span class="mono" style="color:var(--proc2);font-size:var(--fs-md);min-width:56px;text-align:right">@stats.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%</span>
                                 </div>
                             </div>
                         </div>
@@ -1291,9 +1290,9 @@ else
 
     static string VerifiedByStyle(string? v) => v switch
     {
-        "UidSet"        => "background:rgba(167,139,250,0.14);color:var(--purple)",
+        "UidSet"        => "background:color-mix(in srgb, var(--proc2) 14%, transparent);color:var(--proc2)",
         "Counts"        => "background:rgba(148,163,184,0.12);color:var(--text-dim)",
-        "ExistenceOnly" => "background:rgba(245,158,11,0.14);color:var(--yellow)",
+        "ExistenceOnly" => "background:rgba(214,165,72,0.14);color:var(--yellow)",
         _               => "background:rgba(148,163,184,0.12);color:var(--text-dim)",
     };
 
@@ -2140,8 +2139,8 @@ else
 
     static string StatusColor(string status) => status switch
     {
-        "Running"   => "var(--accent)",
-        "Completed" => "var(--purple)",
+        "Running"   => "var(--proc1)",
+        "Completed" => "var(--proc2)",
         "Paused"    => "var(--yellow)",
         "Failed"    => "var(--red)",
         _           => "var(--border2)"

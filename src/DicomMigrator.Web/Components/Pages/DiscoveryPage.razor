@@ -50,9 +50,9 @@ else if (_detail is not null)
             <button class="btn btn-ghost btn-sm" @onclick="OpenEditJob" title="Editar propiedades"><NavIcon Name="edit" /> Editar</button>
         </AuthorizeView>
         <AuthorizeView Roles="Administrador" Context="cAdm">
-            <button class="btn btn-sm" style="background:rgba(245,158,11,0.08);color:var(--yellow);border:1px solid rgba(245,158,11,0.25)"
+            <button class="btn btn-sm" style="background:rgba(214,165,72,0.08);color:var(--yellow);border:1px solid rgba(214,165,72,0.25)"
                     @onclick="RequestResetJob" title="Limpiar particiones y estudios descubiertos"><NavIcon Name="clean" Inline /> Limpiar</button>
-            <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);border:1px solid rgba(239,68,68,0.25)"
+            <button class="btn btn-sm" style="background:rgba(217,106,106,0.08);color:var(--red);border:1px solid rgba(217,106,106,0.25)"
                     @onclick="RequestDeleteJob" title="Eliminar job"><NavIcon Name="trash" Inline /> Eliminar</button>
         </AuthorizeView>
     </div>
@@ -72,7 +72,7 @@ else if (_detail is not null)
     <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;
                 background:var(--card);border:1px solid var(--border);border-radius:8px;
                 margin-bottom:14px;flex-wrap:wrap">
-        <span style="font-size:var(--fs-sm);color:var(--accent);margin-right:4px">DESCUBRIR</span>
+        <span style="font-size:var(--fs-sm);color:var(--proc1);margin-right:4px">DESCUBRIR</span>
         @if (_detail.DiscoveryType == "CSV")
         {
             @* CSV jobs complete immediately on import — no workers to start *@
@@ -86,7 +86,7 @@ else if (_detail is not null)
         }
         else if (_detail.Status == "Running")
         {
-            <button class="btn btn-sm" style="background:rgba(245,158,11,0.12);color:var(--yellow);border:1px solid rgba(245,158,11,0.3)"
+            <button class="btn btn-sm" style="background:rgba(214,165,72,0.12);color:var(--yellow);border:1px solid rgba(214,165,72,0.3)"
                     @onclick="PauseJobAsync" disabled="@_busy"><NavIcon Name="pause" Inline /> Pausar</button>
         }
         else if (_detail.Status == "Paused")
@@ -95,7 +95,7 @@ else if (_detail is not null)
         }
         @if (_stats.FailedPartitions > 0 && _detail.Status is not "Running")
         {
-            <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);border:1px solid rgba(239,68,68,0.25)"
+            <button class="btn btn-sm" style="background:rgba(217,106,106,0.08);color:var(--red);border:1px solid rgba(217,106,106,0.25)"
                     @onclick="RetryFailedAsync" disabled="@_busy"
                     title="Resetea las particiones fallidas a Pendiente para que los workers las reprocesen">
                 <NavIcon Name="retry" Inline /> Reintentar fallidas (@_stats.FailedPartitions)
@@ -110,8 +110,8 @@ else if (_detail is not null)
         }
         else
         {
-            @* Estado de DESCUBRIR en su propio tono (azul), para distinguirlo del de ENUMERAR *@
-            <span style="margin-left:auto;font-size:var(--fs-sm);font-weight:600;color:var(--accent)">@StatusText.Es(_detail.Status)</span>
+            @* Estado de DESCUBRIR en su propio tono (celeste), para distinguirlo del de ENUMERAR *@
+            <span style="margin-left:auto;font-size:var(--fs-sm);font-weight:600;color:@(_detail.Status == "Draft" ? "var(--text-dim)" : "var(--proc1)")">@StatusText.Es(_detail.Status)</span>
         }
     </div>
     </AuthorizeView>
@@ -121,7 +121,7 @@ else if (_detail is not null)
         <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;
                     background:var(--card);border:1px solid var(--border);border-radius:8px;
                     margin-bottom:14px;flex-wrap:wrap">
-            <span style="font-size:var(--fs-sm);color:#a78bfa;margin-right:4px">ENUMERAR</span>
+            <span style="font-size:var(--fs-sm);color:var(--proc2);margin-right:4px">ENUMERAR</span>
 
             @if (_stats.StudiesDiscovered == 0)
             {
@@ -131,36 +131,36 @@ else if (_detail is not null)
             }
             else if (_detail.CaptureStatus is not ("Running" or "Paused"))
             {
-                <button class="btn btn-sm" style="background:rgba(167,139,250,0.12);color:#a78bfa;border:1px solid rgba(167,139,250,0.3)"
+                <button class="btn btn-sm" style="background:color-mix(in srgb, var(--proc2) 12%, transparent);color:var(--proc2);border:1px solid color-mix(in srgb, var(--proc2) 30%, transparent)"
                         @onclick="StartCaptureAsync" disabled="@_busy"><NavIcon Name="play" Inline /> Iniciar</button>
             }
             @if (_detail.CaptureStatus == "Paused")
             {
-                <button class="btn btn-sm" style="background:rgba(167,139,250,0.12);color:#a78bfa;border:1px solid rgba(167,139,250,0.3)"
+                <button class="btn btn-sm" style="background:color-mix(in srgb, var(--proc2) 12%, transparent);color:var(--proc2);border:1px solid color-mix(in srgb, var(--proc2) 30%, transparent)"
                         @onclick="ResumeCaptureAsync" disabled="@_busy"><NavIcon Name="play" Inline /> Reanudar</button>
             }
             @if (_detail.CaptureStatus == "Running")
             {
-                <button class="btn btn-sm" style="background:rgba(245,158,11,0.12);color:var(--yellow);border:1px solid rgba(245,158,11,0.3)"
+                <button class="btn btn-sm" style="background:rgba(214,165,72,0.12);color:var(--yellow);border:1px solid rgba(214,165,72,0.3)"
                         @onclick="PauseCaptureAsync" disabled="@_busy"><NavIcon Name="pause" Inline /> Pausar</button>
             }
             @if (_detail.CaptureStatus is "Running" or "Paused")
             {
-                <button class="btn btn-sm" style="background:rgba(239,68,68,0.08);color:var(--red);border:1px solid rgba(239,68,68,0.2)"
+                <button class="btn btn-sm" style="background:rgba(217,106,106,0.08);color:var(--red);border:1px solid rgba(217,106,106,0.2)"
                         @onclick="StopCaptureAsync" disabled="@_busy"><NavIcon Name="stop" Inline /> Parar</button>
             }
 
             @if (_detail.CaptureStatus == "Running")
             {
                 <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
-                    <span style="width:7px;height:7px;border-radius:50%;background:#a78bfa;display:inline-block"></span>
-                    <span style="font-size:var(--fs-md);color:#a78bfa">Enumerando UIDs</span>
+                    <span style="width:7px;height:7px;border-radius:50%;background:var(--proc2);display:inline-block"></span>
+                    <span style="font-size:var(--fs-md);color:var(--proc2)">Enumerando UIDs</span>
                 </div>
             }
             else
             {
-                @* Estado de ENUMERAR en su propio tono (morado), para distinguirlo del de DESCUBRIR *@
-                <span style="margin-left:auto;font-size:var(--fs-sm);font-weight:600;color:#a78bfa">@StatusText.Es(_detail.CaptureStatus)</span>
+                @* Estado de ENUMERAR en su propio tono (índigo), para distinguirlo del de DESCUBRIR *@
+                <span style="margin-left:auto;font-size:var(--fs-sm);font-weight:600;color:@(_detail.CaptureStatus == "Idle" ? "var(--text-dim)" : "var(--proc2)")">@StatusText.Es(_detail.CaptureStatus)</span>
             }
         </div>
     </AuthorizeView>
@@ -208,7 +208,7 @@ else if (_detail is not null)
     @* ── Confirmación de limpieza ── *@
     @if (_resetStep > 0)
     {
-        <div class="card mb2" style="border-color:rgba(245,158,11,0.4)">
+        <div class="card mb2" style="border-color:rgba(214,165,72,0.4)">
             <div class="card-body" style="padding:16px 18px">
                 <div style="font-size:var(--fs-base);color:var(--text);margin-bottom:12px">
                     <NavIcon Name="clean" Inline /> ¿Limpiar el job <strong>@_detail.Name</strong>? Se restablecerán todas las particiones al estado inicial
@@ -217,7 +217,7 @@ else if (_detail is not null)
                 </div>
                 <div style="display:flex;gap:8px">
                     <button class="btn btn-ghost btn-sm" @onclick="@(() => _resetStep = 0)">Cancelar</button>
-                    <button class="btn btn-sm" style="background:rgba(245,158,11,0.15);color:var(--yellow);border:1px solid rgba(245,158,11,0.4)"
+                    <button class="btn btn-sm" style="background:rgba(214,165,72,0.15);color:var(--yellow);border:1px solid rgba(214,165,72,0.4)"
                             @onclick="ResetJobConfirmed" disabled="@_busy"><NavIcon Name="clean" Inline /> Sí, limpiar</button>
                 </div>
             </div>
@@ -227,7 +227,7 @@ else if (_detail is not null)
     @* ── Confirmación de borrado (doble confirmación) ── *@
     @if (_deleteStep > 0)
     {
-        <div class="card mb2" style="border-color:rgba(239,68,68,0.4)">
+        <div class="card mb2" style="border-color:rgba(217,106,106,0.4)">
             <div class="card-body" style="padding:16px 18px">
                 @if (_deleteStep == 1)
                 {
@@ -237,7 +237,7 @@ else if (_detail is not null)
                     </div>
                     <div style="display:flex;gap:8px">
                         <button class="btn btn-ghost btn-sm" @onclick="@(() => _deleteStep = 0)">Cancelar</button>
-                        <button class="btn btn-sm" style="background:rgba(239,68,68,0.12);color:var(--red);border:1px solid rgba(239,68,68,0.3)"
+                        <button class="btn btn-sm" style="background:rgba(217,106,106,0.12);color:var(--red);border:1px solid rgba(217,106,106,0.3)"
                                 @onclick="@(() => _deleteStep = 2)">Sí, continuar</button>
                     </div>
                 }
@@ -308,7 +308,7 @@ else if (_detail is not null)
                 </div>
                 @if (DatesChanged())
                 {
-                    <div style="padding:8px 12px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);border-radius:7px;font-size:var(--fs-sm);color:var(--yellow)">
+                    <div style="padding:8px 12px;background:rgba(214,165,72,0.08);border:1px solid rgba(214,165,72,0.25);border-radius:7px;font-size:var(--fs-sm);color:var(--yellow)">
                         ⚠ Has cambiado el rango de fechas. Las particiones existentes no se regeneran automáticamente;
                         deberás reiniciar el descubrimiento para aplicar el nuevo rango.
                     </div>
@@ -328,7 +328,7 @@ else if (_detail is not null)
         <div class="stat-card" title="Subdivididas en particiones hijas por truncamiento detectado"><div class="stat-label">Subdivididas</div><div class="stat-value" style="color:#3b82f6">@_stats.SubdividedPartitions</div></div>
         <div class="stat-card"><div class="stat-label">Pendientes</div><div class="stat-value">@_stats.PendingPartitions</div></div>
         <div class="stat-card"><div class="stat-label">Truncadas</div><div class="stat-value" style="color:var(--yellow)">@_stats.TruncatedPartitions</div></div>
-        <div class="stat-card"><div class="stat-label">Estudios</div><div class="stat-value" style="color:var(--accent)">@_stats.StudiesDiscovered</div></div>
+        <div class="stat-card"><div class="stat-label">Estudios</div><div class="stat-value" style="color:var(--proc1)">@_stats.StudiesDiscovered</div></div>
         <div class="stat-card"><div class="stat-label">Errores</div><div class="stat-value" style="color:var(--red)">@_stats.FailedPartitions</div></div>
     </div>
 
@@ -351,20 +351,20 @@ else if (_detail is not null)
                     </div>
                     <div style="display:flex;align-items:center;gap:8px">
                         <span style="font-size:var(--fs-xs);color:var(--text-dim)">@_stats.ProcessedPartitions / @_stats.TotalPartitions</span>
-                        <span class="mono" style="color:var(--accent);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
+                        <span class="mono" style="color:var(--proc1);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
                             @_stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                         </span>
                     </div>
                 </div>
                 <div class="progress-track" style="height:8px">
-                    <div class="progress-fill" style="width:@(_stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--accent)"></div>
+                    <div class="progress-fill" style="width:@(_stats.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--proc1)"></div>
                 </div>
                 <div style="display:flex;gap:16px;margin-top:10px;font-size:var(--fs-sm);color:var(--text-dim)">
                     <span>Peticiones: <strong style="color:var(--text)">@_stats.TotalRequests</strong></span>
                     <span>OK: <strong style="color:var(--green)">@_stats.OkRequests</strong></span>
                     <span title="Peticiones C-FIND/QIDO que recibieron error del PACS">Peticiones fallidas: <strong style="color:var(--red)">@_stats.FailedRequests</strong></span>
                     <span>·</span>
-                    <span>Nuevos: <strong style="color:var(--accent)">@_stats.StudiesNew</strong></span>
+                    <span>Nuevos: <strong style="color:var(--proc1)">@_stats.StudiesNew</strong></span>
                     <span>Existentes: <strong style="color:var(--text)">@_stats.StudiesExisting</strong></span>
                 </div>
             </div>
@@ -391,13 +391,13 @@ else if (_detail is not null)
                     </div>
                     <div style="display:flex;align-items:center;gap:8px">
                         <span style="font-size:var(--fs-xs);color:var(--text-dim)">@_capturedStudies / @_stats.StudiesDiscovered</span>
-                        <span class="mono" style="color:var(--purple);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
+                        <span class="mono" style="color:var(--proc2);font-size:var(--fs-lg);font-weight:700;min-width:60px;text-align:right">
                             @EnumerationPercent().ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                         </span>
                     </div>
                 </div>
                 <div class="progress-track" style="height:8px">
-                    <div class="progress-fill" style="width:@(EnumerationPercent().ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--purple)"></div>
+                    <div class="progress-fill" style="width:@(EnumerationPercent().ToString("F1", System.Globalization.CultureInfo.InvariantCulture))%;background:var(--proc2)"></div>
                 </div>
             </div>
         </div>
@@ -410,7 +410,7 @@ else if (_detail is not null)
                 <span style="font-size:var(--fs-sm);color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">Enumeración</span>
                 <span style="font-size:var(--fs-md);color:var(--text-dim)">
                     No consta ninguna enumeración en este job, pero su inventario tiene
-                    <strong style="color:var(--purple)">@_capturedInstances.ToString("N0")</strong>
+                    <strong style="color:var(--proc2)">@_capturedInstances.ToString("N0")</strong>
                     UIDs de instancia guardados de antes. Pulsa <strong>Enumerar</strong> para capturarlos de nuevo desde el origen.
                 </span>
             </div>
@@ -462,7 +462,7 @@ else if (_detail is not null)
                                                EnabledChanged="@(v => { _filterOn = v; _migError = ""; })" Changed="@(() => _migError = "")" />
                         @if (_capturedInstances > 0)
                         {
-                            <div style="font-size:var(--fs-sm);color:#a78bfa">
+                            <div style="font-size:var(--fs-sm);color:var(--proc2)">
                                 @if (_filterOn)
                                 {
                                     <text>✓ Verificación Nivel 2 automática: se copiarán los UIDs de origen ya enumerados de los estudios que entren.</text>
@@ -515,11 +515,11 @@ else if (_detail is not null)
                             <td class="mono small text-dim">@(p.StudyTimeFrom is null ? "—" : $"{p.StudyTimeFrom[..2]}-{p.StudyTimeTo![..2]}")</td>
                             <td><StatusBadge Status="@p.Status" /></td>
                             <td class="mono small">@p.StudiesFound</td>
-                            <td class="mono small" style="color:var(--accent)">@p.StudiesInserted</td>
+                            <td class="mono small" style="color:var(--proc1)">@p.StudiesInserted</td>
                             <td class="mono small text-dim">@p.AttemptCount</td>
                             <td class="mono small text-dim">@(p.DurationMs.HasValue ? $"{p.DurationMs.Value/1000:F1}s" : "—")</td>
-                            <td class="mono small" style="color:#a78bfa">@PartSeries(p.Id)</td>
-                            <td class="mono small" style="color:#a78bfa">@PartInstances(p.Id)</td>
+                            <td class="mono small" style="color:var(--proc2)">@PartSeries(p.Id)</td>
+                            <td class="mono small" style="color:var(--proc2)">@PartInstances(p.Id)</td>
                         </tr>
                     }
                 </tbody>
@@ -693,15 +693,13 @@ else
                         <div style="flex:1">
                             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
                                 <span style="font-weight:600">@j.Name</span>
-                                @* Dos estados por ficha: DESCUBRIR (azul) y ENUMERAR (morado),
+                                @* Dos estados por ficha: DESCUBRIR (celeste) y ENUMERAR (índigo),
                                    cada proceso con su propio color. El punto del badge hereda
                                    el color del texto (currentColor), así que basta con fijar color. *@
-                                <span class="status-badge" title="Estado del descubrimiento"
-                                      style="color:var(--accent);background:rgba(0,180,216,0.10);border:1px solid rgba(0,180,216,0.28)">
+                                <span class="status-badge proc1 p-@j.Status" title="Estado del descubrimiento">
                                     <span class="status-dot"></span>Descubrir · @StatusText.Es(j.Status)
                                 </span>
-                                <span class="status-badge" title="Estado de la enumeración de UIDs"
-                                      style="color:#a78bfa;background:rgba(167,139,250,0.10);border:1px solid rgba(167,139,250,0.28)">
+                                <span class="status-badge proc2 p-@j.CaptureStatus" title="Estado de la enumeración de UIDs">
                                     <span class="status-dot"></span>Enumerar · @StatusText.Es(j.CaptureStatus)
                                 </span>
                                 <span class="tag mono">@j.QueryMethod</span>
@@ -737,7 +735,7 @@ else
                                     ("Nuevos",      jc.Stats.StudiesNew.ToString("N0"),        "var(--green)"),
                                     ("Particiones", jc.Stats.TotalPartitions.ToString("N0"),   "var(--text)"),
                                     ("Fallidas",    jc.Stats.FailedPartitions.ToString("N0"),  "var(--red)"),
-                                    ("Instancias",  uidsPending ? "calculando…" : jc.CapturedInstances!.Value.ToString("N0"), "var(--purple)"),
+                                    ("Instancias",  uidsPending ? "calculando…" : jc.CapturedInstances!.Value.ToString("N0"), "var(--proc2)"),
                                 })
                                 {
                                     <div style="text-align:center">
@@ -747,15 +745,15 @@ else
                                 }
                             </div>
                             <div style="display:flex;flex-direction:column;gap:6px">
-                                @* ── Barra de DESCUBRIR (azul, % de particiones procesadas) ── *@
+                                @* ── Barra de DESCUBRIR (celeste, % de particiones procesadas) ── *@
                                 <div style="display:flex;align-items:center;gap:8px">
                                     <span style="font-size:var(--fs-xs);color:var(--text-muted);min-width:92px;text-transform:uppercase;letter-spacing:0.06em">Descubrir</span>
                                     <div class="progress-track" style="flex:1">
-                                        <div class="progress-fill" style="width:@(jc.Stats.ProgressPercent.ToString("F1", ci))%;background:var(--accent)"></div>
+                                        <div class="progress-fill" style="width:@(jc.Stats.ProgressPercent.ToString("F1", ci))%;background:var(--proc1)"></div>
                                     </div>
-                                    <span class="mono" style="color:var(--accent);font-size:var(--fs-md);min-width:56px;text-align:right">@(jc.Stats.ProgressPercent.ToString("F1", ci))%</span>
+                                    <span class="mono" style="color:var(--proc1);font-size:var(--fs-md);min-width:56px;text-align:right">@(jc.Stats.ProgressPercent.ToString("F1", ci))%</span>
                                 </div>
-                                @* ── Barra de ENUMERAR (morado). Solo es progreso real si la
+                                @* ── Barra de ENUMERAR (índigo). Solo es progreso real si la
                                    enumeración se ha iniciado para este job; si está en Idle no hubo
                                    enumeración (los UIDs que hubiera serían de datos anteriores al
                                    inventario por job) y se avisa en vez de pintar una barra al 100%. ── *@
@@ -765,9 +763,9 @@ else
                                     <div style="display:flex;align-items:center;gap:8px">
                                         <span style="font-size:var(--fs-xs);color:var(--text-muted);min-width:92px;text-transform:uppercase;letter-spacing:0.06em">Enumerar</span>
                                         <div class="progress-track" style="flex:1">
-                                            <div class="progress-fill" style="width:@(enumPct.ToString("F1", ci))%;background:#a78bfa"></div>
+                                            <div class="progress-fill" style="width:@(enumPct.ToString("F1", ci))%;background:var(--proc2)"></div>
                                         </div>
-                                        <span class="mono" style="color:#a78bfa;font-size:var(--fs-md);min-width:56px;text-align:right">@(uidsPending ? "…" : enumPct.ToString("F1", ci) + "%")</span>
+                                        <span class="mono" style="color:var(--proc2);font-size:var(--fs-md);min-width:56px;text-align:right">@(uidsPending ? "…" : enumPct.ToString("F1", ci) + "%")</span>
                                     </div>
                                 }
                                 else if (jc.CapturedInstances is > 0)

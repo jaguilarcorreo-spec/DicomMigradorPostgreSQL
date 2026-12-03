@@ -115,13 +115,13 @@ else
                             <th>Migración</th>
                             <th>Total</th>
                             <th style="color:#64748b">Pend.</th>
-                            <th style="color:var(--accent)">Migr.</th>
+                            <th style="color:var(--proc1)">Migr.</th>
                             <th style="color:var(--green)">Migrado</th>
-                            <th style="color:var(--purple)">Verif.</th>
+                            <th style="color:var(--proc2)">Verif.</th>
                             <th style="color:var(--red)">Fallido</th>
-                            <th style="color:#f97316">Reint.</th>
-                            <th style="color:var(--accent);text-align:right">Migración</th>
-                            <th style="color:var(--purple);text-align:right">Verificación</th>
+                            <th style="color:#d98a52">Reint.</th>
+                            <th style="color:var(--proc1);text-align:right">Migración</th>
+                            <th style="color:var(--proc2);text-align:right">Verificación</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -132,15 +132,15 @@ else
                                 <td style="font-weight:600;font-size:var(--fs-md)">@m?.Name</td>
                                 <td class="mono">@Fmt(s.Total)</td>
                                 <td class="mono" style="color:#64748b">@Fmt(s.Pending)</td>
-                                <td class="mono" style="color:var(--accent)">@Fmt(s.Migrating)</td>
+                                <td class="mono" style="color:var(--proc1)">@Fmt(s.Migrating)</td>
                                 <td class="mono" style="color:var(--green)">@Fmt(s.Migrated)</td>
-                                <td class="mono" style="color:var(--purple)">@Fmt(s.Verified)</td>
+                                <td class="mono" style="color:var(--proc2)">@Fmt(s.Verified)</td>
                                 <td class="mono" style="color:var(--red)">@Fmt(s.Failed)</td>
-                                <td class="mono" style="color:#f97316">@Fmt(s.RetryPending)</td>
-                                <td class="mono" style="color:var(--accent);text-align:right;font-weight:700">
+                                <td class="mono" style="color:#d98a52">@Fmt(s.RetryPending)</td>
+                                <td class="mono" style="color:var(--proc1);text-align:right;font-weight:700">
                                     @s.ProgressPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                                 </td>
-                                <td class="mono" style="color:var(--purple);text-align:right;font-weight:700">
+                                <td class="mono" style="color:var(--proc2);text-align:right;font-weight:700">
                                     @s.VerificationPercent.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%
                                 </td>
                             </tr>
@@ -251,8 +251,8 @@ else
 
     static string StatusColor(string status) => status switch
     {
-        "Running"   => "var(--accent)",
-        "Completed" => "var(--purple)",
+        "Running"   => "var(--proc1)",
+        "Completed" => "var(--proc2)",
         "Paused"    => "var(--yellow)",
         "Failed"    => "var(--red)",
         _           => "var(--border2)"

@@ -43,7 +43,7 @@
         }
     </HelpSection>
 
-    <HelpSection Title="Pantallas principales" Color="var(--purple)">
+    <HelpSection Title="Pantallas principales" Color="var(--proc2)">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px">
             @foreach (var s in _screens)
             {
@@ -69,7 +69,7 @@
         </p>
     </HelpSection>
 
-    <HelpSection Title="Particionado adaptativo (día → modalidad → hora)" Color="var(--purple)">
+    <HelpSection Title="Particionado adaptativo (día → modalidad → hora)" Color="var(--proc2)">
         <p style="margin:0 0 14px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             El motor empieza con una partición por día y baja de granularidad sólo cuando detecta posible truncamiento.
             Si el número de resultados devueltos es <strong>igual o mayor</strong> que el límite configurado, asume que el PACS truncó la respuesta y subdivide.
@@ -180,10 +180,10 @@
         </p>
     </HelpSection>
 
-    <HelpSection Title="Enumeración de UIDs para verificación Nivel 2" Color="#a78bfa">
+    <HelpSection Title="Enumeración de UIDs para verificación Nivel 2" Color="var(--proc2)">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             Además de <strong>DESCUBRIR</strong> (catalogar los estudios), cada job ofrece un segundo proceso gobernado:
-            <strong style="color:#a78bfa">ENUMERAR</strong>. Enumera, estudio a estudio, los <code>SOPInstanceUID</code> de origen
+            <strong style="color:var(--proc2)">ENUMERAR</strong>. Enumera, estudio a estudio, los <code>SOPInstanceUID</code> de origen
             <strong>por el mismo método que el descubrimiento</strong>: <strong>QIDO-instances</strong> si el job descubre por QIDO,
             o <strong>C-FIND a nivel IMAGE</strong> si descubre por C-FIND (los jobs CSV, sin protocolo de consulta, usan QIDO si el
             origen tiene DICOMweb y C-FIND si no). Los almacena en el inventario. Es opcional y más lento que descubrir; tiene sus mismos controles
@@ -268,7 +268,7 @@
         }
     </HelpSection>
 
-    <HelpSection Title="Multihilo y bloqueo atómico" Color="var(--purple)">
+    <HelpSection Title="Multihilo y bloqueo atómico" Color="var(--proc2)">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             Cada migración se procesa con <code>N workers</code> en paralelo (configurable). Cada worker toma su estudio con una
             sola sentencia atómica en PostgreSQL (<code>UPDATE … WHERE Id = (SELECT … ORDER BY … LIMIT 1 FOR UPDATE SKIP LOCKED)</code>):
@@ -288,8 +288,8 @@
             controles (Iniciar/Reanudar, Pausar, Parar) y su propio estado. En todas las vistas verás <strong>dos barras separadas</strong>:
         </p>
         <ul style="margin:0;padding-left:20px;color:var(--text-dim);font-size:var(--fs-base);line-height:1.8">
-            <li><span style="color:var(--accent);font-weight:600">Migración (cyan)</span> — porcentaje de estudios efectivamente transferidos al destino.</li>
-            <li><span style="color:var(--purple);font-weight:600">Verificación (púrpura)</span> — porcentaje de estudios confirmados en destino. Puede ser <strong>Nivel 1</strong> (coincidencia de conteos de series/instancias vía C-FIND/QIDO) o <strong>Nivel 2</strong> (comparación de los conjuntos de <code>SOPInstanceUID</code>), según la migración tenga o no UIDs capturados. Ver la sección «Verificación Nivel 2» más abajo.</li>
+            <li><span style="color:var(--proc1);font-weight:600">Migración (celeste)</span> — porcentaje de estudios efectivamente transferidos al destino.</li>
+            <li><span style="color:var(--proc2);font-weight:600">Verificación (índigo)</span> — porcentaje de estudios confirmados en destino. Puede ser <strong>Nivel 1</strong> (coincidencia de conteos de series/instancias vía C-FIND/QIDO) o <strong>Nivel 2</strong> (comparación de los conjuntos de <code>SOPInstanceUID</code>), según la migración tenga o no UIDs capturados. Ver la sección «Verificación Nivel 2» más abajo.</li>
         </ul>
         <p style="margin:10px 0 0 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             La verificación puede correr a la vez que la migración o lanzarse después. Si se queda sin estudios
@@ -303,7 +303,7 @@
         </p>
     </HelpSection>
 
-    <HelpSection Title="Verificación Nivel 2 — comparación de conjuntos de UIDs" Color="#a78bfa">
+    <HelpSection Title="Verificación Nivel 2 — comparación de conjuntos de UIDs" Color="var(--proc2)">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             La verificación tiene <strong>dos niveles</strong>, y cada estudio usa el que corresponda automáticamente:
         </p>
@@ -339,7 +339,7 @@
             Junto al estado aparece una etiqueta que dice <strong>qué se comprobó de verdad</strong>:
         </p>
         <ul style="margin:0 0 10px 0;padding-left:20px;color:var(--text-dim);font-size:var(--fs-base);line-height:1.8">
-            <li><strong style="color:var(--purple)">UID</strong> — se compararon los conjuntos de <code>SOPInstanceUID</code> (Nivel 2). Es la comprobación más fuerte.</li>
+            <li><strong style="color:var(--proc2)">UID</strong> — se compararon los conjuntos de <code>SOPInstanceUID</code> (Nivel 2). Es la comprobación más fuerte.</li>
             <li><strong>N.º</strong> — se compararon los conteos de series/instancias contra el origen (Nivel 1).</li>
             <li><strong style="color:var(--yellow)">solo existe</strong> — <strong>no se conocía ningún conteo de origen</strong>: únicamente se confirmó que el estudio está en el destino. No se ha comprobado que esté completo.</li>
         </ul>
@@ -529,7 +529,7 @@
         </table>
     </HelpSection>
 
-    <HelpSection Title="Transiciones" Color="var(--purple)">
+    <HelpSection Title="Transiciones" Color="var(--proc2)">
         <ul style="margin:0;padding-left:20px;color:var(--text-dim);font-size:var(--fs-base);line-height:1.8">
             <li><code>Pending → Migrating</code>: un worker adquiere el lock.</li>
             <li><code>Migrating → Migrated</code>: el C-MOVE termina con éxito.</li>
@@ -603,7 +603,7 @@
         </p>
     </HelpSection>
 
-    <HelpSection Title="Los seis niveles: qué se ve con cada uno" Color="var(--purple)">
+    <HelpSection Title="Los seis niveles: qué se ve con cada uno" Color="var(--proc2)">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             El nivel es un <strong>mínimo</strong>, no un filtro exclusivo: se escribe el nivel elegido y
             <strong>todos los más graves</strong>. De menos a más grave:
@@ -685,7 +685,7 @@
    ════════════════════════════════════════ *@
 @if (_tab == "access")
 {
-    <HelpSection Title="Acceso a la aplicación" Color="var(--purple)">
+    <HelpSection Title="Acceso a la aplicación" Color="var(--proc2)">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             La aplicación exige identificarse. Ninguna pantalla es accesible sin sesión, y las
             descargas de CSV y Excel también la requieren: contienen datos de paciente.
@@ -810,7 +810,7 @@
         </p>
     </HelpSection>
 
-    <HelpSection Title="Ejemplo: Orthanc (orthanc.json)" Color="var(--purple)">
+    <HelpSection Title="Ejemplo: Orthanc (orthanc.json)" Color="var(--proc2)">
         <pre style="background:var(--bg);padding:12px;border-radius:6px;font-size:var(--fs-sm);line-height:1.5;overflow-x:auto;color:var(--text-dim)">{
   "DicomAet" : "ORTHANC",
   "DicomPort" : 4242,
@@ -903,7 +903,7 @@
         </div>
     </HelpSection>
 
-    <HelpSection Title="appsettings.json — ubicación" Color="var(--purple)">
+    <HelpSection Title="appsettings.json — ubicación" Color="var(--proc2)">
         <p style="margin:0 0 10px 0;color:var(--text-dim);font-size:var(--fs-base);line-height:1.6">
             El fichero está en la raíz del ejecutable publicado, junto a <code>DicomMigrator.Web.exe</code>:
         </p>
@@ -969,7 +969,7 @@
         </table>
     </HelpSection>
 
-    <HelpSection Title="Sección Auth — acceso y sesiones" Color="var(--purple)">
+    <HelpSection Title="Sección Auth — acceso y sesiones" Color="var(--proc2)">
         <table class="data-table" style="width:100%;font-size:var(--fs-md)">
             <thead><tr><th>Clave</th><th>Descripción</th><th>Por defecto</th></tr></thead>
             <tbody>
@@ -1072,7 +1072,7 @@
     [
         new("1", "Registrar nodos DICOM",          "#3B82F6",       "En 'Nodos DICOM' añades cada PACS (origen y destino) con su AET, host, puerto y, si lo soporta, su endpoint DICOMweb (Base URL, autenticación, paths de QIDO/WADO/STOW)."),
         new("2", "Configurar SCU local",            "var(--accent)", "En 'Config. local SCU' defines el AET, host e IP locales que verán los PACS al recibir un C-MOVE. Estos datos hay que registrarlos en el PACS origen."),
-        new("3", "Descubrir inventario (opcional)", "var(--purple)", "Crea un Discovery Job para catalogar el PACS origen completo. Útil cuando el origen tiene millones de estudios o no puedes lanzar una migración a ciegas."),
+        new("3", "Descubrir inventario (opcional)", "var(--proc2)", "Crea un Discovery Job para catalogar el PACS origen completo. Útil cuando el origen tiene millones de estudios o no puedes lanzar una migración a ciegas."),
         new("4", "Crear migración",                 "var(--yellow)", "Define origen, destino, método y prioridad de modalidad. Puedes crearla desde cero o desde el inventario de un Discovery Job (más rápido)."),
         new("5", "Ejecutar y verificar",            "var(--green)",  "Los N workers procesan estudios en paralelo. La verificación confirma la llegada al destino. Dos barras independientes (migración + verificación) muestran el progreso."),
         new("6", "Reintentos automáticos",          "var(--red)",    "Estudios fallidos pasan a Failed. Pulsando 'Reintentar fallidos' vuelven a la cola con todos sus intentos (MaxRetries)."),
@@ -1082,12 +1082,12 @@
     private readonly Screen[] _screens =
     [
         new("dashboard", "Dashboard",       "var(--accent)", "Vista global: métricas agregadas, nodos registrados y desglose de estados con barras de progreso de migración y verificación por cada migración."),
-        new("arrows", "Migraciones",     "var(--purple)", "Listado de migraciones con sus dos barras de progreso. Detalle con tabs (Dashboard, Gráficas, Rendimiento, Estudios, Ventana, Logs) y acciones (Editar, Eliminar)."),
+        new("arrows", "Migraciones",     "var(--proc2)", "Listado de migraciones con sus dos barras de progreso. Detalle con tabs (Dashboard, Gráficas, Rendimiento, Estudios, Ventana, Logs) y acciones (Editar, Eliminar)."),
         new("search", "Discovery Engine", "#3B82F6",       "Listado de jobs de descubrimiento. Detalle con métricas en tiempo real, tabla de particiones con paginación, inventario descubierto y exportación CSV/Excel."),
         new("server", "Nodos DICOM",      "var(--green)",  "CRUD de nodos: AET/host/puerto para DIMSE, Base URL + paths + auth para DICOMweb. Toggle independiente para DICOMweb."),
         new("sliders", "Config. local SCU","var(--orange)", "AET, hostname y puerto del C-STORE SCP local. El puerto solo se usa si el destino de la migración es este migrador."),
         new("activity", "Diagnóstico",      "var(--yellow)", "Comprobaciones antes de migrar: C-ECHO con cada nodo registrado, la configuración del SCU local, el generador de configuración para dar de alta los AE en el PACS origen y una lista de requisitos. No hace C-FIND ni QIDO: la conectividad DICOMweb se comprueba al usarla."),
-        new("users", "Usuarios",         "var(--purple)", "Alta, edición y desactivación de usuarios, asignación de rol, reseteo de contraseña y desbloqueo de cuentas. Solo visible para el rol Administrador."),
+        new("users", "Usuarios",         "var(--proc2)", "Alta, edición y desactivación de usuarios, asignación de rol, reseteo de contraseña y desbloqueo de cuentas. Solo visible para el rol Administrador."),
         new("list", "Logs y auditoría", "var(--text)",   "Últimas 300 líneas del fichero de log del día y las 200 entradas de auditoría más recientes, en hora local; se actualizan con el botón Actualizar (no en vivo). El nivel de log se cambia en caliente (solo Administrador). Rolling file diario en disco."),
     ];
 
@@ -1098,7 +1098,7 @@
         new("1", "Particionado inicial por día",  "#3B82F6",       "Se genera una partición tipo 'Day' por cada día del rango configurado. Si el rango es 2026-01-01 → 2026-06-30, se crean ~180 particiones."),
         new("2", "Worker procesa una partición",  "var(--accent)", "Lock atómico en BD asegura que cada partición la procesa un solo worker. Lanza C-FIND o QIDO-RS con el filtro de fecha y, si aplica, modalidad y franja horaria."),
         new("3", "Detección de truncamiento",     "var(--yellow)", "Con C-FIND, si el PACS devuelve un número de resultados ≥ al límite configurado, se asume truncamiento y se subdivide. Con QIDO-RS no hace falta: se piden las páginas siguientes (offset) hasta leer el día entero; solo si el servidor no pagina bien se subdivide."),
-        new("4", "Nivel 2 — DayTime",             "var(--purple)", "El día truncado se parte por hora (StudyTime) en 4 franjas de 6 h y, si alguna sigue truncada, se biseca (la mitad cada vez) hasta bajar del límite o llegar a un suelo de ~5 min. Partir por hora no depende de la modalidad, así que no se pierden estudios de modalidades poco habituales. Las franjas se solapan un segundo para no dejar huecos. Si la muestra del día trae estudios sin hora, el día queda como PossiblyTruncated: los sin hora más allá del corte no los encuentra ninguna franja."),
+        new("4", "Nivel 2 — DayTime",             "var(--proc2)", "El día truncado se parte por hora (StudyTime) en 4 franjas de 6 h y, si alguna sigue truncada, se biseca (la mitad cada vez) hasta bajar del límite o llegar a un suelo de ~5 min. Partir por hora no depende de la modalidad, así que no se pierden estudios de modalidades poco habituales. Las franjas se solapan un segundo para no dejar huecos. Si la muestra del día trae estudios sin hora, el día queda como PossiblyTruncated: los sin hora más allá del corte no los encuentra ninguna franja."),
         new("5", "Nivel 3 — DayTimeModality",     "var(--green)",  "Último recurso: si una franja de ~5 min sigue truncada, se reparte por modalidad (lista amplia de códigos DICOM, incluidos SC, AU, DG o PLAN, más las vistas en la respuesta), conservando la hora. Esa franja queda marcada PossiblyTruncated, porque los estudios sin modalidad o de una modalidad no listada más allá del corte podrían faltar."),
         new("5b", "Comprobación por modalidad",     "var(--accent)", "En todo día truncado se consulta además el día por modalidad, sin filtro de hora (particiones DayModalityCheck): los estudios sin hora (StudyTime) no caen en ninguna franja horaria y así se encuentran. Si una de esas consultas también llega al límite y trae estudios sin hora, queda «Posible truncamiento»."),
         new("6", "Estado terminal PossiblyTruncated", "var(--orange)", "Indica que la partición puede no estar completa: una franja por modalidad que aún roza el límite, o una subdivisión que no puede garantizar cubrirlo todo (ver niveles 2 y 3). La razón queda en el error de la partición. Señala una densidad extraordinaria o un límite de resultados demasiado bajo: conviene subirlo y repetir ese día."),
@@ -1113,7 +1113,7 @@
         new("2", "Carga de estudios",        "var(--accent)", "Poblar la tabla MigrationStudy vía C-FIND, QIDO-RS, importación CSV o desde el inventario de un Discovery Job. Cada estudio entra con estado Pending."),
         new("3", "Ventana de ejecución",     "var(--yellow)", "Dos tramos independientes por migración. Cada tramo se activa por separado y elige SUS PROPIOS días de la semana, su horario y si cubre las 24 h del día. Por defecto se proponen lunes-viernes y sábado-domingo, pero los días son libres: los tramos pueden solaparse (el resultado es la unión) o dejar días sin cubrir. El WindowScheduler evalúa cada minuto si hay ALGÚN tramo abierto; si no lo hay, pausa automáticamente los workers (migración y verificación) y los reanuda al abrirse. Un tramo que cruza medianoche pertenece al día en que ARRANCA: un tramo L-V de 22:00 a 06:00 son las cinco noches de lunes a viernes, cada una hasta las 06:00 del día siguiente (incluida la madrugada del sábado). Un tramo de 24 h cubre el día natural completo y no se prolonga al siguiente. Sin ningún tramo activo no hay restricción horaria."),
         new("4", "Ejecución multihilo",      "var(--green)",  "N workers (configurable) procesan estudios en paralelo con lock atómico en BD. Cada worker coge un estudio, lo migra y actualiza su estado."),
-        new("5", "Transferencia C-MOVE",     "var(--purple)", "El worker ordena al PACS origen un C-MOVE al AE del destino. El PACS origen envía las instancias directamente al destino vía C-STORE, sin pasar por el migrador."),
+        new("5", "Transferencia C-MOVE",     "var(--proc2)", "El worker ordena al PACS origen un C-MOVE al AE del destino. El PACS origen envía las instancias directamente al destino vía C-STORE, sin pasar por el migrador."),
         new("6", "Verificación independiente","var(--orange)", "Multihilo. Lanza C-FIND o QIDO contra el destino para confirmar la presencia del estudio. Estado VerificationPending → Verified o VerificationFailed."),
         new("7", "Reintentos automáticos",   "var(--red)",    "Si el C-MOVE falla, el estudio pasa a RetryPending. Tras un delay configurable vuelve a la cola. Al agotar MaxRetries intentos pasa a Failed."),
     ];
