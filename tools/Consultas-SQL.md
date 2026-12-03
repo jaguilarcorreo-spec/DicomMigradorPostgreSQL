@@ -10,7 +10,7 @@ Recopilación de las consultas más representativas usadas durante el proyecto, 
 SELECT "Id", "Name", "Status", "VerificationStatus" FROM "Migrations" ORDER BY "Id";
 ```
 
-Para el informe completo de rendimiento de uno o varios lotes, listo para Excel, usa las funciones de [Informe-Rendimiento.sql](Informe-Rendimiento.sql) (ver [Informe-Rendimiento.md](Informe-Rendimiento.md)). Las consultas de esta página sirven para preguntas sueltas.
+Para el informe completo de rendimiento de uno o varios lotes, listo para Excel, usa las funciones de [Informe-Rendimiento.sql](Informe-Rendimiento.sql) (ver [Informe-Rendimiento.md](Informe-Rendimiento.md)). Para los estudios fallidos con sus instancias y el motivo, [Informe-Fallidos.sql](Informe-Fallidos.sql) (ver [Informe-Fallidos.md](Informe-Fallidos.md)). Las consultas de esta página sirven para preguntas sueltas.
 
 ---
 
