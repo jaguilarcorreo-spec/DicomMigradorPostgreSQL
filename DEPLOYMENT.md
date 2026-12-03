@@ -23,7 +23,7 @@ la propia app aplica las migraciones al arrancar.
 ## Instalador (atajo para los pasos 1–3 y 8)
 
 `installer\build-installer.ps1` genera `installer\out\DicomMigrator-Setup-<versión>.exe`
-(requiere .NET 9 SDK e Inno Setup 6.3+):
+(requiere .NET 10 SDK e Inno Setup 6.3+):
 
 ```bash
 powershell -ExecutionPolicy Bypass -File installer\build-installer.ps1 -Version 1.7.1
@@ -58,8 +58,8 @@ Tras instalar, continúa en la sección 5 (primer acceso).
 ## Requisitos
 
 - **PostgreSQL 16 o superior** (probado en 18).
-- **.NET 9 SDK** (para compilar/publicar) y, si se generan migraciones, la herramienta
-  `dotnet-ef` (`dotnet tool install --global dotnet-ef`).
+- **.NET 10 SDK** (para compilar/publicar) y, si se generan migraciones, la herramienta
+  `dotnet-ef` (`dotnet tool install --global dotnet-ef`, versión 10).
 - **Windows** para el despliegue como servicio (el fingerprint de licencia lee el
   firmware por WMI y, de respaldo, el registro; ambos son de Windows).
 - Una **licencia** del proveedor para la máquina de destino (ver sección 6). Sin ella la

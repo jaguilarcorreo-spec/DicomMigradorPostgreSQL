@@ -1,10 +1,10 @@
 # DICOM Migrator
 
-Aplicación **Blazor Server (.NET 9)** para migrar estudios DICOM entre sistemas PACS,
+Aplicación **Blazor Server (.NET 10)** para migrar estudios DICOM entre sistemas PACS,
 con descubrimiento de inventario, migración multihilo gobernada (C-MOVE), verificación
 independiente y auditoría.
 
-Construida sobre **fo-dicom 5.2.6**, **EF Core 9** y **PostgreSQL**.
+Construida sobre **fo-dicom 5.2.6**, **EF Core 10** y **PostgreSQL**.
 
 ## Arquitectura
 
@@ -20,7 +20,7 @@ Tres capas:
 
 ## Requisitos
 
-- .NET 9 SDK
+- .NET 10 SDK
 - PostgreSQL (local, en red, o en contenedor)
 
 ## Base de datos

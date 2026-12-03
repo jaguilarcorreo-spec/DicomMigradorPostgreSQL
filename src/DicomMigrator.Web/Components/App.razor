@@ -10,7 +10,8 @@
 </head>
 <body>
     <Routes />
-    <script src="_framework/blazor.server.js"></script>
+    @* La versión evita que, tras actualizar, el navegador use el script antiguo de su caché. *@
+    <script src="_framework/blazor.server.js?v=@Environment.Version"></script>
     <script src="@V("js/download.js")"></script>
     <script src="@V("js/charts.js")"></script>
 </body>

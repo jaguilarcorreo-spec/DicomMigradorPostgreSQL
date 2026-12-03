@@ -104,10 +104,14 @@
 
 @code {
     [CascadingParameter]                 private HttpContext HttpContext { get; set; } = default!;
-    [SupplyParameterFromForm]            private LoginInput  Input       { get; set; } = new();
+    [SupplyParameterFromForm]            private LoginInput  Input       { get; set; } = default!;
     [SupplyParameterFromQuery]           private string?     ReturnUrl   { get; set; }
 
     private string? _error;
+
+    // .NET 10 (BL0008): el valor por defecto no va en el inicializador, porque al enviar un
+    // formulario sin datos el framework lo sustituiría por null.
+    protected override void OnInitialized() => Input ??= new();
 
     private bool IsSecure => HttpContext?.Request.IsHttps ?? true;
 

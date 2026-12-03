@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>DicomMigrator.Infrastructure</RootNamespace>
@@ -24,8 +24,6 @@
     <PackageReference Include="BouncyCastle.Cryptography" />
     <!-- Licencias: fingerprint anclado a firmware (UUID SMBIOS + serie de placa) vía WMI -->
     <PackageReference Include="System.Management" />
-    <!-- Licencias: MachineGuid del registro como respaldo del fingerprint -->
-    <PackageReference Include="Microsoft.Win32.Registry" />
   </ItemGroup>
 
   <ItemGroup>

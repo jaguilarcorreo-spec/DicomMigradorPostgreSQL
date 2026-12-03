@@ -23,31 +23,30 @@
     <PackageVersion Include="fo-dicom" Version="5.2.6" />
 
     <!-- Base de datos / EF Core -->
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
 
     <!-- Hosting / HTTP -->
-    <PackageVersion Include="Microsoft.Extensions.Http" Version="9.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting.WindowsServices" Version="9.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.15" />
 
     <!-- Logging (Serilog) -->
-    <PackageVersion Include="Serilog.AspNetCore" Version="8.0.3" />
-    <PackageVersion Include="Serilog.Sinks.File" Version="6.0.0" />
-    <PackageVersion Include="Serilog.Sinks.Console" Version="6.0.0" />
-    <PackageVersion Include="Serilog.Settings.Configuration" Version="8.0.4" />
+    <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
+    <PackageVersion Include="Serilog.Settings.Configuration" Version="10.0.0" />
 
     <!-- Informes / CSV -->
-    <PackageVersion Include="ClosedXML" Version="0.104.2" />
-    <PackageVersion Include="CsvHelper" Version="33.0.1" />
+    <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <PackageVersion Include="CsvHelper" Version="33.1.0" />
 
     <!-- Notificaciones por correo (v227; 4.16.0 corrige GHSA-9j88-vvj5-vhgr) -->
-    <PackageVersion Include="MailKit" Version="4.16.0" />
+    <PackageVersion Include="MailKit" Version="4.18.2" />
 
     <!-- Licencias (Ed25519 + fingerprint por firmware) -->
-    <!-- 2.6.2: mínimo que exige MimeKit 4.16.0 (evita NU1605); Ed25519 sin cambios de API -->
-    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.6.2" />
-    <PackageVersion Include="System.Management" Version="9.0.0" />
-    <PackageVersion Include="Microsoft.Win32.Registry" Version="5.0.0" />
+    <!-- 2.7.0: no bajar del mínimo que exija MimeKit (evita NU1605); Ed25519 sin cambios de API -->
+    <PackageVersion Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageVersion Include="System.Management" Version="10.0.15" />
   </ItemGroup>
 
 </Project>

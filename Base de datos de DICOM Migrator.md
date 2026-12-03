@@ -1,4 +1,4 @@
-MOVE · DICOM Migrator 1.9.9 · PostgreSQL 16+ · EF Core 9
+MOVE · DICOM Migrator 1.9.9 · PostgreSQL 16+ · EF Core 10
 
 # Base de datos de DICOM Migrator
 

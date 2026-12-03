@@ -58,8 +58,8 @@ public class NotificationRepository(IDbContextFactory<AppDbContext> factory) : I
         await db.NotificationOutbox.Where(o => o.Id == id)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(o => o.Status, "Sent")
-                .SetProperty(o => o.SentUtc, DateTime.UtcNow)
-                .SetProperty(o => o.LastAttemptUtc, DateTime.UtcNow));
+                .SetProperty(o => o.SentUtc, _ => DateTime.UtcNow)
+                .SetProperty(o => o.LastAttemptUtc, _ => DateTime.UtcNow));
     }
 
     public async Task MarkAttemptAsync(long id, int attempts, string error, bool giveUp)
@@ -69,7 +69,7 @@ public class NotificationRepository(IDbContextFactory<AppDbContext> factory) : I
             .ExecuteUpdateAsync(s => s
                 .SetProperty(o => o.Attempts, attempts)
                 .SetProperty(o => o.LastError, error)
-                .SetProperty(o => o.LastAttemptUtc, DateTime.UtcNow)
+                .SetProperty(o => o.LastAttemptUtc, _ => DateTime.UtcNow)
                 .SetProperty(o => o.Status, giveUp ? "Failed" : "Pending"));
     }
 }

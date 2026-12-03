@@ -150,7 +150,7 @@ public class MigrationRepository(IDbContextFactory<AppDbContext> factory, Deferr
 
             await db.Migrations
                 .Where(m => m.Id == migrationId)
-                .ExecuteUpdateAsync(s => s.SetProperty(m => m.UpdatedAt, DateTime.UtcNow));
+                .ExecuteUpdateAsync(s => s.SetProperty(m => m.UpdatedAt, _ => DateTime.UtcNow));
 
             await tx.CommitAsync();
         });
@@ -163,7 +163,7 @@ public class MigrationRepository(IDbContextFactory<AppDbContext> factory, Deferr
             .Where(m => m.Id == id)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.Status, status)
-                .SetProperty(m => m.UpdatedAt, DateTime.UtcNow));
+                .SetProperty(m => m.UpdatedAt, _ => DateTime.UtcNow));
         return rows > 0;
     }
 
@@ -174,7 +174,7 @@ public class MigrationRepository(IDbContextFactory<AppDbContext> factory, Deferr
             .Where(m => m.Id == id)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.VerificationStatus, verificationStatus)
-                .SetProperty(m => m.UpdatedAt, DateTime.UtcNow));
+                .SetProperty(m => m.UpdatedAt, _ => DateTime.UtcNow));
         return rows > 0;
     }
 
@@ -189,7 +189,7 @@ public class MigrationRepository(IDbContextFactory<AppDbContext> factory, Deferr
                 .SetProperty(m => m.PopulateDone, 0)
                 .SetProperty(m => m.PopulateError, (string?)null)
                 .SetProperty(m => m.PopulateSourceJobId, sourceJobId)
-                .SetProperty(m => m.UpdatedAt, DateTime.UtcNow));
+                .SetProperty(m => m.UpdatedAt, _ => DateTime.UtcNow));
     }
 
     public async Task UpdatePopulateProgressAsync(int id, int done)
@@ -206,7 +206,7 @@ public class MigrationRepository(IDbContextFactory<AppDbContext> factory, Deferr
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.PopulateStatus, status)
                 .SetProperty(m => m.PopulateError, error)
-                .SetProperty(m => m.UpdatedAt, DateTime.UtcNow));
+                .SetProperty(m => m.UpdatedAt, _ => DateTime.UtcNow));
     }
 
     public async Task<List<Migration>> GetPopulatingAsync()
@@ -223,7 +223,7 @@ public class MigrationRepository(IDbContextFactory<AppDbContext> factory, Deferr
         await db.Migrations.Where(m => m.Id == id)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.PausedByLicense, pausedByLicense)
-                .SetProperty(m => m.UpdatedAt, DateTime.UtcNow));
+                .SetProperty(m => m.UpdatedAt, _ => DateTime.UtcNow));
     }
 
     public async Task SetPausedByWindowAsync(int id, bool pausedByWindow)
@@ -232,7 +232,7 @@ public class MigrationRepository(IDbContextFactory<AppDbContext> factory, Deferr
         await db.Migrations.Where(m => m.Id == id)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.PausedByWindow, pausedByWindow)
-                .SetProperty(m => m.UpdatedAt, DateTime.UtcNow));
+                .SetProperty(m => m.UpdatedAt, _ => DateTime.UtcNow));
     }
 
     public async Task SetMigrationAutoPausedAsync(int id, bool autoPaused)
@@ -241,7 +241,7 @@ public class MigrationRepository(IDbContextFactory<AppDbContext> factory, Deferr
         await db.Migrations.Where(m => m.Id == id)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.MigrationAutoPaused, autoPaused)
-                .SetProperty(m => m.UpdatedAt, DateTime.UtcNow));
+                .SetProperty(m => m.UpdatedAt, _ => DateTime.UtcNow));
     }
 
     public async Task SetVerificationAutoPausedAsync(int id, bool autoPaused)
@@ -250,7 +250,7 @@ public class MigrationRepository(IDbContextFactory<AppDbContext> factory, Deferr
         await db.Migrations.Where(m => m.Id == id)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.VerificationAutoPaused, autoPaused)
-                .SetProperty(m => m.UpdatedAt, DateTime.UtcNow));
+                .SetProperty(m => m.UpdatedAt, _ => DateTime.UtcNow));
     }
 
     public async Task<List<Migration>> GetAutoPausedAsync()
@@ -986,7 +986,7 @@ WHERE di.""DiscoveredStudyId"" = ANY({batchStudyIds})
                 .SetProperty(s => s.LockedByWorker, (string?)null)
                 .SetProperty(s => s.LockDate, (DateTime?)null)
                 .SetProperty(s => s.MigrationStartDate, (DateTime?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
 
         // RetryPending must wait at least RetryDelaySeconds since last attempt
         var retryCutoff = DateTime.UtcNow.AddSeconds(-retryDelaySeconds);
@@ -1147,7 +1147,7 @@ RETURNING m.*";
                 .SetProperty(s => s.VerifyLockedByWorker, (string?)null)
                 .SetProperty(s => s.VerifyLockDate, (DateTime?)null)
                 .SetProperty(s => s.VerificationStartDate, (DateTime?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task<bool> CompleteVerificationAsync(long id, bool success, int maxRetries,
@@ -1180,8 +1180,8 @@ RETURNING m.*";
                 .SetProperty(s => s.VerifiedBy, verifiedBy)
                 .SetProperty(s => s.VerifyLockedByWorker, (string?)null)
                 .SetProperty(s => s.VerifyLockDate, (DateTime?)null)
-                .SetProperty(s => s.VerificationDate, success ? (DateTime?)DateTime.UtcNow : null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.VerificationDate, _ => success ? (DateTime?)DateTime.UtcNow : null)
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task<bool> UpdateStatusAsync(long id, string status, string workerId, string? error = null)
@@ -1197,7 +1197,7 @@ RETURNING m.*";
                 .SetProperty(s => s.LastError, error)
                 .SetProperty(s => s.LockedByWorker, (string?)null)
                 .SetProperty(s => s.LockDate, (DateTime?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow)
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow)
                 // Intentos fallidos, también el último (CONC-20): un estudio Failed con
                 // MaxRetries = 3 queda con 3, igual que VerifyRetryCount en VerifyFailed.
                 .SetProperty(s => s.RetryCount,
@@ -1224,8 +1224,8 @@ RETURNING m.*";
                 .SetProperty(s => s.MigrationStatus, "Migrating")
                 .SetProperty(s => s.LastError, (string?)null)
                 .SetProperty(s => s.LockedByWorker, workerId)
-                .SetProperty(s => s.LockDate, DateTime.UtcNow)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LockDate, _ => DateTime.UtcNow)
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task<bool> RenewMigrationLockAsync(long id, string workerId)
@@ -1236,7 +1236,7 @@ RETURNING m.*";
         var rows = await db.MigrationStudies
             .Where(s => s.Id == id && s.MigrationStatus == "Migrating" && s.LockedByWorker == workerId)
             .ExecuteUpdateAsync(u => u
-                .SetProperty(s => s.LockDate, DateTime.UtcNow));
+                .SetProperty(s => s.LockDate, _ => DateTime.UtcNow));
         return rows > 0;
     }
 
@@ -1249,8 +1249,8 @@ RETURNING m.*";
                 .SetProperty(s => s.MigrationStatus, status)
                 .SetProperty(s => s.TargetSeriesCount, targetSeries)
                 .SetProperty(s => s.TargetInstanceCount, targetInstances)
-                .SetProperty(s => s.VerificationDate, DateTime.UtcNow)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.VerificationDate, _ => DateTime.UtcNow)
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task UpdateVerificationStartAsync(long id)
@@ -1262,8 +1262,8 @@ RETURNING m.*";
             .Where(s => s.Id == id)
             .ExecuteUpdateAsync(u => u
                 .SetProperty(s => s.MigrationStatus, "VerificationPending")
-                .SetProperty(s => s.VerificationStartDate, DateTime.UtcNow)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.VerificationStartDate, _ => DateTime.UtcNow)
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task EnqueueForVerificationAsync(long id)
@@ -1275,7 +1275,7 @@ RETURNING m.*";
             .Where(s => s.Id == id)
             .ExecuteUpdateAsync(u => u
                 .SetProperty(s => s.MigrationStatus, "VerificationPending")
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task<int> EnqueueAllMigratedForVerificationAsync(int migrationId)
@@ -1285,7 +1285,7 @@ RETURNING m.*";
             .Where(s => s.MigrationId == migrationId && s.MigrationStatus == "Migrated")
             .ExecuteUpdateAsync(u => u
                 .SetProperty(s => s.MigrationStatus, "VerificationPending")
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task<List<MigrationStudy>> GetNextVerificationBatchAsync(
@@ -1315,7 +1315,7 @@ RETURNING m.*";
                 .SetProperty(s => s.LockedByWorker, (string?)null)
                 .SetProperty(s => s.LockDate, (DateTime?)null)
                 .SetProperty(s => s.MigrationStartDate, (DateTime?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task ReleaseOrphanLocksAsync(int migrationId)
@@ -1335,7 +1335,7 @@ RETURNING m.*";
                 .SetProperty(s => s.VerifyLockedByWorker, (string?)null)
                 .SetProperty(s => s.VerifyLockDate, (DateTime?)null)
                 .SetProperty(s => s.VerificationStartDate, (DateTime?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
 
         // Cualquier otro bloqueo de verificación colgado (estado ya final): solo liberarlo.
         await db.MigrationStudies
@@ -1361,7 +1361,7 @@ RETURNING m.*";
                 .SetProperty(s => s.LockedByWorker, (string?)null)
                 .SetProperty(s => s.LockDate, (DateTime?)null)
                 .SetProperty(s => s.MigrationStartDate, (DateTime?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task DeferMigrationAsync(long id)
@@ -1375,7 +1375,7 @@ RETURNING m.*";
                 .SetProperty(s => s.LockDate, (DateTime?)null)
                 .SetProperty(s => s.MigrationStartDate, (DateTime?)null)
                 .SetProperty(s => s.MigrationDate, (DateTime?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task ReleaseMigrationLockAsync(long id)
@@ -1391,7 +1391,7 @@ RETURNING m.*";
                 .SetProperty(s => s.LockedByWorker, (string?)null)
                 .SetProperty(s => s.LockDate, (DateTime?)null)
                 .SetProperty(s => s.MigrationStartDate, (DateTime?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task DeleteAllAsync(int migrationId, IProgress<long>? progress = null)
@@ -1416,7 +1416,7 @@ RETURNING m.*";
                 // estudio reintentado tenía UNA sola oportunidad y, si fallaba, volvía a
                 // «Failed» al instante («Fallo intento 3/3» otra vez).
                 .SetProperty(s => s.RetryCount, 0)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task RetryVerifyFailedAsync(int migrationId)
@@ -1432,7 +1432,7 @@ RETURNING m.*";
                 .SetProperty(s => s.VerifyRetryCount, 0)
                 .SetProperty(s => s.VerifyLockedByWorker, (string?)null)
                 .SetProperty(s => s.VerifyLockDate, (DateTime?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task<bool> CancelStudyAsync(long id)
@@ -1445,7 +1445,7 @@ RETURNING m.*";
                      && s.LockedByWorker == null)
             .ExecuteUpdateAsync(u => u
                 .SetProperty(s => s.MigrationStatus, "Cancelled")
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task<bool> ResetStudyAsync(long id)
@@ -1475,7 +1475,7 @@ RETURNING m.*";
                 .SetProperty(s => s.VerifyMissingCount, 0)
                 .SetProperty(s => s.VerifyExtraCount, 0)
                 .SetProperty(s => s.VerifyMissingUids, (string?)null)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     public async Task<bool> RetryStudyAsync(long id)
@@ -1486,7 +1486,7 @@ RETURNING m.*";
             .ExecuteUpdateAsync(u => u
                 .SetProperty(s => s.MigrationStatus, "RetryPending")
                 .SetProperty(s => s.RetryCount, 0)   // sus intentos completos (CONC-20)
-                .SetProperty(s => s.LastUpdateDate, DateTime.UtcNow));
+                .SetProperty(s => s.LastUpdateDate, _ => DateTime.UtcNow));
     }
 
     /// <summary>Fila del agregado de GetStatsAsync (recuentos por estado + tiempos).</summary>
