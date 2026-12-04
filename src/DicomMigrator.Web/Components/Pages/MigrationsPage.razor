@@ -448,7 +448,8 @@
                     <label class="form-label">Descripción</label>
                     <input class="form-input" @bind="_emDesc" />
                 </div>
-                <div class="form-row">
+                @* Hilos, intentos y delay en una sola fila, a todo el ancho de la Descripción *@
+                <div class="form-row-3">
                     <div class="form-group">
                         <label class="form-label">Hilos (workers)</label>
                         <input class="form-input mono" type="number" @bind="_emThreads" />
@@ -913,8 +914,11 @@
                 </div>
             </div>
             <div class="card-body">
+                @* Los dos tramos, uno al lado del otro (uno bajo otro si no caben) *@
+                <div class="win-grid">
                 @foreach (var slot in _winSlots)
                 {
+                    <div>
                     <div class="form-section">@WindowKinds.Label(slot.Kind)</div>
                     <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
                         <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
@@ -965,7 +969,9 @@
                             continúa hasta las @slot.End del día siguiente.
                         </div>
                     }
+                    </div>
                 }
+                </div>
 
                 <div class="form-section">Zona horaria</div>
                 <div class="form-row">

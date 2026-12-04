@@ -275,7 +275,8 @@ else if (_detail is not null)
                    Un job CSV importa su inventario de fichero: no tiene rango ni método. *@
                 @if (_detail.DiscoveryType != "CSV")
                 {
-                    <div class="form-row">
+                    @* «Fecha hasta» termina justo donde termina la Descripción *@
+                    <div style="display:flex;justify-content:space-between;gap:12px">
                         <div class="form-group">
                             <label class="form-label">Fecha desde</label>
                             <DatePicker @bind-Value="_eStart" />
@@ -286,7 +287,8 @@ else if (_detail is not null)
                         </div>
                     </div>
                 }
-                <div class="form-row">
+                @* Método, límite y workers en una sola fila, a todo el ancho de la Descripción *@
+                <div class="form-row-3">
                     @if (_detail.DiscoveryType != "CSV")
                     {
                         <div class="form-group">
@@ -429,19 +431,19 @@ else if (_detail is not null)
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
                     <button class="btn btn-ghost btn-sm" @onclick="ExportCsvAsync" disabled="@_busy"><NavIcon Name="download" Inline /> Exportar CSV</button>
+                    @* Crear migración desde inventario: en la misma fila que Exportar, para que el panel ocupe menos *@
+                    @if (!_showCreateMigration)
+                    {
+                        <AuthorizeView Roles="Administrador,Operador" Context="cCrea">
+                            <button class="btn btn-primary btn-sm"
+                                    @onclick="@(() => { _filterOn = false; _showCreateMigration = true; })" disabled="@_busy">
+                                <NavIcon Name="arrows" Inline /> Crear migración desde este inventario
+                            </button>
+                        </AuthorizeView>
+                    }
                 </div>
 
-                @* Crear migración desde inventario *@
-                @if (!_showCreateMigration)
-                {
-                    <AuthorizeView Roles="Administrador,Operador" Context="cCrea">
-                        <button class="btn btn-primary btn-sm" style="align-self:flex-start"
-                                @onclick="@(() => { _filterOn = false; _showCreateMigration = true; })" disabled="@_busy">
-                            <NavIcon Name="arrows" Inline /> Crear migración desde este inventario
-                        </button>
-                    </AuthorizeView>
-                }
-                else
+                @if (_showCreateMigration)
                 {
                     <div style="padding:12px 14px;background:rgba(0,180,216,0.05);border:1px solid rgba(0,180,216,0.2);border-radius:8px;display:flex;flex-direction:column;gap:10px">
                         <div class="form-group" style="margin:0">
@@ -497,7 +499,8 @@ else if (_detail is not null)
                 </span>
             }
         </div>
-        <div class="card-body" style="overflow-x:auto;max-height:340px;overflow-y:auto">
+        @* Sin relleno arriba: la cabecera fija queda pegada al borde y las filas no asoman por encima *@
+        <div style="overflow-x:auto;max-height:340px;overflow-y:auto">
             <table class="data-table" style="width:100%">
                 <thead style="position:sticky;top:0;z-index:1;background:var(--panel)">
                     <tr>
