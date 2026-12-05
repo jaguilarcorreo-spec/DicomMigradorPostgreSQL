@@ -225,6 +225,7 @@ try
     builder.Services.AddScoped<IUserRepository, UserRepository>();
     builder.Services.AddScoped<UserAuthService>();
     builder.Services.AddSingleton<LoginThrottle>();   // contadores de intentos de acceso (SEC-6)
+    builder.Services.AddSingleton<NodeEchoCache>();   // último C-ECHO de cada nodo (pantalla Nodos DICOM)
 
     // ── Licencias ────────────────────────────────────────────────────────────
     // Verificación de firma Ed25519 con clave pública embebida, fingerprint de

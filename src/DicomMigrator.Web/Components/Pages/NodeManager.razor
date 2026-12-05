@@ -7,11 +7,12 @@
 @inject IMigrationWorker Worker
 @inject IDimseService DimseService
 @inject ILocalConfigRepository ConfigRepo
+@inject NodeEchoCache EchoCache
 
 <ActionErrorToast Message="@GuardError" OnDismiss="ClearGuardError" />
 <PageTitle>Nodos DICOM — Migrator</PageTitle>
 
-<div class="nodes-page">
+<div class="nodes-page @(_showForm ? "is-form" : "")">
 
 @* ══════════════════ FORMULARIO ══════════════════ *@
 @if (_showForm)
@@ -321,12 +322,14 @@
 }
 else
 {
-    @* ══════════════════ LISTADO ══════════════════ *@
+    @* ══════════════════ LISTADO: mapa de conexiones + tabla compacta ══════════════════ *@
     <div class="page-header">
         <div>
             <h1 class="page-title">Nodos DICOM</h1>
             <p class="page-sub">@_nodes.Count nodo(s) registrado(s)</p>
         </div>
+        <button class="btn btn-ghost" @onclick="TestAllAsync" disabled="@(_echoRunning.Count > 0 || !_nodes.Any(x => x.IsActive))"
+                title="Lanza un C-ECHO a todos los nodos activos"><NavIcon Name="signal" Inline /> Probar todos</button>
         <button class="btn btn-ghost btn-sm" @onclick="RefreshAsync" title="Actualizar"><NavIcon Name="retry" Inline /> Actualizar</button>
         <button class="btn btn-primary" @onclick="OpenNew">+ Nuevo Nodo</button>
     </div>
@@ -341,106 +344,143 @@ else
     }
     else
     {
-        <div style="display:flex;flex-direction:column;gap:12px">
-            @foreach (var n in _nodes)
-            {
-                <div class="pacs-card">
-                    <div class="pacs-card-header">
-                        <div style="flex:1">
-                            <div class="pacs-card-name">
-                                @n.Alias
-                                <NodeTypeBadge Type="@n.NodeType" />
-                                @if (n.HasDicomWeb) { <span class="proto-pill proto-DICOMweb">DICOMweb</span> }
-                                @if (!n.IsActive)   { <span class="tag">inactivo</span> }
-                            </div>
-                            <div class="pacs-card-vendor">@n.Description</div>
+        var origins = _nodes.Where(IsOrigin).OrderBy(x => x.Alias).ToList();
+        var dests   = _nodes.Where(IsDest).OrderBy(x => x.Alias).ToList();
+
+        @* ── Mapa: orígenes → MOVE → destinos. Cada línea toma el color del último C-ECHO. ── *@
+        <div class="card mb2">
+            <div class="card-header">
+                <span class="card-title">Mapa de conexiones</span>
+                <span class="nmap-legend">
+                    <span><i class="nmap-key st-ok"></i> Responde</span>
+                    <span><i class="nmap-key st-ko"></i> Falla</span>
+                    <span><i class="nmap-key st-unk"></i> Sin probar</span>
+                    <span><i class="nmap-key st-off"></i> Inactivo</span>
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="nmap">
+                    <div class="nmap-cap src">Orígenes</div>
+                    <div></div>
+                    <div class="nmap-cap dst">Destinos</div>
+
+                    @* Con más de MapCompactFrom nodos en un lado, ese lado pasa a fichas compactas con un resumen *@
+                    <div class="nmap-col src @(origins.Count == 0 ? "empty" : "") @(origins.Count > MapCompactFrom ? "compact" : "")">
+                        @if (origins.Count == 0) { <span class="nmap-none">Sin orígenes</span> }
+                        else if (origins.Count > MapCompactFrom) { @MapSide(origins, "orígenes") }
+                        else { @foreach (var n in origins) { @MapNode(n) } }
+                    </div>
+                    <div class="nmap-hub-wrap">
+                        <div class="nmap-hub" title="Este equipo: SCU local de MOVE">
+                            <MoveLogo Size="24" Color="var(--text)" Tagline="false" />
+                            <div class="mono" style="color:var(--accent);margin-top:6px">@_localAet</div>
+                            <div class="mono" style="color:var(--text-dim)">:@_localPort</div>
                         </div>
                     </div>
-                    <div class="pacs-card-body">
-                        <div>
-                            <div class="pacs-info-label">DIMSE</div>
-                            <div class="pacs-info-val">
-                                AE: <span style="color:var(--text)">@n.RemoteAet</span>
-                            </div>
-                            <div class="pacs-info-val">@n.RemoteHost:@n.RemotePort</div>
-                            @if (n.UseTls) { <span class="tag"><NavIcon Name="lock" Inline /> TLS</span> }
-                        </div>
-                        <div>
-                            <div class="pacs-info-label">DICOMweb</div>
-                            @{
-                                var hasWebConfig = !string.IsNullOrWhiteSpace(n.WebBaseUrl)
-                                               || !string.IsNullOrWhiteSpace(n.QidoBaseUrl);
-                                var displayUrl   = n.WebBaseUrl ?? n.QidoBaseUrl;
-                            }
-                            @if (hasWebConfig)
-                            {
-                                <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+                    <div class="nmap-col dst @(dests.Count == 0 ? "empty" : "") @(dests.Count > MapCompactFrom ? "compact" : "")">
+                        @if (dests.Count == 0) { <span class="nmap-none">Sin destinos</span> }
+                        else if (dests.Count > MapCompactFrom) { @MapSide(dests, "destinos") }
+                        else { @foreach (var n in dests) { @MapNode(n) } }
+                    </div>
+                </div>
+                <div class="form-hint" style="margin-top:12px">Pulsa un nodo del mapa para lanzarle un C-ECHO.</div>
+            </div>
+        </div>
+
+        @* ── Tabla compacta: una fila por nodo ── *@
+        var q = _search.Trim();
+        var shown = _nodes.Where(x => _filter switch { "origin" => IsOrigin(x), "destination" => IsDest(x), "ko" => State(x) == "ko", _ => true })
+                          .Where(x => q.Length == 0
+                                   || x.Alias.Contains(q, StringComparison.OrdinalIgnoreCase)
+                                   || x.RemoteAet.Contains(q, StringComparison.OrdinalIgnoreCase)
+                                   || x.RemoteHost.Contains(q, StringComparison.OrdinalIgnoreCase))
+                          .OrderBy(x => StateRank(State(x))).ThenBy(x => x.NodeType == "destination" ? 1 : 0).ThenBy(x => x.Alias).ToList();
+        var koCount = _nodes.Count(x => State(x) == "ko");
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Nodos</span>
+                <input class="form-input nodes-search" placeholder="Buscar por nombre, AE o host" @bind="_search" @bind:event="oninput" />
+                <div class="seg" style="margin-left:auto">
+                    <button class="@(_filter == "all" ? "on" : "")"         @onclick="@(() => _filter = "all")">Todos (@_nodes.Count)</button>
+                    <button class="@(_filter == "origin" ? "on" : "")"      @onclick="@(() => _filter = "origin")">Orígenes (@origins.Count)</button>
+                    <button class="@(_filter == "destination" ? "on" : "")" @onclick="@(() => _filter = "destination")">Destinos (@dests.Count)</button>
+                    <button class="@(_filter == "ko" ? "on" : "") @(koCount > 0 ? "seg-ko" : "")" @onclick="@(() => _filter = "ko")">Con fallo (@koCount)</button>
+                </div>
+            </div>
+            @* Alto máximo con cabecera fija, como la tabla de estudios de una migración *@
+            <div style="overflow:auto;max-height:520px">
+                <table class="data-table nodes-table">
+                    <thead style="position:sticky;top:0;z-index:1;background:var(--panel)">
+                        <tr>
+                            <th style="width:28px"></th><th>Nodo</th><th>Tipo</th><th>AE title</th><th>Host : puerto</th>
+                            <th>DICOMweb</th><th>Último C-ECHO</th><th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var n in shown)
+                        {
+                            var st = State(n);
+                            var last = EchoCache.Get(n.Id);
+                            <tr class="@(n.IsActive ? "" : "row-off")">
+                                <td><span class="nmap-key st-@st" title="@StateText(n)"></span></td>
+                                <td>
+                                    <div style="font-weight:600;color:var(--text)">
+                                        @n.Alias
+                                        @if (!n.IsActive) { <span class="tag" style="margin-left:6px">inactivo</span> }
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(n.Description))
+                                    {
+                                        <div style="font-size:var(--fs-xs);color:var(--text-dim)">@n.Description</div>
+                                    }
+                                </td>
+                                <td><NodeTypeBadge Type="@n.NodeType" /></td>
+                                <td class="mono">@n.RemoteAet</td>
+                                <td class="mono" style="white-space:nowrap">
+                                    @n.RemoteHost:@n.RemotePort
+                                    @if (n.UseTls) { <span class="tag" style="margin-left:6px" title="Conexión cifrada"><NavIcon Name="lock" Inline /> TLS</span> }
+                                </td>
+                                <td>
+                                    @{ var webUrl = n.WebBaseUrl ?? n.QidoBaseUrl; }
                                     @if (n.HasDicomWeb)
                                     {
-                                        <span style="font-size:var(--fs-2xs);font-weight:700;color:var(--green);
-                                                     background:rgba(76,174,120,0.12);border:1px solid rgba(76,174,120,0.3);
-                                                     border-radius:3px;padding:1px 5px">● ON</span>
+                                        <span class="proto-pill proto-DICOMweb" title="@webUrl">ON</span>
+                                        @if (n.AuthType != "None") { <span class="tag" style="margin-left:4px">@n.AuthType</span> }
+                                    }
+                                    else if (!string.IsNullOrWhiteSpace(webUrl))
+                                    {
+                                        <span class="tag" title="Configurado pero deshabilitado: @webUrl">OFF</span>
+                                    }
+                                    else { <span class="text-dim">—</span> }
+                                </td>
+                                <td style="white-space:nowrap">
+                                    @if (_echoRunning.Contains(n.Id))
+                                    {
+                                        <span class="echo-spin">⟳ Probando…</span>
+                                    }
+                                    else if (last is null)
+                                    {
+                                        <span class="text-dim">—</span>
                                     }
                                     else
                                     {
-                                        <span style="font-size:var(--fs-2xs);font-weight:700;color:var(--text-muted);
-                                                     background:rgba(100,116,139,0.12);border:1px solid rgba(100,116,139,0.2);
-                                                     border-radius:3px;padding:1px 5px">○ OFF</span>
+                                        @if (last.Success) { <span class="echo-ok">✓ @last.DurationMs ms</span> }
+                                        else { <span class="echo-fail nodes-err" title="@last.Error">✕ @last.Error</span> }
+                                        <div style="font-size:var(--fs-xs);color:var(--text-muted)">@Ago(last.At)</div>
                                     }
-                                    <span class="tag">@n.AuthType</span>
-                                </div>
-                                <div class="pacs-info-val url-small" style="color:@(n.HasDicomWeb ? "var(--text-dim)" : "var(--text-muted)")">
-                                    @displayUrl
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="pacs-info-val text-dim">—</div>
-                            }
-                        </div>
-                        <div>
-                            <div class="pacs-info-label">Límites</div>
-                            <div class="pacs-info-val" title="Aún no se aplica: las asociaciones a la vez las marcan los hilos de cada proceso">Máx. asociaciones: @n.MaxConcurrentAssociations <span style="color:var(--text-muted)">(no se aplica)</span></div>
-                            <div class="pacs-info-val">Timeout op.: @n.OperationTimeoutSeconds s</div>
-                        </div>
-
-                        @* C-ECHO result *@
-                        <div>
-                            <div class="pacs-info-label">C-ECHO</div>
-                            @if (_echoRunning.Contains(n.Id))
-                            {
-                                <span class="echo-spin">⟳ Probando...</span>
-                            }
-                            else if (_echoResults.TryGetValue(n.Id, out var res))
-                            {
-                                @if (res.Success)
-                                {
-                                    <span class="echo-ok">✓ OK · @res.DurationMs ms</span>
-                                }
-                                else
-                                {
-                                    <span class="echo-fail">✕ @(res.ErrorMessage?.Split('\n')[0])</span>
-                                }
-                            }
-                            else
-                            {
-                                <span class="text-dim small">—</span>
-                            }
-                        </div>
-                    </div>
-
-                    <div class="pacs-card-footer">
-                        <div class="@(n.IsActive ? "status-dot-indicator active" : "status-dot-indicator inactive")"></div>
-                        <span class="small text-dim">@(n.IsActive ? "Activo" : "Inactivo")</span>
-                        <div class="spacer"></div>
-                        <button class="btn btn-ghost btn-sm" @onclick="@(() => RunEchoAsync(n))"
-                                disabled="@_echoRunning.Contains(n.Id)">
-                            <NavIcon Name="signal" /> C-ECHO
-                        </button>
-                        <button class="btn btn-ghost btn-sm" @onclick="@(() => OpenEdit(n))"><NavIcon Name="edit" /> Editar</button>
-                    </div>
-                </div>
-            }
+                                </td>
+                                <td style="text-align:right;white-space:nowrap">
+                                    <button class="btn btn-ghost btn-sm" @onclick="@(() => RunEchoAsync(n))"
+                                            disabled="@_echoRunning.Contains(n.Id)" title="Probar la conexión (C-ECHO)">
+                                        <NavIcon Name="signal" Inline /> C-ECHO
+                                    </button>
+                                    <button class="btn btn-ghost btn-sm" @onclick="@(() => OpenEdit(n))"><NavIcon Name="edit" Inline /> Editar</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (shown.Count == 0) { <div class="loading-msg">Ningún nodo coincide con el filtro.</div> }
+            </div>
         </div>
     }
 }
@@ -483,8 +523,10 @@ else
     private bool   _advWeb        = false;
 
     // ── Echo ─────────────────────────────────────────────────────────────────
-    private HashSet<int>              _echoRunning = [];
-    private Dictionary<int, EchoResult> _echoResults = [];
+    private HashSet<int> _echoRunning = [];          // nodos con un C-ECHO en curso
+    private string       _filter      = "all";       // filtro de la tabla: all | origin | destination | ko
+    private string       _search      = "";          // búsqueda por nombre, AE o host
+    private const int    MapCompactFrom = 6;         // más nodos que esto en un lado → fichas compactas
 
     // ── Active migrations warning ─────────────────────────────────────────────
     private List<Migration> _activeMigrations = [];
@@ -600,6 +642,92 @@ else
         }
     }
 
+    // ── Mapa y tabla ─────────────────────────────────────────────────────────
+    static bool IsOrigin(DicomNode n) => n.NodeType is "origin" or "both";
+    static bool IsDest(DicomNode n)   => n.NodeType is "destination" or "both";
+
+    /// <summary>Estado para colorear mapa y tabla: run · ok · ko · unk (sin probar) · off (inactivo).</summary>
+    string State(DicomNode n)
+    {
+        if (_echoRunning.Contains(n.Id)) return "run";
+        if (!n.IsActive) return "off";
+        var e = EchoCache.Get(n.Id);
+        return e is null ? "unk" : e.Success ? "ok" : "ko";
+    }
+
+    string StateText(DicomNode n) => State(n) switch
+    {
+        "run" => "Probando…",
+        "off" => "Inactivo",
+        "ok"  => $"{EchoCache.Get(n.Id)!.DurationMs} ms",
+        "ko"  => "Falla",
+        _     => "Sin probar",
+    };
+
+    /// <summary>Orden por estado: primero lo que falla, al final lo inactivo.</summary>
+    static int StateRank(string st) => st switch { "ko" => 0, "run" => 1, "ok" => 2, "unk" => 3, _ => 4 };
+
+    /// <summary>Lado del mapa en modo compacto: resumen por estado y fichas pequeñas, lo que falla primero.</summary>
+    RenderFragment MapSide(List<DicomNode> list, string what) => __b =>
+    {
+        __b.OpenElement(0, "div"); __b.AddAttribute(1, "class", "nmap-sum");
+        __b.OpenElement(2, "strong"); __b.AddContent(3, $"{list.Count} {what}"); __b.CloseElement();
+        foreach (var (st, label) in new[] { ("ok", "responden"), ("ko", "fallan"), ("run", "probando"), ("unk", "sin probar"), ("off", "inactivos") })
+        {
+            var c = list.Count(x => State(x) == st);
+            if (c == 0) continue;
+            __b.OpenElement(4, "span");
+            __b.OpenElement(5, "i"); __b.AddAttribute(6, "class", "nmap-key st-" + st); __b.CloseElement();
+            __b.AddContent(7, $" {c} {label}");
+            __b.CloseElement();
+        }
+        __b.CloseElement();
+        __b.OpenElement(10, "div"); __b.AddAttribute(11, "class", "nmap-chips");
+        foreach (var n in list.OrderBy(x => StateRank(State(x))).ThenBy(x => x.Alias))
+        {
+            var st = State(n);
+            __b.OpenElement(12, "button");
+            __b.SetKey(n.Id);
+            __b.AddAttribute(13, "class", $"nmap-chip st-{st}");
+            __b.AddAttribute(14, "title", $"{n.Alias} · {n.RemoteAet} @ {n.RemoteHost}:{n.RemotePort} — {StateText(n)}. Pulsa para C-ECHO.");
+            __b.AddAttribute(15, "disabled", st == "run");
+            __b.AddAttribute(16, "onclick", EventCallback.Factory.Create(this, () => RunEchoAsync(n)));
+            __b.OpenElement(17, "span"); __b.AddAttribute(18, "class", "nmap-key st-" + st); __b.CloseElement();
+            __b.OpenElement(19, "span"); __b.AddAttribute(20, "class", "nmap-chip-name"); __b.AddContent(21, n.Alias); __b.CloseElement();
+            __b.CloseElement();
+        }
+        __b.CloseElement();
+    };
+
+    static string Ago(DateTime utc)
+    {
+        var s = (DateTime.UtcNow - utc).TotalSeconds;
+        return s < 60    ? "hace un momento"
+             : s < 3600  ? $"hace {(int)(s / 60)} min"
+             : s < 86400 ? $"hace {(int)(s / 3600)} h"
+             :             utc.ToLocalTime().ToString("dd/MM HH:mm");
+    }
+
+    /// <summary>Lanza un C-ECHO a todos los nodos activos a la vez.</summary>
+    Task TestAllAsync() => Task.WhenAll(_nodes.Where(x => x.IsActive).Select(RunEchoAsync));
+
+    RenderFragment MapNode(DicomNode n) => __b =>
+    {
+        var st = State(n);
+        __b.OpenElement(0, "button");
+        __b.AddAttribute(1, "class", $"nmap-node st-{st}");
+        __b.AddAttribute(2, "title", $"{n.Alias} · {n.RemoteAet} @ {n.RemoteHost}:{n.RemotePort} — {StateText(n)}. Pulsa para C-ECHO.");
+        __b.AddAttribute(3, "disabled", st == "run");
+        __b.AddAttribute(4, "onclick", EventCallback.Factory.Create(this, () => RunEchoAsync(n)));
+        __b.OpenElement(5, "span"); __b.AddAttribute(6, "class", "nmap-key st-" + st); __b.CloseElement();
+        __b.OpenElement(7, "span"); __b.AddAttribute(8, "class", "nmap-txt");
+        __b.OpenElement(9, "span"); __b.AddAttribute(10, "class", "nmap-name"); __b.AddContent(11, n.Alias); __b.CloseElement();
+        __b.OpenElement(12, "span"); __b.AddAttribute(13, "class", "nmap-addr"); __b.AddContent(14, $"{n.RemoteAet} · :{n.RemotePort}"); __b.CloseElement();
+        __b.CloseElement();
+        __b.OpenElement(15, "span"); __b.AddAttribute(16, "class", "nmap-st"); __b.AddContent(17, StateText(n)); __b.CloseElement();
+        __b.CloseElement();
+    };
+
     void CancelForm()
     {
         _showForm = false;
@@ -609,17 +737,15 @@ else
 
     async Task RunEchoAsync(DicomNode n)
     {
-        _echoRunning.Add(n.Id);
-        _echoResults.Remove(n.Id);
+        if (!_echoRunning.Add(n.Id)) return;
         StateHasChanged();
         try
         {
-            var r = await DimseService.EchoAsync(n);
-            _echoResults[n.Id] = r;
+            EchoCache.Set(n.Id, await DimseService.EchoAsync(n));
         }
         catch (Exception ex)
         {
-            _echoResults[n.Id] = new EchoResult { Success = false, ErrorMessage = ex.Message };
+            EchoCache.Set(n.Id, new EchoResult { Success = false, ErrorMessage = ex.Message });
         }
         finally
         {
@@ -673,6 +799,8 @@ else
                 HttpTimeoutSeconds        = _httpTimeout,
             };
 
+            // La dirección puede haber cambiado: el último C-ECHO de este nodo ya no vale.
+            if (_editId.HasValue) EchoCache.Forget(_editId.Value);
             if (_editId.HasValue) await NodeRepo.UpdateAsync(node);
             else                  await NodeRepo.CreateAsync(node);
 

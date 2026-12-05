@@ -709,15 +709,99 @@ select.form-input { cursor: pointer; }
 .perf-types .perf-barcell { gap: 6px; }
 .perf-types .perf-barcell .pct { min-width: 50px; }
 
-/* ── NODOS DICOM, LICENCIA y NUEVO DISCOVERY JOB: paneles al 70% del ancho ── */
-.nodes-page .page-header, .nodes-page .pacs-card, .lic-card, .disc-form { width: 70%; }
+/* ── FORMULARIO DE NODO, LICENCIA y NUEVO LOTE: paneles al 70% del ancho ── */
+.nodes-page.is-form .page-header, .lic-card, .disc-form { width: 70%; }
 /* Notificaciones: General y Eventos en paralelo; uno bajo otro si no caben */
 .notif-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; max-width: 1500px; }
 @media (max-width: 1100px) { .notif-grid { grid-template-columns: minmax(0, 1fr); } }
 /* Ventana de ejecución: Tramo 1 y Tramo 2 en paralelo */
 .win-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; }
 @media (max-width: 1100px) { .win-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 1100px) { .nodes-page .page-header, .nodes-page .pacs-card, .lic-card, .disc-form { width: 100%; } }
+@media (max-width: 1100px) { .nodes-page.is-form .page-header, .lic-card, .disc-form { width: 100%; } }
+/* ── NODOS DICOM: mapa de conexiones (orígenes → MOVE → destinos) y tabla compacta ── */
+.nmap { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; row-gap: 8px; }
+.nmap-cap { font-size: var(--fs-xs); color: var(--text-muted); text-transform: uppercase; letter-spacing: .1em; }
+.nmap-cap.src { text-align: right; padding-right: 28px; }
+.nmap-cap.dst { padding-left: 28px; }
+/* Columna: los nodos se pegan a un «bus» vertical que va del centro del primero al del último */
+.nmap-col { position: relative; display: flex; flex-direction: column; gap: 10px; }
+.nmap-col.src { align-items: flex-end; padding-right: 28px; }
+.nmap-col.dst { align-items: flex-start; padding-left: 28px; }
+.nmap-col::before { content: ""; position: absolute; top: 24px; bottom: 24px; border-left: 2px solid var(--border2); }
+.nmap-col.src::before { right: 0; }
+.nmap-col.dst::before { left: 0; }
+.nmap-col.empty::before { display: none; }
+.nmap-none { font-size: var(--fs-sm); color: var(--text-muted); font-style: italic; }
+/* Nodo: alto fijo (48px) para que el bus empiece y acabe en su centro */
+.nmap-node { --c: var(--border2); position: relative; height: 48px; width: min(100%, 330px); display: flex; align-items: center; gap: 10px;
+             padding: 0 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r2);
+             color: var(--text); font-family: var(--font-ui); text-align: left; cursor: pointer; transition: border-color .12s; }
+.nmap-node:hover:not(:disabled) { border-color: var(--c); }
+.nmap-node:disabled { cursor: progress; }
+/* Trazos de 2px centrados (de -1px a +1px), igual que los que salen de MOVE: si no, quedan 1px más abajo */
+.nmap-node::after { content: ""; position: absolute; top: calc(50% - 1px); width: 28px; border-top: 2px solid var(--c); }
+.src .nmap-node::after { right: -29px; }
+.dst .nmap-node::after { left: -29px; }
+.nmap-node.st-ko  { border-color: rgba(217,106,106,.45); }
+.nmap-node.st-off { opacity: .5; }
+.nmap-node.st-off::after, .nmap-node.st-unk::after { border-top-style: dashed; }
+.nmap-txt  { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.3; }
+.nmap-name { font-size: var(--fs-md); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nmap-addr { font-size: var(--fs-xs); color: var(--text-dim); font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nmap-st   { font-size: var(--fs-xs); font-family: var(--font-mono); color: var(--c); white-space: nowrap; }
+.nmap-node.st-unk .nmap-st, .nmap-node.st-off .nmap-st { color: var(--text-muted); }
+/* MOVE en el centro, unido a los dos buses */
+.nmap-hub-wrap { display: flex; align-items: center; }
+.nmap-hub-wrap::before, .nmap-hub-wrap::after { content: ""; width: 30px; border-top: 2px solid var(--border2); }
+.nmap-hub { padding: 14px 20px; border: 1px solid var(--accent2); border-radius: 12px; background: var(--surface);
+            text-align: center; font-size: var(--fs-sm); line-height: 1.4; }
+/* Pastilla de estado (mapa, leyenda y tabla) */
+.nmap-key { --c: var(--border2); display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex-shrink: 0; }
+.st-ok  { --c: var(--green); }
+.st-ko  { --c: var(--red); }
+.st-run { --c: var(--yellow); }
+.st-unk { --c: var(--text-muted); }
+.st-off { --c: var(--border2); }
+.nmap-key.st-unk { background: transparent; border: 1.5px solid var(--c); }
+.nmap-key.st-run { animation: nmap-pulse 1.2s infinite; }
+@keyframes nmap-pulse { 50% { opacity: .3; } }
+.nmap-legend { margin-left: auto; display: flex; gap: 14px; font-size: var(--fs-sm); color: var(--text-dim); }
+.nmap-legend span { display: inline-flex; align-items: center; gap: 6px; }
+/* Tabla */
+.nodes-table tr.row-off td { opacity: .55; }
+.nodes-table td:nth-child(2) { min-width: 170px; }
+.nodes-err { display: inline-block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+/* Selector segmentado (filtro de la tabla) */
+.seg { display: inline-flex; border: 1px solid var(--border2); border-radius: var(--r); overflow: hidden; }
+.seg button { background: none; border: 0; padding: 5px 12px; font-size: var(--fs-sm); color: var(--text-dim); cursor: pointer; font-family: var(--font-ui); }
+.seg button + button { border-left: 1px solid var(--border2); }
+.seg button.on { background: color-mix(in srgb, var(--accent2) 22%, transparent); color: var(--text); }
+@media (max-width: 900px) { .nmap-legend { display: none; } }
+/* Lado compacto del mapa (muchos nodos): resumen + rejilla de fichas, unida al centro por un solo trazo */
+/* El resumen va encima del recuadro sin contar en su alto, y el lado lleva el mismo margen arriba y abajo:
+   así el centro del recuadro coincide con el de MOVE y el trazo que los une sale recto. */
+.nmap-col.compact { align-items: stretch; margin: 30px 0; }
+.nmap-col.compact::before { display: none; }
+.nmap-sum { position: absolute; bottom: calc(100% + 8px); left: 0; right: 28px; display: flex; gap: 14px; font-size: var(--fs-sm);
+            color: var(--text-dim); white-space: nowrap; overflow: hidden; }
+.dst .nmap-sum { left: 28px; right: 0; }
+.nmap-sum strong { color: var(--text); font-weight: 600; }
+.nmap-sum span { display: inline-flex; align-items: center; gap: 6px; }
+.nmap-chips { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 5px;
+              padding: 10px; border: 1px solid var(--border); border-radius: var(--r2); background: var(--bg); }
+.nmap-chips::after { content: ""; position: absolute; top: calc(50% - 1px); width: 28px; border-top: 2px solid var(--border2); }
+.src .nmap-chips::after { right: -29px; }
+.dst .nmap-chips::after { left: -29px; }
+.nmap-chip { --c: var(--border2); display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; min-width: 0;
+             background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); color: var(--text);
+             font-family: var(--font-ui); font-size: var(--fs-xs); text-align: left; cursor: pointer; }
+.nmap-chip:hover:not(:disabled) { border-color: var(--c); }
+.nmap-chip.st-ko  { border-color: rgba(217,106,106,.45); }
+.nmap-chip.st-off { opacity: .5; }
+.nmap-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Tabla de nodos: buscador y filtro de fallos */
+.nodes-search { width: 260px; margin-left: 16px; padding: 5px 10px; font-size: var(--fs-sm); }
+.seg button.seg-ko:not(.on) { color: var(--red); }
 
 /* ── LOGOTIPO (MoveLogo.razor) ── */
 .move-logo    { display: inline-flex; flex-direction: column; }

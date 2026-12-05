@@ -312,7 +312,8 @@ guardan en PostgreSQL y se aplican en caliente:
   y puerto del Storage SCP local. El puerto solo se abre si el destino de la migración es el
   propio migrador; entre dos PACS las imágenes van directas del origen al destino.
 - **Nodos DICOM**: dar de alta el PACS de origen y el de destino (AET, host, puerto y, si
-  aplica, DICOMweb), y comprobarlos con un C-ECHO desde **Diagnóstico**.
+  aplica, DICOMweb), y comprobarlos con un C-ECHO desde **Diagnóstico** o con «Probar todos» en la
+  propia pantalla de **Nodos DICOM** (el mapa de conexiones muestra en verde los que responden).
 - **Ventanas de ejecución**: si la migración debe limitarse a ciertas franjas horarias.
 
 A partir de ahí ya se pueden lanzar descubrimientos (Discovery) y migraciones.
