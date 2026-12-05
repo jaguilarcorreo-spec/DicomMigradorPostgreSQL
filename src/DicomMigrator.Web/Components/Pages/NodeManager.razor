@@ -20,7 +20,54 @@
     <div class="page-header">
         <button class="btn btn-ghost" @onclick="CancelForm">← Volver</button>
         <h1 class="page-title">@(_editId.HasValue ? "Editar Nodo" : "Nuevo Nodo DICOM")</h1>
+        @if (_editId.HasValue)
+        {
+            <button class="btn btn-sm" style="margin-left:auto;background:rgba(217,106,106,0.08);color:var(--red);border:1px solid rgba(217,106,106,0.25)"
+                    @onclick="RequestDeleteAsync" disabled="@_deleting" title="Eliminar este nodo"><NavIcon Name="trash" Inline /> Eliminar</button>
+        }
     </div>
+
+    @* ── Eliminar nodo: solo si ninguna migración ni lote lo usa ── *@
+    @if (_delUsage is not null)
+    {
+        <div class="card mb2" style="border-color:rgba(217,106,106,0.4)">
+            <div class="card-body" style="padding:16px 18px">
+                @if (_delUsage.InUse)
+                {
+                    <div style="font-size:var(--fs-base);color:var(--text);margin-bottom:8px">
+                        <NavIcon Name="lock" Inline /> No se puede eliminar el nodo <strong>@_alias</strong>: lo usan
+                        @if (_delUsage.Migrations.Count > 0) { <text><strong>@_delUsage.Migrations.Count</strong> migración(es)</text> }
+                        @if (_delUsage.Migrations.Count > 0 && _delUsage.DiscoveryJobs.Count > 0) { <text> y </text> }
+                        @if (_delUsage.DiscoveryJobs.Count > 0) { <text><strong>@_delUsage.DiscoveryJobs.Count</strong> lote(s) de descubrimiento</text> }.
+                    </div>
+                    <ul style="margin:0 0 10px 20px;font-size:var(--fs-md);color:var(--text-dim);line-height:1.7">
+                        @foreach (var m in _delUsage.Migrations.Take(8)) { <li>Migración «@m»</li> }
+                        @foreach (var j in _delUsage.DiscoveryJobs.Take(8)) { <li>Lote «@j»</li> }
+                        @if (_delUsage.Migrations.Count > 8 || _delUsage.DiscoveryJobs.Count > 8)
+                        {
+                            <li>… y @(Math.Max(0, _delUsage.Migrations.Count - 8) + Math.Max(0, _delUsage.DiscoveryJobs.Count - 8)) más</li>
+                        }
+                    </ul>
+                    <div style="font-size:var(--fs-md);color:var(--text-dim);margin-bottom:12px">
+                        Elimina antes esas migraciones y lotes, o desmarca <strong>Activo</strong> en la pestaña General para retirar el nodo sin borrarlo.
+                    </div>
+                    <button class="btn btn-ghost btn-sm" @onclick="@(() => _delUsage = null)">Entendido</button>
+                }
+                else
+                {
+                    <div style="font-size:var(--fs-base);color:var(--text);margin-bottom:12px">
+                        ¿Eliminar el nodo <strong>@_alias</strong>? Se borra su configuración DIMSE y DICOMweb.
+                        Ninguna migración ni lote lo usa. <strong>No se puede deshacer.</strong>
+                    </div>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn btn-ghost btn-sm" @onclick="@(() => _delUsage = null)" disabled="@_deleting">Cancelar</button>
+                        <button class="btn btn-sm" style="background:rgba(217,106,106,0.12);color:var(--red);border:1px solid rgba(217,106,106,0.3)"
+                                @onclick="DeleteConfirmedAsync" disabled="@_deleting"><NavIcon Name="trash" Inline /> @(_deleting ? "Eliminando…" : "Sí, eliminar")</button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
 
     @if (!string.IsNullOrEmpty(_error))
     {
@@ -330,9 +377,13 @@ else
         </div>
         <button class="btn btn-ghost" @onclick="TestAllAsync" disabled="@(_echoRunning.Count > 0 || !_nodes.Any(x => x.IsActive))"
                 title="Lanza un C-ECHO a todos los nodos activos"><NavIcon Name="signal" Inline /> Probar todos</button>
-        <button class="btn btn-ghost btn-sm" @onclick="RefreshAsync" title="Actualizar"><NavIcon Name="retry" Inline /> Actualizar</button>
         <button class="btn btn-primary" @onclick="OpenNew">+ Nuevo Nodo</button>
     </div>
+
+    @if (!string.IsNullOrEmpty(_listMsg))
+    {
+        <div class="alert-success mb2">@_listMsg</div>
+    }
 
     @if (_nodes.Count == 0)
     {
@@ -525,8 +576,11 @@ else
     // ── Echo ─────────────────────────────────────────────────────────────────
     private HashSet<int> _echoRunning = [];          // nodos con un C-ECHO en curso
     private string       _filter      = "all";       // filtro de la tabla: all | origin | destination | ko
-    private string       _search      = "";          // búsqueda por nombre, AE o host
-    private const int    MapCompactFrom = 6;         // más nodos que esto en un lado → fichas compactas
+    private string       _search      = "";
+    private NodeUsage?   _delUsage;                  // confirmación / bloqueo del borrado en curso
+    private bool         _deleting;
+    private string       _listMsg     = "";          // aviso en el listado (p. ej. tras eliminar)          // búsqueda por nombre, AE o host
+    private const int    MapCompactFrom = 8;         // más nodos que esto en un lado → fichas compactas
 
     // ── Active migrations warning ─────────────────────────────────────────────
     private List<Migration> _activeMigrations = [];
@@ -540,14 +594,9 @@ else
         _localPort = cfg.LocalPort;
     }
 
-    async Task RefreshAsync()
-    {
-        _nodes = await NodeRepo.GetAllAsync();
-        StateHasChanged();
-    }
-
     void OpenNew()
     {
+        _delUsage = null; _listMsg = "";
         _editId = null;
         _activeMigrations = [];
         ResetFields();
@@ -556,6 +605,7 @@ else
 
     async Task OpenEdit(DicomNode n)
     {
+        _delUsage = null; _listMsg = "";
         _editId      = n.Id;
         _alias       = n.Alias;
         _description = n.Description;
@@ -728,8 +778,39 @@ else
         __b.CloseElement();
     };
 
+    async Task RequestDeleteAsync()
+    {
+        if (!_editId.HasValue) return;
+        _error = "";
+        _delUsage = await NodeRepo.GetUsageAsync(_editId.Value);
+    }
+
+    async Task DeleteConfirmedAsync()
+    {
+        if (!_editId.HasValue) return;
+        _deleting = true;
+        try
+        {
+            var id = _editId.Value;
+            await NodeRepo.DeleteAsync(id);
+            EchoCache.Forget(id);
+            _listMsg  = $"Nodo «{_alias}» eliminado.";
+            _delUsage = null;
+            _showForm = false;
+            _nodes    = await NodeRepo.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            // Alguien lo ha empezado a usar entre la comprobación y el borrado: se vuelve a mostrar qué lo usa.
+            _error    = ex.Message;
+            _delUsage = await NodeRepo.GetUsageAsync(_editId.Value);
+        }
+        finally { _deleting = false; }
+    }
+
     void CancelForm()
     {
+        _delUsage = null;
         _showForm = false;
         _error = "";
         _activeMigrations = [];

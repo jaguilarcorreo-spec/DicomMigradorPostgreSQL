@@ -4,6 +4,12 @@ namespace DicomMigrator.Core.Models;
 // REUTILIZADOS DEL DICOMPACSTESTER (sin cambios)
 // ══════════════════════════════════════════════════════════════════════════════
 
+/// <summary>Qué usa un nodo DICOM: si algo lo usa, no se puede eliminar (las claves son Restrict).</summary>
+public record NodeUsage(List<string> Migrations, List<string> DiscoveryJobs)
+{
+    public bool InUse => Migrations.Count > 0 || DiscoveryJobs.Count > 0;
+}
+
 /// <summary>Resultado de C-ECHO. Idéntico al del Tester.</summary>
 public class EchoResult
 {

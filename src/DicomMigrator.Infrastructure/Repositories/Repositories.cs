@@ -45,12 +45,32 @@ public class NodeRepository(IDbContextFactory<AppDbContext> factory) : INodeRepo
         return existing;
     }
 
+    public async Task<NodeUsage> GetUsageAsync(int id)
+    {
+        await using var db = factory.CreateDbContext();
+        return await UsageAsync(db, id);
+    }
+
     public async Task DeleteAsync(int id)
     {
         await using var db = factory.CreateDbContext();
         var node = await db.DicomNodes.FindAsync(id);
-        if (node is not null) { db.DicomNodes.Remove(node); await db.SaveChangesAsync(); }
+        if (node is null) return;
+        // Las claves desde Migrations y DiscoveryJobs son Restrict: la BD lo impediría igualmente,
+        // pero así el mensaje dice qué lo usa en vez de un error de clave ajena.
+        var usage = await UsageAsync(db, id);
+        if (usage.InUse)
+            throw new InvalidOperationException(
+                $"El nodo «{node.Alias}» está en uso ({usage.Migrations.Count} migración(es), {usage.DiscoveryJobs.Count} lote(s) de descubrimiento).");
+        db.DicomNodes.Remove(node);
+        await db.SaveChangesAsync();
     }
+
+    private static async Task<NodeUsage> UsageAsync(AppDbContext db, int id) => new(
+        await db.Migrations.Where(m => m.OriginNodeId == id || m.DestNodeId == id)
+                           .OrderBy(m => m.Name).Select(m => m.Name).ToListAsync(),
+        await db.DiscoveryJobs.Where(j => j.SourcePacsId == id)
+                              .OrderBy(j => j.Name).Select(j => j.Name).ToListAsync());
 }
 
 // ══════════════════════════════════════════════════════════════════════════════

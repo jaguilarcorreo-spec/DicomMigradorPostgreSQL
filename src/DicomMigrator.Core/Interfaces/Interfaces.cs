@@ -12,6 +12,9 @@ public interface INodeRepository
     Task<DicomNode?> GetByIdAsync(int id);
     Task<DicomNode> CreateAsync(DicomNode node);
     Task<DicomNode> UpdateAsync(DicomNode node);
+    /// <summary>Migraciones (como origen o destino) y lotes de descubrimiento que usan el nodo.</summary>
+    Task<NodeUsage> GetUsageAsync(int id);
+    /// <summary>Elimina el nodo. Si alguna migración o lote lo usa, lanza InvalidOperationException.</summary>
     Task DeleteAsync(int id);
 }
 

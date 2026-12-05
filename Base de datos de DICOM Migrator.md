@@ -651,6 +651,8 @@ flowchart LR
 
 **Borrado por lotes:** borrar o limpiar un job, o borrar una migración o vaciar sus estudios, se hace en tandas de 1.000 estudios (cada uno arrastra sus instancias) y de 20.000 filas de auditoría o peticiones, cada tanda en su propia sentencia con un límite de 10 minutos. El job o la migración se borran al final: si algo falla a mitad, lo ya borrado no se pierde y repetir la operación continúa. Antes era un único `DELETE` en cascada con el límite de 30 s: con unos 13 millones de instancias fallaba y se revertía entero.
 
+**Borrar un nodo:** la ficha del nodo (Nodos DICOM) solo lo elimina si ninguna migración (como origen o destino) ni ningún lote de descubrimiento lo usa; si no, dice cuáles lo usan. Es la misma regla que imponen las claves `RESTRICT` desde `Migrations` y `DiscoveryJobs`, comprobada antes para dar un mensaje claro. Borrar un nodo no toca ninguna otra tabla.
+
 La auditoría no se escribe en el momento: va a un búfer en memoria que se vuelca por lotes. Si el proceso muere de golpe, se pierden las entradas aún no volcadas.
 
 El mantenimiento actúa sobre las siete tablas de más movimiento (`MigrationStudies`, `MigrationInstances`, `DiscoveredStudies`, `DiscoveredInstances`, `DiscoveryPartitions`, `DiscoveryRequests` y `AuditLogs`). El diagrama solo dibuja las flechas principales.
